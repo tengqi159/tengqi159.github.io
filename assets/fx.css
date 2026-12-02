@@ -7,7 +7,7 @@
 
      1. signal-lock text reveal   — hero, per-unit blur + rise
      2. magnetic buttons          — hero CTAs follow the cursor
-     3. tilt + glare              — portrait and publication cards
+     3. card tilt                 — publication cards
      4. spotlight cards           — cursor-tracked radial wash
      5. scroll-linked news rail   — gradient thread + glowing head
      6. self-drawing SVG strokes  — research icons trace themselves
@@ -25,14 +25,12 @@
 :root {
   --spot: rgba(14, 95, 99, 0.1);
   --spot-strong: rgba(14, 95, 99, 0.18);
-  --glare: rgba(255, 255, 255, 0.34);
   --packet: #d9a94f;
 }
 
 [data-theme="dark"] {
   --spot: rgba(111, 185, 182, 0.13);
   --spot-strong: rgba(111, 185, 182, 0.22);
-  --glare: rgba(255, 255, 255, 0.14);
   --packet: #e9c37a;
 }
 
@@ -85,7 +83,7 @@
 }
 
 /* ============================================================
-   3. tilt + glare
+   3. card tilt
    ============================================================ */
 
 .fx-tilt {
@@ -98,33 +96,6 @@
 
 .selected-card.fx-tilt:hover {
   --fx-lift: -5px;
-}
-
-.portrait.fx-tilt {
-  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transform-style: preserve-3d;
-}
-
-.portrait-glare {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius);
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: soft-light;
-  background: radial-gradient(
-    260px circle at var(--gx, 50%) var(--gy, 50%),
-    var(--glare),
-    transparent 62%
-  );
-  transition: opacity 300ms ease;
-}
-
-.portrait.fx-tilt.is-fx-pointed .portrait-glare {
-  opacity: 1;
 }
 
 /* ============================================================
@@ -426,14 +397,12 @@ html.fx-sweep body *::after {
 @media (hover: none), (pointer: coarse) {
   .button.fx-magnetic,
   .fx-tilt,
-  .portrait.fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
     will-change: auto;
   }
 
-  .fx-spotlight::after,
-  .portrait-glare {
+  .fx-spotlight::after {
     display: none;
   }
 }
@@ -441,7 +410,6 @@ html.fx-sweep body *::after {
 @media (prefers-reduced-motion: reduce) {
   .button.fx-magnetic,
   .fx-tilt,
-  .portrait.fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
     transition: none !important;
@@ -463,7 +431,6 @@ html.fx-sweep body *::after {
   }
 
   .fx-spotlight::after,
-  .portrait-glare,
   .packet-layer,
   .news-rail {
     display: none;
@@ -503,7 +470,6 @@ html.fx-sweep body *::after {
 }
 html.fx-motion-suspended .button.fx-magnetic,
 html.fx-motion-suspended .fx-tilt,
-html.fx-motion-suspended .portrait.fx-tilt,
 html.fx-motion-suspended .selected-card.fx-tilt:hover {
   transform: none !important;
   transition: none !important;
@@ -517,7 +483,6 @@ html.fx-motion-suspended .fx-unit {
   will-change: auto;
 }
 html.fx-motion-suspended .fx-spotlight::after,
-html.fx-motion-suspended .portrait-glare,
 html.fx-motion-suspended .packet-layer,
 html.fx-motion-suspended .fx-ripple,
 html.fx-motion-suspended .news-rail,

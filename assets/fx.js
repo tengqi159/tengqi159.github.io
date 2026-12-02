@@ -228,20 +228,16 @@
   }
 
   /* ============================================================
-     4. tilt — 3D lean, with an optional specular glare
+     4. tilt — publication cards lean toward the cursor
      ============================================================ */
 
-  function setupTilt(element, maxDeg, glare) {
+  function setupTilt(element, maxDeg) {
     if (!element || element.classList.contains("fx-tilt")) return;
     element.classList.add("fx-tilt");
 
     const reset = () => {
       element.style.setProperty("--rx", "0deg");
       element.style.setProperty("--ry", "0deg");
-      if (glare) {
-        glare.style.setProperty("--gx", "50%");
-        glare.style.setProperty("--gy", "50%");
-      }
     };
 
     bindPointerEffect(element, event => {
@@ -251,10 +247,6 @@
       const py = (event.clientY - rect.top) / rect.height - 0.5;
       element.style.setProperty("--ry", `${(px * maxDeg * 2).toFixed(2)}deg`);
       element.style.setProperty("--rx", `${(-py * maxDeg * 2).toFixed(2)}deg`);
-      if (glare) {
-        glare.style.setProperty("--gx", `${((px + 0.5) * 100).toFixed(1)}%`);
-        glare.style.setProperty("--gy", `${((py + 0.5) * 100).toFixed(1)}%`);
-      }
     }, reset);
   }
 
@@ -606,7 +598,7 @@
 
   function initCards() {
     const cards = Array.from(document.querySelectorAll(".selected-card"));
-    cards.forEach((card) => setupTilt(card, 4, null));
+    cards.forEach((card) => setupTilt(card, 4));
     setupSpotlight(cards);
   }
 
@@ -626,7 +618,7 @@
 
     // Bind once even on touch/reduced-motion startup; live gates above decide
     // whether each incoming event may produce motion.
-    setupMagnetic(".hero-cta .button", 0.22);
+    setupMagnetic(".hero-cta .button", 0.1);
     setupSpotlight([
       ...document.querySelectorAll(".metric"),
       ...document.querySelectorAll(".direction-row"),
@@ -634,14 +626,6 @@
     ]);
     initCards();
 
-    const portrait = document.querySelector(".portrait");
-    if (portrait) {
-      const glare = document.createElement("span");
-      glare.className = "portrait-glare";
-      glare.setAttribute("aria-hidden", "true");
-      portrait.appendChild(glare);
-      setupTilt(portrait, 5, glare);
-    }
     document.addEventListener("qt-motionchange", syncPointerMotion);
     document.addEventListener("visibilitychange", syncPointerMotion);
     watchMedia(reducedMotion, syncPointerMotion);

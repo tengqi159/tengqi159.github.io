@@ -15,27 +15,25 @@ window.siteData = {
     "email": "teqi159@gmail.com",
     "institutionalEmail": "tq@zzu.edu.cn",
     "updatedAt": "2026-10-03",
-    "heroBadges": [
-      "Wearable Sensing",
-      "Time-Series Intelligence",
-      "Human Activity Recognition"
-    ],
     "contacts": [
       {
         "label": "ORCID",
         "value": "0000-0003-3573-4146",
+        "href": "https://orcid.org/0000-0003-3573-4146",
         "hint": "Persistent researcher identifier",
         "copyValue": "0000-0003-3573-4146"
       },
       {
         "label": "Gmail",
         "value": "teqi159@gmail.com",
+        "href": "mailto:teqi159@gmail.com",
         "hint": "Commonly used contact email",
         "copyValue": "teqi159@gmail.com"
       },
       {
         "label": "Work Email",
         "value": "tq@zzu.edu.cn",
+        "href": "mailto:tq@zzu.edu.cn",
         "hint": "Zhengzhou University contact",
         "copyValue": "tq@zzu.edu.cn"
       },

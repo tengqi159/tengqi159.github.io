@@ -28,8 +28,8 @@
 .page-atmosphere canvas { display: block; width: 100%; height: 100%; }
 /* Keep the signal visible around the reader, softer behind the reading column. */
 .page-atmosphere canvas {
-  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.24), rgba(0,0,0,.4) 42%, #000 74%);
-  mask-image: linear-gradient(90deg, rgba(0,0,0,.24), rgba(0,0,0,.4) 42%, #000 74%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.08), rgba(0,0,0,.18) 42%, rgba(0,0,0,.6) 78%, #000);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,.08), rgba(0,0,0,.18) 42%, rgba(0,0,0,.6) 78%, #000);
 }
 .atmosphere-wash {
   position: absolute;
@@ -49,7 +49,7 @@
   top: clamp(3rem, 6vw, 5rem);
   right: -.02em;
   z-index: -1;
-  font: 400 clamp(7.5rem, 20vw, 15rem)/.8 "Fraunces", serif;
+  font: 400 clamp(6.5rem, 14vw, 10.5rem)/.8 "Fraunces", serif;
   letter-spacing: -.08em;
   color: transparent;
   -webkit-text-stroke: 1px rgba(var(--atmo-teal), .1);
@@ -93,7 +93,7 @@
 @media (max-width: 820px) {
   .atmosphere-wash { opacity: calc(var(--atmo-strength) * .72); }
   .page-atmosphere canvas { opacity: .72; }
-  .has-page-atmosphere .chapter-echo { font-size: clamp(6.5rem, 23vw, 10rem); }
+  .has-page-atmosphere .chapter-echo { font-size: clamp(4.5rem, 16vw, 7rem); }
 }
 [data-motion-paused="true"] .section-head h2,
 [data-motion-paused="true"] .section-head::after { animation: none !important; }

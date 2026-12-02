@@ -118,13 +118,13 @@
   .study-viewport { height: 240px; }
   .study-caption { min-height: 0; }
   .hero .signal-canvas { opacity: .42; }
+  .hero-motion { position: static; align-self: flex-end; min-height: 36px; }
 }
 @media (max-width: 480px) {
   .study-topline, .study-footer { padding-left: 1rem; padding-right: 1rem; font-size: .61rem; }
   .study-caption { padding: 0 1.1rem 1.1rem; }
   .is-interactive .direction-row { gap: .65rem; grid-template-columns: 2.4rem minmax(0, 1fr) .9rem; padding: 1.3rem .3rem; }
   .is-interactive .direction-body h3 { font-size: 1.22rem; }
-  .hero-motion { bottom: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .selected-card.fx-tilt:hover { transform: none; }

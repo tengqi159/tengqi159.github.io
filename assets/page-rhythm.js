@@ -6,7 +6,7 @@
     const root = document.documentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const selector = [
-      '.hero-ribbon', '.hero-cta > *', '.contact-row', '.hero-facts > div', '.hero-latest',
+      '.hero-cta > *', '.contact-row', '.hero-latest',
       '.metric', '.keyword-row > span', '.journey-list li',
       '.research-note', '.news-paper', '.direction-row', '.signal-study',
       '.selected-card', '.collaboration-workbench', '.atlas-shell',
@@ -41,7 +41,7 @@
           if (disabled() || target.contains(document.activeElement)) return;
           try {
             // Individual translate composes with the existing hover transforms.
-            const small = target.matches('.keyword-row > span, .hero-ribbon, .contact-row');
+            const small = target.matches('.keyword-row > span, .contact-row');
             const animation = target.animate([
               {opacity: .18, translate: small ? '0 10px' : '0 22px'},
               {opacity: 1, translate: '0 0'}
