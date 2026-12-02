@@ -87,9 +87,8 @@
   function syncPointerMotion() {
     root.classList.toggle("fx-motion-suspended", !motionEnabled());
     if (!motionEnabled()) {
-      // Finish entrances already underway. Resuming ambient motion should not
-      // replay the introduction or make previously visible letters disappear.
-      document.querySelectorAll(".fx-split, .fx-draw.is-drawn")
+      // Keep completed icon strokes visible when motion is paused.
+      document.querySelectorAll(".fx-draw.is-drawn")
         .forEach(element => element.classList.add("fx-settled"));
     }
     pointerResets.forEach((resets, element) => {
@@ -115,102 +114,7 @@
     list.forEach((element) => observer.observe(element));
   }
 
-  /* ============================================================
-     1. signal-lock text reveal
-     Each unit rises out of a blur, as if the signal were
-     acquiring lock. Characters for the name, words for prose.
-     ============================================================ */
-
-  function splitTextNode(textNode, units, byChar) {
-    const text = textNode.nodeValue || "";
-    if (!text) return;
-
-    const fragment = document.createDocumentFragment();
-    const pieces = byChar ? Array.from(text) : text.split(/(\s+)/);
-
-    pieces.forEach((piece) => {
-      if (!piece) return;
-      if (!byChar && /^\s+$/.test(piece)) {
-        fragment.appendChild(document.createTextNode(piece));
-        return;
-      }
-      const unit = document.createElement("span");
-      unit.className = "fx-unit";
-      unit.textContent = piece;
-      units.push(unit);
-      fragment.appendChild(unit);
-    });
-
-    if (textNode.parentNode) {
-      textNode.parentNode.replaceChild(fragment, textNode);
-    }
-  }
-
-  function collectUnits(root, byChar) {
-    const units = [];
-    (function walk(node) {
-      Array.from(node.childNodes).forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) splitTextNode(child, units, byChar);
-        else if (child.nodeType === Node.ELEMENT_NODE) walk(child);
-      });
-    })(root);
-    return units;
-  }
-
-  function setupSignalLock() {
-    const targets = [
-      [".hero-name", true],
-      [".hero-native", true],
-      [".kicker", false],
-      [".hero-statement", false]
-    ]
-      .map(([selector, byChar]) => ({
-        element: document.querySelector(selector),
-        byChar
-      }))
-      .filter((target) => target.element);
-
-    if (!targets.length) return;
-
-    targets.forEach(({ element, byChar }) => {
-      const units = collectUnits(element, byChar);
-      element.classList.add("fx-split", "fx-armed");
-      units.forEach((unit, index) => unit.style.setProperty("--i", String(index)));
-    });
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        targets.forEach(({ element }) => element.classList.add("is-locked"));
-      });
-    });
-  }
-
-  /* ============================================================
-     2. magnetic buttons — lean toward the cursor
-     ============================================================ */
-
-  function setupMagnetic(selector, strength) {
-    document.querySelectorAll(selector).forEach((element) => {
-      if (element.classList.contains("fx-magnetic")) return;
-      element.classList.add("fx-magnetic");
-      const reset = () => {
-        element.style.setProperty("--fx-x", "0px");
-        element.style.setProperty("--fx-y", "0px");
-      };
-      bindPointerEffect(element, event => {
-        const rect = element.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
-        element.style.setProperty("--fx-x", `${clamp(dx * strength, -9, 9).toFixed(2)}px`);
-        element.style.setProperty("--fx-y", `${clamp(dy * strength * 0.8, -7, 7).toFixed(2)}px`);
-      }, reset);
-    });
-  }
-
-  /* ============================================================
-     3. spotlight — a cursor-tracked wash of light
-     ============================================================ */
-
+  /* Cursor-tracked light on interactive cards. */
   function setupSpotlight(elements) {
     elements.forEach((element) => {
       if (!element) return;
@@ -604,7 +508,6 @@
 
   function init() {
     if (!reducedMotion.matches) {
-      setupSignalLock();
       setupIconDraw();
       setupNewsRail();
     }
@@ -618,7 +521,6 @@
 
     // Bind once even on touch/reduced-motion startup; live gates above decide
     // whether each incoming event may produce motion.
-    setupMagnetic(".hero-cta .button", 0.1);
     setupSpotlight([
       ...document.querySelectorAll(".metric"),
       ...document.querySelectorAll(".direction-row"),

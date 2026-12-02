@@ -144,10 +144,11 @@ function renderContacts() {
   );
 
   const button = document.getElementById("hero-contact-toggle");
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
   button.hidden = false;
   button.addEventListener("click", () => {
-    container.hidden = !container.hidden;
-    button.setAttribute("aria-expanded", String(!container.hidden));
+    panel.inert = !panel.inert;
+    button.setAttribute("aria-expanded", String(!panel.inert));
   });
 }
 

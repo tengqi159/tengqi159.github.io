@@ -33,7 +33,7 @@
     const heroToggle = document.createElement("button");
     heroToggle.type = "button";
     heroToggle.className = "hero-motion";
-    hero.append(heroToggle);
+    hero.querySelector(".hero-footer").append(heroToggle);
     const motionButtons = [heroToggle, document.getElementById("study-motion")];
 
     function readColors() {
@@ -199,6 +199,7 @@
         button.textContent = reduced.matches ? "Motion reduced" : paused ? "Resume motion" : "Pause motion";
         button.setAttribute("aria-pressed",String(paused || reduced.matches));
         button.setAttribute("aria-label",reduced.matches ? "Ambient motion disabled by system preference" : paused ? "Resume ambient motion" : "Pause ambient motion");
+        button.title = button.getAttribute("aria-label");
         button.disabled = reduced.matches;
       });
       if (frame) cancelAnimationFrame(frame);

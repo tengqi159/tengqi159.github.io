@@ -68,32 +68,32 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=editorial-20261202" />
-    <link rel="stylesheet" href="assets/fx.css?v=editorial-20261202" />
-    <link rel="stylesheet" href="assets/signal-studies.css?v=editorial-20261202" />
+    <link rel="stylesheet" href="assets/styles.css?v=portrait-20261202" />
+    <link rel="stylesheet" href="assets/fx.css?v=portrait-20261202" />
+    <link rel="stylesheet" href="assets/signal-studies.css?v=portrait-20261202" />
     <link rel="stylesheet" href="assets/atlas.css?v=atlas-resilience-20261020" />
     <link rel="stylesheet" href="assets/research-stories.css?v=editorial-20261202" />
     <link rel="stylesheet" href="assets/collaboration.css?v=editorial-20261202" />
     <link rel="stylesheet" href="assets/research-note.css?v=editorial-20261202" />
-    <link rel="stylesheet" href="assets/page-atmosphere.css?v=editorial-20261202" />
-    <link rel="stylesheet" href="assets/page-navigation.css?v=motion-polish-20261020" />
+    <link rel="stylesheet" href="assets/page-atmosphere.css?v=portrait-20261202" />
+    <link rel="stylesheet" href="assets/page-navigation.css?v=portrait-20261202" />
     <link rel="stylesheet" href="assets/closing-field.css?v=motion-life-20261024" />
-    <link rel="stylesheet" href="assets/motion-plus.css?v=editorial-20261202" />
+    <link rel="stylesheet" href="assets/motion-plus.css?v=portrait-20261202" />
     <link rel="stylesheet" href="assets/connection-sketch.css?v=motion-refinement-20261023" />
     <script defer src="assets/site-data.js?v=editorial-20261202"></script>
     <script defer src="assets/atlas-snapshot.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/atlas-crowd.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/paper-stories.js?v=research-20261003-audit-fixes"></script>
     <script defer src="assets/paper-explainer.js?v=motion-life-20261024"></script>
-    <script defer src="assets/site.js?v=editorial-20261202"></script>
+    <script defer src="assets/site.js?v=portrait-20261202"></script>
     <script defer src="assets/collaboration.js?v=collaboration-refresh-20261010"></script>
-    <script defer src="assets/fx.js?v=editorial-20261202"></script>
-    <script defer src="assets/signal-studies.js?v=motion-life-20261024"></script>
-    <script defer src="assets/page-atmosphere.js?v=editorial-field-20261020"></script>
-    <script defer src="assets/page-navigation.js?v=motion-polish-20261020"></script>
-    <script defer src="assets/page-rhythm.js?v=editorial-20261202"></script>
+    <script defer src="assets/fx.js?v=portrait-20261202"></script>
+    <script defer src="assets/signal-studies.js?v=portrait-20261202"></script>
+    <script defer src="assets/page-atmosphere.js?v=portrait-20261202"></script>
+    <script defer src="assets/page-navigation.js?v=portrait-20261202"></script>
+    <script defer src="assets/page-rhythm.js?v=portrait-20261202"></script>
     <script defer src="assets/closing-field.js?v=motion-life-20261024"></script>
-    <script defer src="assets/motion-plus.js?v=editorial-20261202"></script>
+    <script defer src="assets/motion-plus.js?v=portrait-20261202"></script>
     <script defer src="assets/connection-sketch.js?v=motion-refinement-20261023"></script>
   </head>
   <body>
@@ -113,7 +113,8 @@
         </span>
       </a>
 
-      <nav class="site-nav" aria-label="Primary">
+      <button class="nav-menu-trigger" type="button" popovertarget="site-sections" hidden>Sections</button>
+      <nav class="site-nav" id="site-sections" aria-label="Primary">
         <a href="#news" data-nav="news"><span class="nav-index">01</span>News</a>
         <a href="#profile" data-nav="profile"><span class="nav-index">02</span>Profile</a>
         <a href="#research" data-nav="research"><span class="nav-index">03</span>Research</a>
@@ -138,81 +139,42 @@
       <section class="hero" aria-label="Introduction">
         <canvas class="signal-canvas" id="signal-canvas" aria-hidden="true"></canvas>
         <div class="hero-grid">
-          <header class="hero-heading" data-reveal>
-            <p class="kicker">Machine learning · Zhengzhou, China</p>
+          <header class="hero-heading">
             <div class="hero-signature">
-              <h1 class="hero-name" aria-label="Qi Teng">Qi Teng</h1>
+              <h1 class="hero-name">Qi Teng</h1>
               <p class="hero-native" lang="zh-Hans">滕起</p>
             </div>
+            <p class="hero-role">Associate Researcher <span lang="zh-Hans">直聘副研究员</span></p>
+            <p class="hero-school">School of Management, Zhengzhou University</p>
           </header>
 
-          <figure class="portrait" data-reveal>
-            <img src="assets/profile.jpg" alt="Portrait of Qi Teng" width="960" height="1440" decoding="async" fetchpriority="high" />
-            <figcaption>
-              <strong class="portrait-role">Associate Researcher</strong>
-              <span class="portrait-org">School of Management, Zhengzhou University</span>
-              <span class="portrait-native" lang="zh-Hans">郑州大学管理学院 · 直聘副研究员</span>
-            </figcaption>
-          </figure>
+          <img class="portrait" src="assets/profile.jpg" alt="Qi Teng" width="960" height="1440" decoding="async" fetchpriority="high" />
 
           <div class="hero-main" data-reveal>
-            <p class="hero-statement">
-              I build <em>efficient neural models</em> to understand human activity from <em>wearable signals</em>.
-            </p>
-            <p class="hero-summary">My work spans time-series intelligence, efficient learning and graph representation learning.</p>
+            <p class="hero-statement">I build efficient neural networks to recognize human activity from <em>wearable signals.</em></p>
+            <p class="hero-summary">My research spans time-series learning and graph representation learning.</p>
             <div class="hero-cta">
-              <a class="button button-primary" href="#publications">Explore publications <span aria-hidden="true">↓</span></a>
-              <a class="hero-hello" href="#collaboration"><span class="hello-signal" aria-hidden="true"></span>Collaborate <span aria-hidden="true">↗</span></a>
+              <a class="button button-primary" href="#publications">Selected papers <span aria-hidden="true">↓</span></a>
+              <a class="hero-hello" href="#collaboration">Collaborate <span aria-hidden="true">→</span></a>
             </div>
-            <div class="hero-directory">
-              <a href="https://scholar.google.com/citations?user=D5kHbeAAAAAJ&amp;hl=en" target="_blank" rel="noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
-              <a href="https://github.com/tengqi159" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-              <button class="hero-contact-toggle" id="hero-contact-toggle" type="button" aria-controls="contact-strip" aria-expanded="false" hidden>Contact details</button>
-              <noscript><a href="mailto:tq@zzu.edu.cn">Email</a></noscript>
-            </div>
-            <div class="hero-contacts" id="contact-strip" hidden></div>
-
-            <a class="hero-latest" href="#news-papers">
-              <span class="dispatch-label">Latest paper news</span>
-              <strong>Two papers accepted at NeurIPS 2026</strong>
-              <span class="hero-latest-arrow" aria-hidden="true">↓</span>
-            </a>
           </div>
         </div>
 
-        <a class="scroll-cue" href="#news" aria-label="Scroll to latest news">
-          <span>Scroll</span>
-          <i aria-hidden="true"></i>
-        </a>
-      </section>
-
-      <section class="venue-band" aria-label="Selected venues">
-        <p class="venue-band-label"><span>00</span>Selected venues</p>
-        <div class="venue-track">
-          <div class="venue-rail">
-            <ul class="venue-list" aria-label="Publication venues">
-              <li><em>NeurIPS</em>&nbsp;2026</li>
-              <li>IEEE Journal of Biomedical and Health Informatics</li>
-              <li>IEEE Sensors Journal</li>
-              <li>IEEE Transactions on Instrumentation and Measurement</li>
-              <li>IEEE Transactions on Emerging Topics in Computational Intelligence</li>
-              <li>Applied Soft Computing</li>
-              <li>Human-centric Computing and Information Sciences</li>
-              <li>AIP Advances</li>
-            </ul>
+        <div class="hero-footer">
+          <a class="hero-latest" href="#news-papers">
+            <span class="dispatch-label">Latest</span>
+            <strong>Two papers accepted at NeurIPS 2026</strong>
+            <span class="hero-latest-arrow" aria-hidden="true">→</span>
+          </a>
+          <div class="hero-directory">
+            <a href="https://scholar.google.com/citations?user=D5kHbeAAAAAJ&amp;hl=en" target="_blank" rel="noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/tengqi159" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <button class="hero-contact-toggle" id="hero-contact-toggle" type="button" aria-controls="hero-contacts" aria-expanded="false" hidden>Contact</button>
+            <noscript><a href="mailto:tq@zzu.edu.cn">Email</a></noscript>
           </div>
         </div>
-        <div class="venue-track venue-track-themes" aria-hidden="true">
-          <div class="venue-rail">
-            <ul class="venue-list">
-              <li>Human activity recognition</li>
-              <li>Wearable sensing</li>
-              <li>Efficient neural architectures</li>
-              <li>Attention for time series</li>
-              <li>Graph contrastive learning</li>
-              <li>Data-driven dynamical systems</li>
-            </ul>
-          </div>
+        <div class="hero-contact-reveal" id="hero-contacts" inert>
+          <div class="hero-contacts" id="contact-strip"></div>
         </div>
       </section>
 
@@ -295,7 +257,7 @@
                 <span class="journey-tag">Now</span>
                 <div>
                   <strong>Associate Researcher (直聘副研究员)</strong>
-                  <p>School of Management, Zhengzhou University — Zhengzhou, China</p>
+                  <p>School of Management, Zhengzhou University — Zhengzhou, China<br /><span lang="zh-Hans">郑州大学管理学院</span></p>
                 </div>
               </li>
               <li>
@@ -496,6 +458,19 @@
         <div class="publication-list" id="publication-list"></div>
         <noscript><p>Enable JavaScript to browse the publication archive, original figures and method walkthroughs.</p></noscript>
         <p class="archive-empty" id="archive-empty" hidden>No matches. Try another title, author or venue, or clear the filters.</p>
+        <details class="publication-venues">
+          <summary>Selected publication venues</summary>
+          <ul>
+            <li>NeurIPS</li>
+            <li>IEEE Journal of Biomedical and Health Informatics</li>
+            <li>IEEE Sensors Journal</li>
+            <li>IEEE Transactions on Instrumentation and Measurement</li>
+            <li>IEEE Transactions on Emerging Topics in Computational Intelligence</li>
+            <li>Applied Soft Computing</li>
+            <li>Human-centric Computing and Information Sciences</li>
+            <li>AIP Advances</li>
+          </ul>
+        </details>
       </section>
 
       <section class="section collaboration-section" id="collaboration" data-chapter="05" aria-labelledby="collaboration-title" data-reveal>

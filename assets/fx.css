@@ -5,8 +5,7 @@
    spirit of the current component catalogues (React Bits text
    animations, Aceternity spotlight / 3D card, Magic UI shimmer):
 
-     1. signal-lock text reveal   — hero, per-unit blur + rise
-     2. magnetic buttons          — hero CTAs follow the cursor
+     · introduction               — one short entrance for the research statement
      3. card tilt                 — publication cards
      4. spotlight cards           — cursor-tracked radial wash
      5. scroll-linked news rail   — gradient thread + glowing head
@@ -34,52 +33,20 @@
   --packet: #e9c37a;
 }
 
-/* ============================================================
-   1. signal-lock text reveal
-   ============================================================ */
-
-.fx-unit {
-  display: inline-block;
-  white-space: pre;
-  will-change: transform, opacity, filter;
-}
-
-.fx-split.fx-armed:not(.is-locked) .fx-unit {
-  opacity: 0;
-}
-
-.fx-split.is-locked .fx-unit {
-  animation: fx-lock 760ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 36ms);
-}
-
-@keyframes fx-lock {
-  0% {
-    opacity: 0;
-    filter: blur(9px);
-    transform: translate3d(0, 0.38em, 0) scaleY(1.22);
+/* The heading and portrait are present at first paint. Only the research
+   introduction settles into place, with the text readable throughout. */
+.hero-main[data-reveal] { transition: none; }
+.hero-main[data-reveal].is-reveal-ready:not(.is-visible) { opacity: 1; transform: none; }
+.hero-cta .button:hover { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion-paused="true"]) .hero-main[data-reveal] {
+    transition: transform 420ms var(--ease-out), opacity 320ms ease-out;
   }
-  60% {
-    opacity: 1;
+  :root:not([data-motion-paused="true"]) .hero-main[data-reveal].is-reveal-ready:not(.is-visible) {
+    opacity: .82;
+    transform: translateY(6px);
   }
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-}
-
-/* ============================================================
-   2. magnetic buttons
-   ============================================================ */
-
-.button.fx-magnetic {
-  transform: translate3d(var(--fx-x, 0px), calc(var(--fx-y, 0px) + var(--fx-lift, 0px)), 0);
-  will-change: transform;
-}
-
-.button.fx-magnetic:hover {
-  --fx-lift: -2px;
+  :root:not([data-motion-paused="true"]) .hero-cta .button:active { transform: scale(.985); }
 }
 
 /* ============================================================
@@ -395,7 +362,6 @@ html.fx-sweep body *::after {
    ============================================================ */
 
 @media (hover: none), (pointer: coarse) {
-  .button.fx-magnetic,
   .fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
@@ -408,7 +374,6 @@ html.fx-sweep body *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button.fx-magnetic,
   .fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
@@ -416,19 +381,7 @@ html.fx-sweep body *::after {
     will-change: auto;
   }
 
-  .fx-unit {
-    animation: none !important;
-    opacity: 1;
-    filter: none;
-    transform: none;
-    will-change: auto;
-  }
-
   .fx-draw [data-draw] { stroke-dashoffset: 0; }
-
-  .fx-split.fx-armed:not(.is-locked) .fx-unit {
-    opacity: 1;
-  }
 
   .fx-spotlight::after,
   .packet-layer,
@@ -457,29 +410,14 @@ html.fx-sweep body *::after {
 
 /* Pause is a live preference, shared with the page-wide background. Hide
    only decoration; keep text, icon strokes and citation values readable. */
-.fx-split.fx-settled .fx-unit {
-  animation: none !important;
-  opacity: 1 !important;
-  filter: none !important;
-  transform: none !important;
-  will-change: auto;
-}
 .fx-draw.fx-settled [data-draw] {
   animation: none !important;
   stroke-dashoffset: 0;
 }
-html.fx-motion-suspended .button.fx-magnetic,
 html.fx-motion-suspended .fx-tilt,
 html.fx-motion-suspended .selected-card.fx-tilt:hover {
   transform: none !important;
   transition: none !important;
-  will-change: auto;
-}
-html.fx-motion-suspended .fx-unit {
-  animation: none !important;
-  opacity: 1 !important;
-  filter: none !important;
-  transform: none !important;
   will-change: auto;
 }
 html.fx-motion-suspended .fx-spotlight::after,

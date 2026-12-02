@@ -40,7 +40,8 @@
     radial-gradient(ellipse 56% 45% at 8% 86%, rgba(var(--atmo-gold), .07), transparent 82%);
 }
 /* Keep the original hero study as a secondary detail within the wider field. */
-.has-page-atmosphere .hero .signal-canvas { opacity: .16; }
+.has-page-atmosphere .hero .signal-canvas { opacity: .07; }
+[data-page-scene="hero"] .page-atmosphere { opacity: .62; }
 .has-page-atmosphere main > .section { position: relative; isolation: isolate; }
 .chapter-echo { display: none; }
 .has-page-atmosphere .chapter-echo {
@@ -94,6 +95,9 @@
   .atmosphere-wash { opacity: calc(var(--atmo-strength) * .72); }
   .page-atmosphere canvas { opacity: .72; }
   .has-page-atmosphere .chapter-echo { font-size: clamp(4.5rem, 16vw, 7rem); }
+}
+@media (max-width: 640px) {
+  .has-page-atmosphere .chapter-echo { display: none; }
 }
 [data-motion-paused="true"] .section-head h2,
 [data-motion-paused="true"] .section-head::after { animation: none !important; }

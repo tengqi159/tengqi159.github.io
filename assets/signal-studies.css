@@ -3,8 +3,6 @@
 .hero-grid > * { min-width: 0; }
 .visitor-panel > * { min-width: 0; }
 .publication-item > * { min-width: 0; }
-.kicker.fx-split { display: block; line-height: 1.9; }
-.kicker.fx-split::before { display: inline-block; vertical-align: middle; margin-right: .9rem; }
 .hero .signal-canvas {
   position: absolute;
   inset: 0 calc((100% - 100vw) / 2);
@@ -14,12 +12,7 @@
   opacity: .72;
   mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 75%, transparent);
 }
-.hero-motion {
-  position: absolute;
-  bottom: 2rem;
-  right: 0;
-}
-.hero-motion, #study-motion {
+#study-motion {
   color: var(--ink-2);
   font: 500 .67rem "IBM Plex Mono", monospace;
   padding: .45rem .65rem;
@@ -28,8 +21,38 @@
   background: var(--paper-elev);
   cursor: pointer;
 }
+.hero-motion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 0;
+}
+.hero-motion::before {
+  content: "";
+  box-sizing: border-box;
+  width: 8px;
+  height: 11px;
+  border-inline: 2px solid currentColor;
+}
+.hero-motion[aria-pressed="true"]::before {
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 5px 0 5px 8px;
+  border-left-color: currentColor;
+}
+.hero-motion:hover { background: var(--teal-soft); }
 .hero-motion:hover, #study-motion:hover { color: var(--teal-strong); border-color: var(--teal); }
-.hero-motion:disabled, #study-motion:disabled { cursor: default; opacity: .65; }
+.hero-motion:disabled { display: none; }
+#study-motion:disabled { cursor: default; opacity: .65; }
 
 .research-explorer.is-interactive {
   display: grid;
@@ -118,7 +141,7 @@
   .study-viewport { height: 240px; }
   .study-caption { min-height: 0; }
   .hero .signal-canvas { opacity: .42; }
-  .hero-motion { position: static; align-self: flex-end; min-height: 36px; }
+
 }
 @media (max-width: 480px) {
   .study-topline, .study-footer { padding-left: 1rem; padding-right: 1rem; font-size: .61rem; }

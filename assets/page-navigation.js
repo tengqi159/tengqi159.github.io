@@ -6,6 +6,8 @@
     const links = Array.from(nav?.querySelectorAll('[data-nav]') || []);
     if (!nav || !links.length || !('MutationObserver' in window)) return;
     const root = document.documentElement;
+    const compact = window.matchMedia('(max-width: 640px)');
+    const menuButton = document.querySelector('.nav-menu-trigger');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const marker = document.createElement('span');
@@ -22,6 +24,25 @@
     // A pointer click also leaves DOM focus on an anchor. Only keyboard-visible
     // focus should override the reading chapter after the visitor scrolls on.
     const focused = () => links.find(link => link.matches(':focus-visible')) || null;
+
+    if ('showPopover' in nav) {
+      function closeMenu() {
+        if (nav.matches(':popover-open')) nav.hidePopover();
+      }
+      function syncMenu() {
+        closeMenu();
+        nav.toggleAttribute('popover', compact.matches);
+        menuButton.hidden = !compact.matches;
+        previousCurrent = null;
+        queue();
+      }
+      nav.addEventListener('click', event => {
+        if (event.target.closest('a[data-nav]')) closeMenu();
+      });
+      window.addEventListener('hashchange', closeMenu);
+      compact.addEventListener('change', syncMenu);
+      syncMenu();
+    }
 
     function revealCurrent(link) {
       if (!visible(link) || nav.scrollWidth <= nav.clientWidth + 1) return;
@@ -40,6 +61,7 @@
     }
     function update() {
       frame = 0;
+      if (nav.hasAttribute('popover')) return;
       const active = current();
       // Only reveal when the reading chapter changes; free swiping stays free.
       if (active !== previousCurrent) {
