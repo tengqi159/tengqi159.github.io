@@ -98,6 +98,19 @@ let archiveApi = null;
 
 /* ---------- rendering ---------- */
 
+function renderHeroBadges() {
+  const container = document.getElementById("hero-ribbons");
+  if (!container) return;
+  container.replaceChildren(
+    ...window.siteData.profile.heroBadges.map((label) => {
+      const badge = document.createElement("span");
+      badge.className = "hero-ribbon";
+      badge.textContent = label;
+      return badge;
+    })
+  );
+}
+
 function renderContacts() {
   const container = document.getElementById("contact-strip");
   if (!container) return;
@@ -142,14 +155,6 @@ function renderContacts() {
       return row;
     })
   );
-
-  const button = document.getElementById("hero-contact-toggle");
-  const panel = document.getElementById(button.getAttribute("aria-controls"));
-  button.hidden = false;
-  button.addEventListener("click", () => {
-    panel.inert = !panel.inert;
-    button.setAttribute("aria-expanded", String(!panel.inert));
-  });
 }
 
 function renderMetrics() {
@@ -1086,6 +1091,7 @@ function setupMetricCountUp() {
 
 function bootstrap() {
   syncThemeColor(document.documentElement.dataset.theme);
+  renderHeroBadges();
   renderContacts();
   renderMetrics();
   renderNews();

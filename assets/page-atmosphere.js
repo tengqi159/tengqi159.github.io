@@ -21,7 +21,7 @@
     // cx/cy locate the terrain; span/spread open the contour fan. Quiet
     // reading sections keep the field near the outer edge of the page.
     const scenes = {
-      hero:          {cx:.91,cy:.58,span:1.02,spread:.4,amp:.12,freq:1.06,twist:.7,strength:.72,density:.82,flow:.72},
+      hero:          {cx:.66,cy:.54,span:1.32,spread:.58,amp:.17,freq:1.12,twist:.85,strength:.98,density:1.00,flow:1.00},
       news:          {cx:.88,cy:.37,span:1.02,spread:.48,amp:.13,freq:1.00,twist:.65,strength:.76,density:.91,flow:.72},
       profile:       {cx:.92,cy:.60,span:.91,spread:.58,amp:.14,freq:.83,twist:1.12,strength:.68,density:.86,flow:.65},
       research:      {cx:.82,cy:.49,span:1.08,spread:.43,amp:.19,freq:1.40,twist:1.25,strength:.85,density:.96,flow:.90},

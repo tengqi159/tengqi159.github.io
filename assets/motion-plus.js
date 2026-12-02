@@ -4,7 +4,8 @@
    1. Chapter headings rise word by word out of a clipped line.
    2. Section kickers decode like a signal acquiring lock.
    3. The outlined chapter numerals wipe in and drift (parallax).
-   4. A soft teal aura follows a fine pointer across the paper.
+   4. The venue band loops two counter-moving rails.
+   5. A soft teal aura follows a fine pointer across the paper.
 
    Same ground rules as fx.js: content is visible without JS,
    nothing runs offscreen or on a hidden tab, and reduced motion
@@ -191,8 +192,28 @@
       echoes.forEach(item => { item.echo.style.translate = ''; });
     }
 
+    /* ---------- 4. venue band ---------- */
+
+    const band = document.querySelector('.venue-band');
+    if (band) {
+      band.querySelectorAll('.venue-rail').forEach(rail => {
+        const list = rail.querySelector('.venue-list');
+        if (!list || rail.children.length > 1) return;
+        const clone = list.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.removeAttribute('aria-label');
+        rail.appendChild(clone);
+      });
+      band.classList.add('is-ready');
+      if (hasIO) {
+        new IntersectionObserver(entries => {
+          band.classList.toggle('is-offscreen', !entries[entries.length - 1].isIntersecting);
+        }).observe(band);
+      }
+    }
+
     // Small accents only run while their own content is in view.
-    const ambientTargets = document.querySelectorAll('.news-paper');
+    const ambientTargets = document.querySelectorAll('.hero, .hero-hello, .hero-latest, .news-paper');
     if (hasIO) {
       const ambientObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => entry.target.classList.toggle('mp-ambient-visible', entry.isIntersecting));
@@ -200,7 +221,7 @@
       ambientTargets.forEach(element => ambientObserver.observe(element));
     }
 
-    /* ---------- 4. pointer aura ---------- */
+    /* ---------- 5. pointer aura ---------- */
 
     const aura = document.createElement('div');
     aura.className = 'mp-aura';

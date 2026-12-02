@@ -1,4 +1,4 @@
-/* One chapter index, inline on desktop and disclosed on small screens. */
+/* A shared reading marker; the links remain native anchors and swipe naturally. */
 .site-header .theme-toggle { flex-shrink: 0; }
 .site-nav {
   position: relative;
@@ -49,70 +49,8 @@
   .site-nav a[data-nav] { min-height: 44px; padding-inline: .65rem; }
 }
 @media (max-width: 640px) {
-  .site-header { --bar-height: 3.75rem; height: var(--bar-height); gap: .35rem; padding: 0 .85rem; }
+  .site-header { gap: .35rem; padding-inline: .75rem; }
   .site-nav a[data-nav] { padding-inline: .6rem; }
-  .site-header:has(.site-nav[popover]) .brand-word { display: flex; }
-  .site-header:has(.site-nav[popover]) .brand-native { display: none; }
-  .nav-menu-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: .55rem;
-    min-height: 44px;
-    margin-inline-start: auto;
-    padding: 0 .75rem;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    font: 650 .88rem/1 "Manrope", system-ui, sans-serif;
-    cursor: pointer;
-  }
-  .nav-menu-trigger::after {
-    content: "";
-    width: .38rem;
-    height: .38rem;
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-.1rem) rotate(45deg);
-  }
-  .site-header:has(.site-nav:popover-open) .nav-menu-trigger::after {
-    transform: translateY(.1rem) rotate(225deg);
-  }
-  .site-nav[popover] {
-    position: fixed;
-    inset: calc(var(--bar-height) + .25rem) .85rem auto auto;
-    width: min(15rem, calc(100vw - 1.7rem));
-    max-height: calc(100dvh - var(--bar-height) - 1rem);
-    margin: 0;
-    padding: .45rem;
-    overflow: auto;
-    overscroll-behavior: contain;
-    border: 1px solid var(--line-soft);
-    border-radius: 1rem;
-    background: var(--paper-elev);
-    color: var(--ink);
-    box-shadow: 0 12px 36px -18px rgba(12, 20, 22, .35);
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .site-nav[popover]:not(:popover-open), .site-nav[popover] .nav-reading-marker { display: none; }
-  .site-nav:popover-open { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .site-nav[popover] a[data-nav] { padding-inline: .85rem; border-radius: .55rem; font-size: .95rem; }
-  .site-nav[popover] a[aria-current="true"] { background: var(--teal-soft); }
-  .site-nav[popover] .nav-label-full { display: inline; }
-  .site-nav[popover] .nav-label-short { display: none; }
-}
-@media (max-width: 640px) and (scripting: none) {
-  .site-header { position: static; height: auto; flex-wrap: wrap; padding-block: .5rem; }
-  .site-nav { order: 1; flex-basis: 100%; flex-wrap: wrap; }
-}
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion-paused="true"]) .site-nav:popover-open {
-    animation: open-section-menu 160ms var(--ease-out);
-  }
-}
-@keyframes open-section-menu {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-reading-marker { transition: none; }

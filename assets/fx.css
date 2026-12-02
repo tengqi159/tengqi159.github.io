@@ -5,8 +5,9 @@
    spirit of the current component catalogues (React Bits text
    animations, Aceternity spotlight / 3D card, Magic UI shimmer):
 
-     · introduction               — one short entrance for the research statement
-     3. card tilt                 — publication cards
+     1. signal-lock text reveal   — hero, per-unit blur + rise
+     2. magnetic buttons          — hero CTAs follow the cursor
+     3. tilt + glare              — portrait and publication cards
      4. spotlight cards           — cursor-tracked radial wash
      5. scroll-linked news rail   — gradient thread + glowing head
      6. self-drawing SVG strokes  — research icons trace themselves
@@ -24,33 +25,67 @@
 :root {
   --spot: rgba(14, 95, 99, 0.1);
   --spot-strong: rgba(14, 95, 99, 0.18);
+  --glare: rgba(255, 255, 255, 0.34);
   --packet: #d9a94f;
 }
 
 [data-theme="dark"] {
   --spot: rgba(111, 185, 182, 0.13);
   --spot-strong: rgba(111, 185, 182, 0.22);
+  --glare: rgba(255, 255, 255, 0.14);
   --packet: #e9c37a;
 }
 
-/* The heading and portrait are present at first paint. Only the research
-   introduction settles into place, with the text readable throughout. */
-.hero-main[data-reveal] { transition: none; }
-.hero-main[data-reveal].is-reveal-ready:not(.is-visible) { opacity: 1; transform: none; }
-.hero-cta .button:hover { transform: none; }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion-paused="true"]) .hero-main[data-reveal] {
-    transition: transform 420ms var(--ease-out), opacity 320ms ease-out;
+/* ============================================================
+   1. signal-lock text reveal
+   ============================================================ */
+
+.fx-unit {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform, opacity, filter;
+}
+
+.fx-split.fx-armed:not(.is-locked) .fx-unit {
+  opacity: 0;
+}
+
+.fx-split.is-locked .fx-unit {
+  animation: fx-lock 760ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 36ms);
+}
+
+@keyframes fx-lock {
+  0% {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translate3d(0, 0.38em, 0) scaleY(1.22);
   }
-  :root:not([data-motion-paused="true"]) .hero-main[data-reveal].is-reveal-ready:not(.is-visible) {
-    opacity: .82;
-    transform: translateY(6px);
+  60% {
+    opacity: 1;
   }
-  :root:not([data-motion-paused="true"]) .hero-cta .button:active { transform: scale(.985); }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
 }
 
 /* ============================================================
-   3. card tilt
+   2. magnetic buttons
+   ============================================================ */
+
+.button.fx-magnetic {
+  transform: translate3d(var(--fx-x, 0px), calc(var(--fx-y, 0px) + var(--fx-lift, 0px)), 0);
+  will-change: transform;
+}
+
+.button.fx-magnetic:hover {
+  --fx-lift: -2px;
+}
+
+/* ============================================================
+   3. tilt + glare
    ============================================================ */
 
 .fx-tilt {
@@ -63,6 +98,33 @@
 
 .selected-card.fx-tilt:hover {
   --fx-lift: -5px;
+}
+
+.portrait.fx-tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+.portrait-glare {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    260px circle at var(--gx, 50%) var(--gy, 50%),
+    var(--glare),
+    transparent 62%
+  );
+  transition: opacity 300ms ease;
+}
+
+.portrait.fx-tilt.is-fx-pointed .portrait-glare {
+  opacity: 1;
 }
 
 /* ============================================================
@@ -362,28 +424,46 @@ html.fx-sweep body *::after {
    ============================================================ */
 
 @media (hover: none), (pointer: coarse) {
+  .button.fx-magnetic,
   .fx-tilt,
+  .portrait.fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
     will-change: auto;
   }
 
-  .fx-spotlight::after {
+  .fx-spotlight::after,
+  .portrait-glare {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .button.fx-magnetic,
   .fx-tilt,
+  .portrait.fx-tilt,
   .selected-card.fx-tilt:hover {
     transform: none !important;
     transition: none !important;
     will-change: auto;
   }
 
+  .fx-unit {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    will-change: auto;
+  }
+
   .fx-draw [data-draw] { stroke-dashoffset: 0; }
 
+  .fx-split.fx-armed:not(.is-locked) .fx-unit {
+    opacity: 1;
+  }
+
   .fx-spotlight::after,
+  .portrait-glare,
   .packet-layer,
   .news-rail {
     display: none;
@@ -410,17 +490,34 @@ html.fx-sweep body *::after {
 
 /* Pause is a live preference, shared with the page-wide background. Hide
    only decoration; keep text, icon strokes and citation values readable. */
+.fx-split.fx-settled .fx-unit {
+  animation: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  will-change: auto;
+}
 .fx-draw.fx-settled [data-draw] {
   animation: none !important;
   stroke-dashoffset: 0;
 }
+html.fx-motion-suspended .button.fx-magnetic,
 html.fx-motion-suspended .fx-tilt,
+html.fx-motion-suspended .portrait.fx-tilt,
 html.fx-motion-suspended .selected-card.fx-tilt:hover {
   transform: none !important;
   transition: none !important;
   will-change: auto;
 }
+html.fx-motion-suspended .fx-unit {
+  animation: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  will-change: auto;
+}
 html.fx-motion-suspended .fx-spotlight::after,
+html.fx-motion-suspended .portrait-glare,
 html.fx-motion-suspended .packet-layer,
 html.fx-motion-suspended .fx-ripple,
 html.fx-motion-suspended .news-rail,
