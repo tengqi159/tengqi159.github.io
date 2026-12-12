@@ -14,6 +14,18 @@
     if (!builder || !subjectField || !bodyField || !emailLink || !copyDraft || !reset || !status || !update) return;
 
     const email = window.siteData?.profile?.institutionalEmail || "tq@zzu.edu.cn";
+    // The postmark shows the recipient’s time, regardless of the visitor’s time zone.
+    const postmark = document.getElementById("post-time");
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit"
+    });
+    function updatePostmark() {
+      const now = new Date();
+      postmark.textContent = clock.format(now);
+      setTimeout(updatePostmark, 60000 - now.getTime() % 60000);
+    }
+    updatePostmark();
+
     const topics = {
       wearable: "wearables & time series",
       efficient: "efficient models",

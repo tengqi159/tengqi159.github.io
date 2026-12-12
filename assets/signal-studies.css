@@ -72,7 +72,39 @@
   gap: 1rem;
   padding: .85rem .7rem;
 }
-.is-interactive .direction-icon { width: 2.5rem; height: 2.5rem; }
+/* Keep each drawing legible at rest. Only the scientific detail moves. */
+.direction-list .direction-row .direction-icon {
+  width: min(100%, 3rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  transform: none;
+}
+.direction-icon svg { width: 100%; height: 100%; stroke: var(--ink); stroke-width: 1.85; }
+.study-trace { opacity: 0; stroke: var(--gold); stroke-width: 3.2; stroke-dasharray: 10 110; }
+.study-window { --study-action: study-scan; }
+.study-ring { --study-action: study-broadcast; opacity: 0; transform-origin: 22px 23px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"], .fx-motion-suspended)
+    .direction-row.study-seen:is(.is-active, :hover, :focus-within)
+    :is(.study-trace, .study-window, .study-ring) {
+    animation: var(--study-action, study-travel) 1.45s ease-in-out;
+  }
+}
+@keyframes study-travel {
+  from { stroke-dashoffset: 11; }
+  15%, 85% { opacity: 1; }
+  to { stroke-dashoffset: -101; }
+}
+@keyframes study-scan {
+  25% { transform: translateX(-8px); }
+  68% { transform: translateX(8px); }
+}
+@keyframes study-broadcast {
+  12% { opacity: 1; }
+  to { transform: scale(2.7); opacity: 0; }
+}
 .is-interactive .direction-body h3 { font-size: clamp(1.15rem, 1.75vw, 1.42rem); }
 .is-interactive .direction-body p { margin-top: .35rem; font-size: .86rem; line-height: 1.5; }
 .direction-trigger {
@@ -89,7 +121,6 @@
 .direction-row.is-active { background: var(--teal-soft); }
 .is-interactive .direction-row:hover:not(.is-active) { background: var(--paper-elev); }
 .is-interactive .direction-row:hover:not(.is-active) .direction-body h3 { color: var(--ink); }
-.direction-row.is-active .direction-icon { border-color: var(--teal); color: var(--teal); }
 .direction-row.is-active h3 { color: var(--teal-strong); }
 .direction-row.is-active .direction-arrow { opacity: 1; transform: none; stroke: var(--teal); }
 .direction-papers {

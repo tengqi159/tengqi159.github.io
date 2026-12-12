@@ -1,4 +1,28 @@
 /* Visitor atlas: explicit network states, one shared map coordinate frame. */
+#atlas .section-head {
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 6vw, 6rem);
+}
+.atlas-globe { display: flex; align-items: center; color: var(--teal); }
+.atlas-globe .ink-spot { width: 5.6rem; }
+.atlas-globe svg { width: 15vw; max-width: 13rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) #atlas.is-visible .atlas-globe path {
+    animation: atlas-trail 2.5s ease-out;
+  }
+  @keyframes atlas-trail { from { stroke-dashoffset: 90; } }
+}
+@media (max-width: 960px) {
+  #atlas .section-head { gap: 1rem; }
+  .atlas-globe svg { display: none; }
+  .atlas-globe .ink-spot { width: clamp(3.6rem, 11vw, 5rem); }
+}
+@media (max-width: 640px) {
+  .atlas-globe { align-self: end; }
+  .atlas-globe .ink-spot { max-width: none; }
+}
 .atlas-shell { border: 1px solid var(--line); border-radius: 24px; background: var(--card); overflow: hidden; }
 .atlas-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.4rem; border-bottom: 1px solid var(--line-soft); }
 .atlas-toolbar p { margin: 0; color: var(--ink-2); font: .72rem/1.6 "IBM Plex Mono", monospace; }

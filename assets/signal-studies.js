@@ -344,28 +344,62 @@
     }
 
     const rows = Array.from(document.querySelectorAll(".direction-row"));
-    rows.forEach((row,index)=>{
+    const linkedStudy = () => rows.findIndex(row => "#" + row.id === location.hash);
+    panel.tabIndex = -1;
+    const buttons = rows.map((row, index) => {
       const heading = row.querySelector("h3");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "direction-trigger";
       button.textContent = heading.textContent;
-      button.setAttribute("aria-controls","signal-study");
-      button.setAttribute("aria-pressed",String(index===0));
+      button.setAttribute("aria-controls", panel.id);
       heading.replaceChildren(button);
-      row.classList.toggle("is-active",index===0);
-      button.addEventListener("click",()=>{
-        mode=index;
-        rows.forEach((item,i)=>{
-          item.classList.toggle("is-active",i===index);
-          item.querySelector("button").setAttribute("aria-pressed",String(i===index));
-        });
-        document.getElementById("study-index").textContent=`0${index+1} / 0${rows.length}`;
-        ["study-eyebrow","study-title","study-description"].forEach((id,i)=>document.getElementById(id).textContent=studies[index][i]);
+      button.addEventListener("click", () => {
+        if (linkedStudy() !== -1) history.replaceState(history.state, "", "#" + row.id);
+        selectStudy(index, mobile.matches);
+      });
+      return button;
+    });
+
+    function selectStudy(index, navigate) {
+      const changed = mode !== index;
+      mode = index;
+      rows.forEach((row, i) => {
+        row.classList.toggle("is-active", i === index);
+        buttons[i].setAttribute("aria-pressed", String(i === index));
+      });
+      document.getElementById("study-index").textContent = `0${index + 1} / 0${rows.length}`;
+      ["study-eyebrow", "study-title", "study-description"].forEach((id, i) => {
+        document.getElementById(id).textContent = studies[index][i];
+      });
+      if (changed) {
         drawStudy(elapsed);
         animateStudyChange();
-        if (mobile.matches) panel.scrollIntoView({behavior: reduced.matches || paused ? "instant" : "smooth",block:"start"});
+      }
+      if (!navigate) return;
+      // On narrow screens the illustration sits above the whole list.
+      (mobile.matches ? panel : buttons[index]).focus({preventScroll: true});
+      (mobile.matches ? panel : rows[index]).scrollIntoView({
+        behavior: reduced.matches || paused ? "instant" : "smooth",
+        block: mobile.matches ? "start" : "center"
       });
+    }
+
+    function followStudyLink() {
+      const index = linkedStudy();
+      if (index !== -1) selectStudy(index, true);
+    }
+    for (const link of document.querySelectorAll(".keyword-row a")) {
+      link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+        followStudyLink();
+      });
+    }
+    window.addEventListener("hashchange", event => {
+      // Closing a paper restores focus to its own launch link.
+      if (!new URL(event.oldURL).hash.startsWith("#paper/")) followStudyLink();
     });
     if (fine.matches) {
       hero.addEventListener("pointermove",event=>{
@@ -376,6 +410,9 @@
       },{passive:true});
     }
     readColors(); surfaces.forEach(size);
+    const initialStudy = linkedStudy();
+    selectStudy(Math.max(0, initialStudy), false);
+    if (initialStudy !== -1) window.addEventListener("load", followStudyLink, {once: true});
     if ("ResizeObserver" in window) {
       const resize=new ResizeObserver(()=>{surfaces.forEach(size);render();});
       surfaces.forEach(s=>resize.observe(s.canvas));

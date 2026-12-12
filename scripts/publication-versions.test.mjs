@@ -73,6 +73,29 @@ test('full-catalog search covers method names, author variants, keywords and jou
   assert.ok(!matches('X. Wang').includes('attention-multistep-dynamics'));
 });
 
+test('Profile year filters cover the full archive, including accepted papers', () => {
+  let total = 0;
+  for (const year of new Set(data.publications.map(p => p.year))) {
+    const expected = data.publications.filter(p => p.year === year);
+    const actual = c.archivePapers(data.publications, 'recent', '', String(year));
+    assert.deepEqual(new Set(actual), new Set(expected), String(year));
+    total += actual.length;
+  }
+  assert.equal(total, data.publications.length);
+});
+
+test('the seven Profile research themes link to all five distinct research directions', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const themes = html.match(/<div\b[^>]*\sclass="[^"]*\bkeyword-row\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)[1];
+  const targets = Array.from(themes.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), m => m[1]);
+  const rows = html.match(/<article\b[^>]*\sclass="[^"]*\bdirection-row\b[^"]*"[^>]*>/g);
+  const ids = new Set(rows.map(row => row.match(/\sid="([^"]+)"/)[1]));
+  assert.equal(targets.length, 7);
+  assert.equal(rows.length, 5);
+  assert.equal(ids.size, 5);
+  assert.deepEqual(new Set(targets), ids);
+});
+
 test('all eight venue links select only their own papers, with or without a year filter', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const list = html.match(/<ul[^>]*id="venue-list"[^>]*>([\s\S]*?)<\/ul>/)[1];

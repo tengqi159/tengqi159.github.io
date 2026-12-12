@@ -10,7 +10,7 @@
      3. tilt + glare              — portrait
      4. spotlight cards           — cursor-tracked radial wash
      5. scroll-linked news rail   — gradient thread + glowing head
-     6. self-drawing SVG strokes  — research icons trace themselves
+     6. research icon animation lives in signal-studies.css
      7. travelling packets        — signal runs the atlas arc home
      8. circular theme sweep      — View Transitions clip-path
 
@@ -222,41 +222,6 @@
 }
 
 /* ============================================================
-   6. self-drawing SVG strokes
-   ============================================================ */
-
-.fx-draw [data-draw] {
-  stroke-dasharray: var(--len, 200);
-  stroke-dashoffset: var(--len, 200);
-}
-
-.fx-draw.is-drawn [data-draw] {
-  animation: fx-draw 880ms var(--ease-out) forwards;
-  animation-delay: calc(var(--i, 0) * 110ms);
-}
-
-@keyframes fx-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.orbit-spin {
-  transform-box: view-box;
-  transform-origin: 12px 12px;
-}
-
-.direction-row:hover .orbit-spin {
-  animation: fx-orbit 3.6s linear infinite;
-}
-
-@keyframes fx-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ============================================================
    7. travelling signal packets (visitor atlas)
    ============================================================ */
 
@@ -390,8 +355,6 @@ html.fx-sweep body *::after {
     will-change: auto;
   }
 
-  .fx-draw [data-draw] { stroke-dashoffset: 0; }
-
   .fx-split.fx-armed:not(.is-locked) .fx-unit {
     opacity: 1;
   }
@@ -401,11 +364,6 @@ html.fx-sweep body *::after {
   .packet-layer,
   .news-rail {
     display: none;
-  }
-
-  .orbit-spin,
-  .direction-row:hover .orbit-spin {
-    animation: none;
   }
 
   ::view-transition-old(root),
@@ -422,10 +380,6 @@ html.fx-sweep body *::after {
   filter: none !important;
   transform: none !important;
   will-change: auto;
-}
-.fx-draw.fx-settled [data-draw] {
-  animation: none !important;
-  stroke-dashoffset: 0;
 }
 html.fx-motion-suspended .button.fx-magnetic,
 html.fx-motion-suspended .fx-tilt,
@@ -448,12 +402,6 @@ html.fx-motion-suspended .fx-ripple,
 html.fx-motion-suspended .news-rail {
   display: none;
 }
-html.fx-motion-suspended .fx-draw [data-draw] {
-  animation: none !important;
-  stroke-dashoffset: 0;
-}
-html.fx-motion-suspended .orbit-spin,
-html.fx-motion-suspended .direction-row:hover .orbit-spin,
 html.fx-motion-suspended .news-node {
   animation: none !important;
 }

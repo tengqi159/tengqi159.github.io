@@ -10,15 +10,15 @@ On phones, Research, Papers and Contact stay in the header. Menu opens the full 
 
 Selected venues is a static list of links in `index.html`. The archive shows the paper count for each venue and uses the exact journal or conference name when a link is selected. Keep short labels aligned with `venueAliases` in `assets/site.js`. The list folds on small screens when JavaScript is available.
 
-The three decorative illustrations in `assets/illustrations/` share the inline `paper-ink` filter. Keep a white background for both themes. The `data-scene` attributes select animations in `assets/signal-studies.js`. Their coordinates match the original images, so update them when replacing the art or omit the attribute for a static image.
+The bookplate illustrations in `assets/illustrations/` share the inline `paper-ink` filter. Keep a white background for both themes. The `data-scene` attributes select animations in `assets/signal-studies.js`. Their coordinates match the original images, so update them when replacing the art or omit the attribute for a static image.
 
-News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education.
+News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education. The bookshelf uses one spine per paper in the public archive. Each year opens the matching papers. The seven keyword links share their destinations with the five research rows.
 
 Profile ends with `#academic-service`. Conferences are always visible. The journal list expands without JavaScript. Keep its count, names and owner-supplied order together in `index.html`. Reviewer roles imply no specific service year, review count or editorial appointment.
 
 Research connects five questions to papers on activity recognition, efficient neural networks, attention for time series, nonlinear dynamics and graph representation learning. Keep the rows in `index.html` in the same order as the studies in `assets/signal-studies.js`. Use archive links such as `#paper-psdnet` in the HTML. JavaScript upgrades them to walkthrough links. The Canvas views illustrate ideas. Experimental findings appear in the paper viewer.
 
-Collaboration follows Publications. Topic checkboxes and background choices tailor the email outline while preserving manual edits. Visitors can undo a reset, copy the current draft or open it in their email client. The page keeps edits in memory and never sends mail. The invitation and direct email links work without JavaScript. The invitation makes no commitments about admission, supervision or funding.
+Collaboration follows Publications. The postmark shows Zhengzhou time using the visitor’s clock and the Asia/Shanghai time zone. Topic checkboxes and background choices tailor the email outline while preserving manual edits. Visitors can undo a reset, copy the current draft or open it in their email client. The page keeps edits in memory and never sends mail. The invitation and direct email links work without JavaScript. The invitation makes no commitments about admission, supervision or funding.
 
 ## Finding and sharing papers
 

@@ -89,7 +89,7 @@
     if (!motionEnabled()) {
       // Finish entrances already underway. Resuming ambient motion should not
       // replay the introduction or make previously visible letters disappear.
-      document.querySelectorAll(".fx-split, .fx-draw.is-drawn")
+      document.querySelectorAll(".fx-split")
         .forEach(element => element.classList.add("fx-settled"));
     }
     pointerResets.forEach((resets, element) => {
@@ -333,49 +333,6 @@
   }
 
   /* ============================================================
-     6. research icons — the strokes trace themselves
-     ============================================================ */
-
-  function strokeLength(shape) {
-    if (typeof shape.getTotalLength !== "function") return 0;
-    try {
-      const length = shape.getTotalLength();
-      return Number.isFinite(length) && length > 0 ? length : 0;
-    } catch (error) {
-      return 0;
-    }
-  }
-
-  function setupIconDraw() {
-    const icons = Array.from(document.querySelectorAll(".direction-icon svg"));
-    if (!icons.length) return;
-
-    icons.forEach((svg, rowIndex) => {
-      const shapes = Array.from(
-        svg.querySelectorAll("path, circle, ellipse, rect, polyline, line")
-      ).filter((shape) => !shape.classList.contains("orbit-sat"));
-
-      let order = 0;
-      shapes.forEach((shape) => {
-        const length = strokeLength(shape);
-        if (!length) return;
-        shape.setAttribute("data-draw", "");
-        shape.style.setProperty("--len", length.toFixed(1));
-        shape.style.setProperty("--i", (order + rowIndex * 0.5).toFixed(2));
-        order += 1;
-      });
-
-      svg.classList.add("fx-draw");
-    });
-
-    const rows = Array.from(document.querySelectorAll(".direction-row"));
-    onceVisible(rows, { threshold: 0.45 }, (row) => {
-      const svg = row.querySelector(".direction-icon svg");
-      if (svg) svg.classList.add("is-drawn");
-    });
-  }
-
-  /* ============================================================
      7. atlas packets — the signal runs the arc back to Zhengzhou
      ============================================================ */
 
@@ -575,9 +532,12 @@
   function init() {
     if (!reducedMotion.matches) {
       setupSignalLock();
-      setupIconDraw();
       setupNewsRail();
     }
+    // The active research icon plays its short trace when it first enters view.
+    onceVisible(document.querySelectorAll(".direction-row"), { threshold: 0.45 }, (row) => {
+      row.classList.add("study-seen");
+    });
     // Always subscribe to future arcs, including when reduced motion was on
     // at load. Preference changes can then resume without reloading the page.
     setupPackets();

@@ -410,8 +410,27 @@ function setupArchive() {
   const reset = document.getElementById("archive-reset");
   let view = "selected";
 
-  const years = new Set(state.publications.map(p => p.year));
-  for (const y of [...years].sort((a, b) => b - a)) year.add(new Option(y, y));
+  // Each spine represents one entry in this archive, including accepted papers.
+  const shelf = document.createElement("nav");
+  shelf.className = "paper-shelf";
+  shelf.setAttribute("aria-label", "Browse papers by year");
+  shelf.innerHTML = '<span class="metric-label">Papers by year</span>';
+  const years = [...new Set(state.publications.map(p => p.year))].sort((a, b) => a - b);
+  for (const y of years) {
+    year.add(new Option(y, y), 1);
+    const n = state.publications.filter(p => p.year === y).length;
+    const link = document.createElement("a");
+    link.href = "#publications";
+    link.setAttribute("aria-label", y + " · " + n + (n === 1 ? " paper" : " papers"));
+    link.innerHTML = '<span aria-hidden="true"></span>'.repeat(n) + y;
+    link.addEventListener("click", () => {
+      year.value = y;
+      search.value = "";
+      changeView("recent");
+    });
+    shelf.append(link);
+  }
+  document.getElementById("metrics-grid").append(shelf);
 
   function renderList() {
     const query = search.value.trim();
@@ -483,6 +502,11 @@ function setupArchive() {
   views.forEach(button => button.addEventListener("click", () => changeView(button.dataset.view)));
   reset.addEventListener("click", () => {
     changeView("selected");
+    search.focus();
+  });
+  document.getElementById("archive-show-all").addEventListener("click", () => {
+    search.value = year.value = "";
+    changeView("recent");
     search.focus();
   });
   year.addEventListener("change", renderList);
@@ -562,6 +586,12 @@ function renderNews() {
     return;
   }
 
+  const range = document.getElementById("news-years");
+  if (range) {
+    const first = String(items.at(-1).date).slice(0, 4);
+    const last = String(items[0].date).slice(0, 4);
+    range.textContent = first === last ? first : first + "–" + last;
+  }
   list.replaceChildren(
     ...items.map((item, index) => {
       const li = document.createElement("li");
