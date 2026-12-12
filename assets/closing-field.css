@@ -34,7 +34,10 @@
   align-items: flex-start;
   justify-content: flex-end;
   min-width: 0;
-  padding-top: 145px;
+}
+.links-finale-copy .ink-spot {
+  width: 8.4rem;
+  margin: .25rem 0 1.2rem;
 }
 .links-finale-eyebrow {
   margin: 0 0 .9rem;
@@ -90,7 +93,7 @@
 .links-finale .link-row:focus-visible { outline-offset: -3px; }
 @media (max-width: 760px) {
   .links-finale { grid-template-columns: 1fr; gap: 1.2rem; padding: 0; }
-  .links-finale-copy { padding-top: 105px; }
+  .links-finale-copy .ink-spot { width: 6.75rem; margin: 0 0 .8rem; }
   .links-finale-copy h3 { font-size: clamp(2.15rem, 7vw, 3rem); }
   .links-finale-eyebrow { font-size: .6rem; letter-spacing: .14em; }
   .links-finale .link-row { min-height: 72px; padding-block: .7rem; }

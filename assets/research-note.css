@@ -5,20 +5,21 @@
   scroll-margin-top: 5rem;
 }
 .research-note summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
   align-items: center;
   gap: .4rem 1rem;
-  padding: .95rem 0;
+  padding: .65rem 0;
   cursor: pointer;
   list-style: none;
 }
+.research-note .ink-spot { width: 5.6rem; }
 .research-note summary::-webkit-details-marker { display: none; }
 .research-note summary::after {
   content: "+";
   color: var(--teal);
   font-size: 1.3rem;
-  margin-left: auto;
+  justify-self: end;
 }
 .research-note[open] summary::after { content: "−"; }
 .research-note-label, .research-note-date {
@@ -143,8 +144,16 @@
   }
 }
 
-@media (max-width: 580px) {
-  .research-note-title { order: 1; flex-basis: 100%; }
+@media (max-width: 720px) {
+  .research-note summary {
+    grid-template-columns: auto 1fr auto;
+    gap: .12rem .65rem;
+    padding: .75rem 0;
+  }
+  .research-note .ink-spot { grid-row: 1 / 4; width: clamp(4.5rem, 20vw, 6rem); }
+  .research-note-title { font-size: 1.03rem; line-height: 1.25; }
+  .research-note-label, .research-note-date { font-size: .62rem; }
+  .research-note summary::after { grid-area: 1 / 3 / 4 / 4; }
 }
 
 @media (prefers-reduced-motion: reduce) {

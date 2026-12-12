@@ -73,6 +73,30 @@ test('full-catalog search covers method names, author variants, keywords and jou
   assert.ok(!matches('X. Wang').includes('attention-multistep-dynamics'));
 });
 
+test('all eight venue links select only their own papers, with or without a year filter', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const list = html.match(/<ul[^>]*id="venue-list"[^>]*>([\s\S]*?)<\/ul>/)[1];
+  const labels = Array.from(list.matchAll(/<a href="#publications">([^<]+)<\/a>/g), m => m[1]);
+  const names = {
+    'IEEE JBHI': 'IEEE Journal of Biomedical and Health Informatics',
+    'IEEE TETCI': 'IEEE Transactions on Emerging Topics in Computational Intelligence',
+    'IEEE TIM': 'IEEE Transactions on Instrumentation and Measurement',
+    HCIS: 'Human-centric Computing and Information Sciences'
+  };
+  const venue = p => p.bibliography?.journal || p.venue;
+  assert.equal(labels.length, 8);
+  assert.deepEqual(new Set(labels.map(label => names[label] || label)), new Set(data.publications.map(venue)));
+  const years = new Set(['', ...data.publications.map(p => String(p.year))]);
+  for (const label of labels) {
+    const papers = data.publications.filter(p => venue(p) === (names[label] || label));
+    for (const year of years) {
+      const expected = papers.filter(p => !year || String(p.year) === year);
+      const actual = c.archivePapers(data.publications, 'recent', label, year);
+      assert.deepEqual(new Set(actual), new Set(expected), label + ' ' + year);
+    }
+  }
+});
+
 test('DOI, Scholar and citation controls identify their paper for screen readers', () => {
   const paper = data.publications.find(p => p.storyId === 'rephar');
   const links = c.createPaperLinks(paper, '');

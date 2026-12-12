@@ -68,35 +68,43 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=20261212" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261212b" />
     <link rel="stylesheet" href="assets/fx.css?v=20261212" />
     <link rel="stylesheet" href="assets/signal-studies.css?v=20261212" />
     <link rel="stylesheet" href="assets/atlas.css?v=atlas-resilience-20261020" />
     <link rel="stylesheet" href="assets/research-stories.css?v=20261212" />
     <link rel="stylesheet" href="assets/collaboration.css?v=20261212" />
-    <link rel="stylesheet" href="assets/research-note.css?v=20261212" />
+    <link rel="stylesheet" href="assets/research-note.css?v=20261212b" />
     <link rel="stylesheet" href="assets/page-atmosphere.css?v=20261212" />
     <link rel="stylesheet" href="assets/page-navigation.css?v=20261212" />
-    <link rel="stylesheet" href="assets/closing-field.css?v=20261212" />
-    <link rel="stylesheet" href="assets/motion-plus.css?v=20261212" />
+    <link rel="stylesheet" href="assets/closing-field.css?v=20261212b" />
+    <link rel="stylesheet" href="assets/motion-plus.css?v=20261212b" />
     <link rel="stylesheet" href="assets/connection-sketch.css?v=20261212" />
     <script defer src="assets/site-data.js?v=20261212"></script>
     <script defer src="assets/atlas-snapshot.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/atlas-crowd.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/paper-stories.js?v=research-20261003-audit-fixes"></script>
     <script defer src="assets/paper-explainer.js?v=20261212"></script>
-    <script defer src="assets/site.js?v=20261212"></script>
+    <script defer src="assets/site.js?v=20261212b"></script>
     <script defer src="assets/collaboration.js?v=20261212"></script>
     <script defer src="assets/fx.js?v=20261212"></script>
-    <script defer src="assets/signal-studies.js?v=20261212"></script>
+    <script defer src="assets/signal-studies.js?v=20261212b"></script>
     <script defer src="assets/page-atmosphere.js?v=20261212"></script>
     <script defer src="assets/page-navigation.js?v=20261212"></script>
     <script defer src="assets/page-rhythm.js?v=20261212"></script>
     <script defer src="assets/closing-field.js?v=20261212"></script>
-    <script defer src="assets/motion-plus.js?v=20261212"></script>
+    <script defer src="assets/motion-plus.js?v=20261212b"></script>
     <script defer src="assets/connection-sketch.js?v=20261212"></script>
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <!-- Let the site's paper show through the white of each illustration. -->
+        <filter id="paper-ink" color-interpolation-filters="sRGB">
+          <feColorMatrix values="1 0 0 0 0   0 1 0 0 0   0 0 1 0 0   -3 -4 -3 9.7 0" />
+        </filter>
+      </defs>
+    </svg>
     <div class="page-atmosphere" id="page-atmosphere" aria-hidden="true">
       <canvas id="atmosphere-canvas"></canvas>
       <div class="atmosphere-wash"></div>
@@ -205,34 +213,24 @@
 
       </section>
 
-      <section class="venue-band" aria-label="Selected venues">
-        <p class="venue-band-label"><span>00</span>Selected venues</p>
-        <div class="venue-track">
-          <div class="venue-rail">
-            <ul class="venue-list" aria-label="Publication venues">
-              <li><em>NeurIPS</em>&nbsp;2026</li>
-              <li>IEEE Journal of Biomedical and Health Informatics</li>
-              <li>IEEE Sensors Journal</li>
-              <li>IEEE Transactions on Instrumentation and Measurement</li>
-              <li>IEEE Transactions on Emerging Topics in Computational Intelligence</li>
-              <li>Applied Soft Computing</li>
-              <li>Human-centric Computing and Information Sciences</li>
-              <li>AIP Advances</li>
-            </ul>
-          </div>
+      <section class="venue-band" aria-labelledby="venue-heading">
+        <div class="venue-intro">
+          <img class="ink-spot" data-scene="reading" src="assets/illustrations/reading.webp" width="432" height="296" alt="" />
+          <h2 id="venue-heading">Selected <em>venues</em></h2>
         </div>
-        <div class="venue-track venue-track-themes" aria-hidden="true">
-          <div class="venue-rail">
-            <ul class="venue-list">
-              <li>Human activity recognition</li>
-              <li>Wearable sensing</li>
-              <li>Efficient neural architectures</li>
-              <li>Attention for time series</li>
-              <li>Graph contrastive learning</li>
-              <li>Data-driven dynamical systems</li>
-            </ul>
-          </div>
-        </div>
+        <button id="venue-toggle" aria-controls="venue-list" aria-expanded="false" aria-label="Selected venues" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <ul class="venue-list" id="venue-list">
+          <li><a href="#publications">NeurIPS 2026</a></li>
+          <li><a href="#publications">IEEE Sensors Journal</a></li>
+          <li><a href="#publications">IEEE JBHI</a></li>
+          <li><a href="#publications">AIP Advances</a></li>
+          <li><a href="#publications">IEEE TETCI</a></li>
+          <li><a href="#publications">Applied Soft Computing</a></li>
+          <li><a href="#publications">IEEE TIM</a></li>
+          <li><a href="#publications">HCIS</a></li>
+        </ul>
       </section>
 
       <section class="section" id="news" data-chapter="01" data-reveal>
@@ -247,6 +245,7 @@
         <noscript><p>Read the two NeurIPS 2026 entries in <a href="#publications">Publications</a>.</p></noscript>
         <details class="research-note" id="research-note">
           <summary>
+            <img class="ink-spot" data-scene="mountains" src="assets/illustrations/mountains.webp" alt="" width="460" height="292" loading="lazy" />
             <span class="research-note-label">Research notes</span>
             <span class="research-note-title">One Mountain After Another</span>
             <time class="research-note-date" datetime="2026-10-13">13 Oct 2026</time>
@@ -485,6 +484,21 @@
 
         <div id="archive-controls" hidden>
           <div class="archive-tools">
+            <svg class="archive-cat" viewBox="0 0 80 43" aria-hidden="true">
+              <g class="cat-head">
+                <path d="M13 36Q11 26 16 18L15 3Q15 0 18 2L31 10Q40 7 49 10L62 2Q65 0 65 3L64 18Q69 26 67 36Z"/>
+                <path fill="var(--paper)" d="M19 7L26 12L19 16ZM61 7L54 12L61 16Z"/>
+                <g fill="#d3a650">
+                  <ellipse cx="29" cy="24" rx="6" ry="5"/><ellipse cx="51" cy="24" rx="6" ry="5"/>
+                </g>
+                <g class="cat-gaze"><ellipse cx="28" cy="25" rx="2.6" ry="4"/><ellipse cx="50" cy="25" rx="2.6" ry="4"/></g>
+                <path fill="var(--paper)" d="M36 29Q40 27 44 29L40 32Z"/>
+                <path stroke="currentColor" stroke-width="1.5" d="M18 29L2 26M16 32L4 33M62 29L78 26M64 32L76 33"/>
+              </g>
+              <g stroke="var(--paper)" stroke-width="1.4">
+                <rect x="10" y="30" width="18" height="12" rx="6"/><rect x="52" y="30" width="18" height="12" rx="6"/>
+              </g>
+            </svg>
             <div class="filter-group" role="group" aria-label="Publication view">
               <button class="filter-chip" type="button" data-view="selected" aria-pressed="true">Selected</button>
               <button class="filter-chip" type="button" data-view="citations" aria-pressed="false">Most cited</button>
@@ -781,6 +795,7 @@
         <div class="links-finale" id="links-finale">
           <canvas id="closing-field" aria-hidden="true"></canvas>
           <div class="links-finale-copy">
+            <img class="ink-spot" data-scene="flight" src="assets/illustrations/flight.webp" alt="" width="390" height="336" loading="lazy" />
             <p class="links-finale-eyebrow">From signals to connections</p>
             <h3>Keep <em class="chapter-accent">exploring.</em></h3>
             <p>Papers, code, and new conversations.</p>
@@ -844,7 +859,23 @@
       <p class="colophon">
         Content updated <time datetime="2026-12-12">12 December 2026</time> · Qi Teng · Zhengzhou University
       </p>
-      <a class="to-top" href="#top">Back to top ↑</a>
+      <a class="to-top" href="#top">
+        <svg class="paw-trail" viewBox="0 0 62 28" width="62" height="28" aria-hidden="true" focusable="false">
+          <defs>
+            <g id="footer-paw">
+              <path d="M-5 3.4C-4 1.7-2.5-.8-.2-.9 2.2-1 3.1 1.2 4.8 3 6.3 4.8 5.1 7.1 2.9 6.5 1 6-.9 5.7-2.9 6.5-5.3 7.3-6.4 5.1-5 3.4Z"/>
+              <ellipse cx="-5.7" cy="-.8" rx="1.55" ry="2.25" transform="rotate(-29 -5.7 -.8)"/>
+              <ellipse cx="-2.4" cy="-4.4" rx="1.75" ry="2.5" transform="rotate(-10 -2.4 -4.4)"/>
+              <ellipse cx="2" cy="-4.8" rx="1.7" ry="2.5" transform="rotate(9 2 -4.8)"/>
+              <ellipse cx="5.6" cy="-1.5" rx="1.6" ry="2.3" transform="rotate(27 5.6 -1.5)"/>
+            </g>
+          </defs>
+          <use href="#footer-paw" transform="translate(9 19) rotate(43) scale(.88)"/>
+          <use href="#footer-paw" transform="translate(29 10) rotate(63) scale(.96)"/>
+          <use href="#footer-paw" transform="translate(52 9) rotate(41)"/>
+        </svg>
+        <span>Back to top ↑</span>
+      </a>
     </footer>
     <dialog class="paper-dialog" id="paper-dialog" aria-labelledby="pe-title">
       <header class="pe-header">

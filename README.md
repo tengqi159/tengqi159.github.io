@@ -8,6 +8,10 @@ The introduction shows the bilingual name and appointment, research focus, portr
 
 On phones, Research, Papers and Contact stay in the header. Menu opens the full navigation and Escape returns focus to the menu button. A horizontally scrollable row of links works without JavaScript.
 
+Selected venues is a static list of links in `index.html`. The archive shows the paper count for each venue and uses the exact journal or conference name when a link is selected. Keep short labels aligned with `venueAliases` in `assets/site.js`. The list folds on small screens when JavaScript is available.
+
+The three decorative illustrations in `assets/illustrations/` share the inline `paper-ink` filter. Keep a white background for both themes. The `data-scene` attributes select animations in `assets/signal-studies.js`. Their coordinates match the original images, so update them when replacing the art or omit the attribute for a static image.
+
 News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education.
 
 Profile ends with `#academic-service`. Conferences are always visible. The journal list expands without JavaScript. Keep its count, names and owner-supplied order together in `index.html`. Reviewer roles imply no specific service year, review count or editorial appointment.

@@ -347,6 +347,16 @@ const selectedQuestions = {
   mirage: "Should every node agree equally strongly across graph views?"
 };
 
+// Short journal names use the same venue filter as a typed full title.
+const venueAliases = new Map([
+  ["ieee jbhi", "IEEE Journal of Biomedical and Health Informatics"],
+  ["ieee tetci", "IEEE Transactions on Emerging Topics in Computational Intelligence"],
+  ["ieee tim", "IEEE Transactions on Instrumentation and Measurement"],
+  ["hcis", "Human-centric Computing and Information Sciences"]
+]);
+
+const publicationVenue = paper => paper.bibliography?.journal || paper.venue;
+
 function normalizePaperSearch(text) {
   return text.normalize("NFKC").toLowerCase().replace(/\b([a-z])\.(?=\s)/g, "$1")
     .replace(/[‐‑–—-]/g, " ").replace(/\s+/g, " ").trim();
@@ -371,12 +381,15 @@ function archivePapers(publications, view, query, year) {
     return Object.keys(selectedQuestions).map(id => publications.find(p => p.storyId === id)).filter(Boolean);
   }
   const phrase = normalizePaperSearch(query);
+  const venue = venueAliases.get(phrase) || (phrase && publications.map(publicationVenue)
+    .find(name => normalizePaperSearch(name) === phrase));
   const exactMethod = phrase && window.paperStories?.find(story => normalizePaperSearch(story.shortName) === phrase);
   const terms = /^[a-z] [a-z]+$/.test(phrase) ? [phrase] : phrase.split(" ");
   const count = paper => Number.isFinite(paper.citations) ? paper.citations : -1;
   return publications.filter(paper => {
     if (year && String(paper.year) !== year) return false;
     if (!query) return true;
+    if (venue) return publicationVenue(paper) === venue;
     if (exactMethod) return paper.storyId === exactMethod.id;
     const text = publicationSearchText(paper);
     return terms.every(term => text.includes(term));
@@ -445,6 +458,27 @@ function setupArchive() {
     view = next;
     if (view === "selected") search.value = year.value = "";
     renderList();
+  }
+  const toggle = document.getElementById("venue-toggle");
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    toggle.ariaExpanded = String(toggle.ariaExpanded !== "true");
+  });
+  for (const link of document.querySelectorAll("#venue-list a")) {
+    const label = link.textContent;
+    const venue = venueAliases.get(normalizePaperSearch(label)) || label;
+    const papers = state.publications.filter(paper => publicationVenue(paper) === venue);
+    const description = venue + " · " + papers.length + (papers.length === 1 ? " paper" : " papers");
+    link.title = description;
+    link.setAttribute("aria-label", label === venue ? description : label + " · " + description);
+    const total = document.createElement("span");
+    total.textContent = `\u00a0(${papers.length})`;
+    link.append(total);
+    link.addEventListener("click", () => {
+      year.value = "";
+      search.value = label;
+      changeView("recent");
+    });
   }
   views.forEach(button => button.addEventListener("click", () => changeView(button.dataset.view)));
   reset.addEventListener("click", () => {

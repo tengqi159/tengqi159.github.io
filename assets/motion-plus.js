@@ -4,7 +4,7 @@
    1. Chapter headings rise word by word out of a clipped line.
    2. Section kickers decode like a signal acquiring lock.
    3. The outlined chapter numerals wipe in and drift (parallax).
-   4. The venue band loops two counter-moving rails.
+   4. Visible news and introduction accents respond to motion preferences.
    5. A soft teal aura follows a fine pointer across the paper.
 
    Same ground rules as fx.js: content is visible without JS,
@@ -169,7 +169,8 @@
         if (!item.visible || !item.section) return;
         const rect = item.section.getBoundingClientRect();
         const progress = (rect.top + Math.min(rect.height, viewport) / 2 - viewport / 2) / viewport;
-        const shift = Math.max(-1.2, Math.min(1.2, progress)) * -70;
+        // Keep each numeral inside its own chapter, even with compact spacing.
+        const shift = Math.max(-1, Math.min(1, progress)) * -22;
         item.echo.style.translate = `0 ${shift.toFixed(1)}px`;
       });
     }
@@ -190,26 +191,6 @@
     }
     function resetEchoes() {
       echoes.forEach(item => { item.echo.style.translate = ''; });
-    }
-
-    /* ---------- 4. venue band ---------- */
-
-    const band = document.querySelector('.venue-band');
-    if (band) {
-      band.querySelectorAll('.venue-rail').forEach(rail => {
-        const list = rail.querySelector('.venue-list');
-        if (!list || rail.children.length > 1) return;
-        const clone = list.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        clone.removeAttribute('aria-label');
-        rail.appendChild(clone);
-      });
-      band.classList.add('is-ready');
-      if (hasIO) {
-        new IntersectionObserver(entries => {
-          band.classList.toggle('is-offscreen', !entries[entries.length - 1].isIntersecting);
-        }).observe(band);
-      }
     }
 
     // Small accents only run while their own content is in view.
