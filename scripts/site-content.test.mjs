@@ -185,3 +185,43 @@ test('incorrectly attributed work is absent from the archive, news and graphical
   assert.ok(!paperStories.some(p=>p.id==='frailty-movement-monitoring'));
   assert.ok(!paperStories.some(p=>p.id==='chair-system-design'));
 });
+
+test('the static archive exposes all saved publications and only published DOI links',()=>{
+  const data={window:{}};
+  vm.runInNewContext(readFileSync(new URL('../assets/site-data.js',import.meta.url),'utf8'),data);
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const archive=html.split('<!-- static-papers -->')[1].split('<!-- /static-papers -->')[0];
+  const records=archive.match(/<article\b[\s\S]*?<\/article>/g);
+  assert.equal(records.length,data.window.siteData.publications.length);
+  for (const paper of data.window.siteData.publications) {
+    const row=records.find(entry=>entry.includes('<h3>'+context.escapeAttr(paper.title)+'</h3>'));
+    assert.ok(row?.includes(context.escapeAttr(paper.authors)),paper.title);
+    assert.ok(row.includes(String(paper.year)),paper.title);
+    if (paper.status==='accepted') {
+      assert.doesNotMatch(row,/<a\b|https?:/);
+      assert.match(row,/Accepted/);
+    } else if (paper.bibliography?.doi) {
+      assert.ok(row.includes('href="https://doi.org/'+paper.bibliography.doi+'"'),paper.title);
+    }
+  }
+});
+
+test('each research direction links to a dated paper with a static entry and a walkthrough', () => {
+  const window = {};
+  for (const file of ['site-data.js', 'paper-stories.js']) {
+    vm.runInNewContext(readFileSync(new URL('../assets/' + file, import.meta.url), 'utf8'), {window});
+  }
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const groups = html.match(/<div class="direction-papers">[\s\S]*?<\/div>/g);
+  assert.equal(groups.length, 5);
+  for (const group of groups) {
+    const links = [...group.matchAll(/href="#paper-([\w-]+)">[^<]*<span class="direction-year">(\d+)<\/span>/g)];
+    assert.ok(links.length);
+    for (const [, id, year] of links) {
+      const paper = window.siteData.publications.find(item => item.storyId === id);
+      assert.equal(paper?.year, Number(year), id);
+      assert.ok(html.includes('id="paper-' + id + '"'), id);
+      assert.ok(window.paperStories.find(story => story.id === id)?.steps.length, id);
+    }
+  }
+});

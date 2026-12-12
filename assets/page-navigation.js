@@ -5,6 +5,30 @@
     const nav = document.querySelector('.site-nav');
     const links = Array.from(nav?.querySelectorAll('[data-nav]') || []);
     if (!nav || !links.length || !('MutationObserver' in window)) return;
+    const header = nav.closest("header");
+    const menu = header.querySelector(".menu-toggle");
+    menu.hidden = false;
+    header.classList.add("has-menu");
+    function setMenu(open) {
+      header.classList.toggle("menu-open", open);
+      menu.setAttribute("aria-expanded", String(open));
+      menu.textContent = open ? "Close" : "Menu";
+      if (open) links[0].focus();
+    }
+    menu.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+    document.addEventListener("click", event => {
+      if (header.classList.contains("menu-open") && !menu.contains(event.target)) setMenu(false);
+    });
+    header.addEventListener("keydown", event => {
+      if (event.key === "Escape" && header.classList.contains("menu-open")) {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+    header.addEventListener("focusout", event => {
+      if (header.classList.contains("menu-open") && !header.contains(event.relatedTarget)) setMenu(false);
+    });
+    matchMedia("(max-width: 640px)").addEventListener("change", () => setMenu(false));
     const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');

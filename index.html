@@ -68,33 +68,33 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=academic-service-20261101" />
-    <link rel="stylesheet" href="assets/fx.css?v=motion-refinement-20261023" />
-    <link rel="stylesheet" href="assets/signal-studies.css?v=signal-studies-original-20261020" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261212" />
+    <link rel="stylesheet" href="assets/fx.css?v=20261212" />
+    <link rel="stylesheet" href="assets/signal-studies.css?v=20261212" />
     <link rel="stylesheet" href="assets/atlas.css?v=atlas-resilience-20261020" />
-    <link rel="stylesheet" href="assets/research-stories.css?v=motion-life-20261024" />
-    <link rel="stylesheet" href="assets/collaboration.css?v=motion-refinement-20261023" />
-    <link rel="stylesheet" href="assets/research-note.css?v=research-note-author-20261013" />
-    <link rel="stylesheet" href="assets/page-atmosphere.css?v=motion-refinement-20261023" />
-    <link rel="stylesheet" href="assets/page-navigation.css?v=motion-polish-20261020" />
-    <link rel="stylesheet" href="assets/closing-field.css?v=motion-life-20261024" />
-    <link rel="stylesheet" href="assets/motion-plus.css?v=review-highlight-20261025" />
-    <link rel="stylesheet" href="assets/connection-sketch.css?v=motion-refinement-20261023" />
-    <script defer src="assets/site-data.js?v=research-20261003-audit-fixes"></script>
+    <link rel="stylesheet" href="assets/research-stories.css?v=20261212" />
+    <link rel="stylesheet" href="assets/collaboration.css?v=20261212" />
+    <link rel="stylesheet" href="assets/research-note.css?v=20261212" />
+    <link rel="stylesheet" href="assets/page-atmosphere.css?v=20261212" />
+    <link rel="stylesheet" href="assets/page-navigation.css?v=20261212" />
+    <link rel="stylesheet" href="assets/closing-field.css?v=20261212" />
+    <link rel="stylesheet" href="assets/motion-plus.css?v=20261212" />
+    <link rel="stylesheet" href="assets/connection-sketch.css?v=20261212" />
+    <script defer src="assets/site-data.js?v=20261212"></script>
     <script defer src="assets/atlas-snapshot.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/atlas-crowd.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/paper-stories.js?v=research-20261003-audit-fixes"></script>
-    <script defer src="assets/paper-explainer.js?v=motion-life-20261024"></script>
-    <script defer src="assets/site.js?v=motion-refinement-20261023"></script>
-    <script defer src="assets/collaboration.js?v=collaboration-refresh-20261010"></script>
-    <script defer src="assets/fx.js?v=motion-refinement-20261023"></script>
-    <script defer src="assets/signal-studies.js?v=motion-life-20261024"></script>
-    <script defer src="assets/page-atmosphere.js?v=editorial-field-20261020"></script>
-    <script defer src="assets/page-navigation.js?v=motion-polish-20261020"></script>
-    <script defer src="assets/page-rhythm.js?v=motion-refinement-20261023"></script>
-    <script defer src="assets/closing-field.js?v=motion-life-20261024"></script>
-    <script defer src="assets/motion-plus.js?v=motion-life-20261024"></script>
-    <script defer src="assets/connection-sketch.js?v=motion-refinement-20261023"></script>
+    <script defer src="assets/paper-explainer.js?v=20261212"></script>
+    <script defer src="assets/site.js?v=20261212"></script>
+    <script defer src="assets/collaboration.js?v=20261212"></script>
+    <script defer src="assets/fx.js?v=20261212"></script>
+    <script defer src="assets/signal-studies.js?v=20261212"></script>
+    <script defer src="assets/page-atmosphere.js?v=20261212"></script>
+    <script defer src="assets/page-navigation.js?v=20261212"></script>
+    <script defer src="assets/page-rhythm.js?v=20261212"></script>
+    <script defer src="assets/closing-field.js?v=20261212"></script>
+    <script defer src="assets/motion-plus.js?v=20261212"></script>
+    <script defer src="assets/connection-sketch.js?v=20261212"></script>
   </head>
   <body>
     <div class="page-atmosphere" id="page-atmosphere" aria-hidden="true">
@@ -113,16 +113,17 @@
         </span>
       </a>
 
-      <nav class="site-nav" aria-label="Primary">
+      <nav id="primary-nav" class="site-nav" aria-label="Primary">
         <a href="#news" data-nav="news"><span class="nav-index">01</span>News</a>
         <a href="#profile" data-nav="profile"><span class="nav-index">02</span>Profile</a>
         <a href="#research" data-nav="research"><span class="nav-index">03</span>Research</a>
         <a href="#publications" data-nav="publications"><span class="nav-index">04</span><span class="nav-label-full">Publications</span><span class="nav-label-short">Papers</span></a>
-        <a href="#collaboration" data-nav="collaboration"><span class="nav-index">05</span>Collaborate</a>
+        <a href="#collaboration" data-nav="collaboration"><span class="nav-index">05</span><span class="nav-label-full">Collaborate</span><span class="nav-label-short">Contact</span></a>
         <a href="#atlas" data-nav="atlas"><span class="nav-index">06</span>Atlas</a>
         <a href="#links" data-nav="links"><span class="nav-index">07</span>Links</a>
       </nav>
 
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" hidden>Menu</button>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4.2" />
@@ -139,16 +140,18 @@
         <canvas class="signal-canvas" id="signal-canvas" aria-hidden="true"></canvas>
         <div class="hero-grid">
           <div class="hero-main" data-reveal>
-            <p class="kicker">Academic Homepage — Zhengzhou, China</p>
-            <h1 class="hero-name" aria-label="Qi Teng">Qi Teng</h1>
-            <p class="hero-native">滕起</p>
+            <div class="hero-identity">
+              <p class="kicker">School of Management, Zhengzhou University</p>
+              <div class="hero-byline">
+                <h1 class="hero-name" aria-label="Qi Teng">Qi Teng</h1>
+                <p class="hero-native" lang="zh-CN" aria-label="滕起">滕起</p>
+              </div>
+              <p class="hero-role">Associate Researcher <span lang="zh-CN">直聘副研究员</span></p>
+            </div>
             <p class="hero-statement">
-              I build <em>efficient neural models</em> that turn
-              <em>wearable signals</em> into an understanding of human activity.
+              I build <em>efficient neural networks</em> to recognize human activities from <em>wearable sensor data</em>.
             </p>
-            <p class="hero-summary">My work spans time-series intelligence, efficient learning and graph representation learning.</p>
-            <a class="hero-hello" href="#collaboration"><span class="hello-signal" aria-hidden="true"></span>Open to research conversations <span aria-hidden="true">↗</span></a>
-            <div class="hero-ribbons" id="hero-ribbons"></div>
+            <p class="hero-summary">I also study how models learn from time series and graphs.</p>
             <div class="hero-cta">
               <a
                 class="button button-primary"
@@ -173,10 +176,10 @@
               </a>
             </div>
             <div class="hero-contacts" id="contact-strip"></div>
-            <a class="hero-latest" href="#news">
+            <a class="hero-latest" href="#news-papers">
               <span class="hero-latest-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-              <strong><small>Latest dispatch</small>NeurIPS 2026</strong>
-              <span>Two papers accepted · Explore the research</span>
+              <strong><small>Two papers accepted</small>NeurIPS 2026</strong>
+              <span>MIRAGE and PSDNet · Explore the methods</span>
               <span class="hero-latest-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -186,16 +189,8 @@
               <img src="assets/profile.jpg" alt="Portrait of Qi Teng" decoding="async" fetchpriority="high" />
               <span class="portrait-live" aria-hidden="true"><i></i>SENSE → LEARN</span>
               <span class="portrait-scan" aria-hidden="true"></span>
-              <figcaption>
-                <span class="portrait-role">Associate Researcher · 直聘副研究员</span>
-                <span class="portrait-org">School of Management, Zhengzhou University</span>
-              </figcaption>
             </figure>
             <dl class="hero-facts">
-              <div>
-                <dt>Affiliation</dt>
-                <dd>Zhengzhou University<br/><span>郑州大学管理学院</span></dd>
-              </div>
               <div>
                 <dt>Education</dt>
                 <dd>Ph.D., Nanjing University</dd>
@@ -208,10 +203,6 @@
           </aside>
         </div>
 
-        <a class="scroll-cue" href="#news" aria-label="Scroll to latest news">
-          <span>Scroll</span>
-          <i aria-hidden="true"></i>
-        </a>
       </section>
 
       <section class="venue-band" aria-label="Selected venues">
@@ -249,21 +240,17 @@
         <header class="section-head">
           <p class="section-kicker"><span>01</span>News</p>
           <h2 class="news-heading"><svg class="news-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4Z"/><path d="M8 9h3v3H8ZM14 9h3M14 12h3M8 15h9"/></svg>Latest <em class="chapter-accent">news.</em></h2>
-          <p class="section-lede">
-            Research notes, plans, and accepted papers. A record of what we are working toward.
-          </p>
+          <p class="section-lede">Two papers accepted at NeurIPS 2026. Proceedings forthcoming.</p>
         </header>
 
-        <article class="research-note" id="research-note" lang="en" aria-labelledby="research-note-title">
-          <header class="research-note-head">
-            <p class="research-note-label">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 19 6-9 4 6 4-11 6 14"/><path d="M2 19h20"/></svg>
-              <span class="research-note-new">Update</span>
-              <span>Research note</span>
-            </p>
-            <time class="research-note-date" datetime="2026-10-13">13 OCT 2026</time>
-          </header>
-          <h3 class="research-note-title" id="research-note-title">One Mountain After Another</h3>
+        <div class="news-papers" id="news-papers"></div>
+        <noscript><p>Read the two NeurIPS 2026 entries in <a href="#publications">Publications</a>.</p></noscript>
+        <details class="research-note" id="research-note">
+          <summary>
+            <span class="research-note-label">Research notes</span>
+            <span class="research-note-title">One Mountain After Another</span>
+            <time class="research-note-date" datetime="2026-10-13">13 Oct 2026</time>
+          </summary>
           <div class="research-note-body">
             <div class="research-note-column">
               <p>NeurIPS, ICML, and ICLR remain distant, guiding stars in my mind. I still hold the hope of a stubborn dreamer; along the way, I may also publish the occasional paper in a CCF-A journal.</p>
@@ -281,11 +268,7 @@
             <p class="research-note-closing">Since I have chosen to keep walking, there is no need to sigh for the road already taken. I will press forward, pausing only to look back and see how far I have already come.</p>
             <p class="research-note-signature">Qi Teng <span aria-hidden="true">·</span> 滕起</p>
           </footer>
-        </article>
-
-        <p class="news-papers-label">Accepted papers <span>· Proceedings forthcoming</span></p>
-        <div class="news-papers" id="news-papers"></div>
-        <noscript><p>Two papers accepted at NeurIPS 2026: MIRAGE and When a Window Is Not an Action. Proceedings forthcoming. Enable JavaScript for the graphical abstracts.</p></noscript>
+        </details>
         <details class="news-history"><summary>Earlier updates</summary><ol class="news-timeline" id="news-timeline"></ol></details>
       </section>
 
@@ -297,6 +280,7 @@
         </header>
 
         <div class="metrics-strip" id="metrics-grid"></div>
+        <p class="metric-note" id="metrics-source"></p>
 
         <div class="profile-columns">
           <div class="profile-block">
@@ -324,7 +308,7 @@
                 <span class="journey-tag">Now</span>
                 <div>
                   <strong>Associate Researcher (直聘副研究员)</strong>
-                  <p>School of Management, Zhengzhou University — Zhengzhou, China</p>
+                  <p>School of Management, Zhengzhou University · <span lang="zh-CN">郑州大学管理学院</span></p>
                 </div>
               </li>
               <li>
@@ -399,20 +383,19 @@
           <p class="section-kicker"><span>03</span>Research</p>
           <h2>Research directions.</h2>
           <p class="section-lede">
-            I study efficient learning from wearable sensor sequences and structured
-            graph data, with an emphasis on robust representations and practical inference.
+            Choose a question to explore the idea, then follow the paper to see how it works.
           </p>
 
         </header>
 
         <div class="research-explorer">
           <figure class="signal-study" id="signal-study" aria-labelledby="study-title" hidden>
-            <div class="study-topline"><span>Signal studies</span><span id="study-index">01 / 04</span></div>
+            <div class="study-topline"><span>Signal studies</span><span id="study-index">01 / 05</span></div>
             <div class="study-viewport"><canvas id="study-canvas" aria-hidden="true"></canvas></div>
             <figcaption class="study-caption" aria-live="polite" aria-atomic="true">
-              <span class="study-eyebrow" id="study-eyebrow">Sense / multichannel</span>
-              <h3 id="study-title">Movement becomes signal.</h3>
-              <p id="study-description">Different channels, one shared rhythm. Patterns emerge across wearable sensor streams.</p>
+              <span class="study-eyebrow" id="study-eyebrow">Wearable sensing</span>
+              <h3 id="study-title">What if we see only part of an action?</h3>
+              <p id="study-description">PSDNet combines the current sensor window with recent motion and checks the sequence of phases when the prediction is uncertain.</p>
             </figcaption>
             <div class="study-footer"><span>Generative illustration</span><button type="button" id="study-motion" aria-pressed="false">Pause motion</button></div>
           </figure>
@@ -422,12 +405,12 @@
               <svg viewBox="0 0 24 24"><path d="M3 12h3.6l2.1-6.2 3.6 12.4 2.1-6.2H21" /></svg>
             </span>
             <div class="direction-body">
-              <h3>Wearable Sensing &amp; Activity Recognition</h3>
-              <p>
-                Sensor-based human activity recognition with multimodal,
-                multi-channel time-series signals in realistic, long-tailed
-                settings.
-              </p>
+              <h3>Activity recognition</h3>
+              <p>How can a model recognize an action from a fragment?</p>
+              <div class="direction-papers">
+                <a href="#paper-psdnet">PSDNet <span class="direction-year">2026</span><span aria-hidden="true">↗</span></a>
+                <a href="#paper-csfo">CSFO <span class="direction-year">2025</span><span aria-hidden="true">↗</span></a>
+              </div>
             </div>
             <svg class="direction-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </article>
@@ -436,12 +419,12 @@
               <svg viewBox="0 0 24 24"><path d="m12 3.6 8.5 4.4-8.5 4.4L3.5 8l8.5-4.4Z" /><path d="m4.5 12.2 7.5 3.9 7.5-3.9" /><path d="m4.5 15.8 7.5 3.9 7.5-3.9" /></svg>
             </span>
             <div class="direction-body">
-              <h3>Efficient Neural Architectures</h3>
-              <p>
-                Layer-wise and block-wise training, decoupled and re-parameterized
-                convolutions, and accuracy–speed trade-offs for practical
-                deployment.
-              </p>
+              <h3>Efficient neural networks</h3>
+              <p>Can a network train with many branches and run with just one?</p>
+              <div class="direction-papers">
+                <a href="#paper-rephar">RepHAR <span class="direction-year">2023</span><span aria-hidden="true">↗</span></a>
+                <a href="#paper-local-loss-cnn">Local-Loss CNN <span class="direction-year">2020</span><span aria-hidden="true">↗</span></a>
+              </div>
             </div>
             <svg class="direction-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </article>
@@ -450,11 +433,12 @@
               <svg viewBox="0 0 24 24"><path d="M8.5 4.5h-3a1 1 0 0 0-1 1v3M19.5 8.5v-3a1 1 0 0 0-1-1h-3M15.5 19.5h3a1 1 0 0 0 1-1v-3M4.5 15.5v3a1 1 0 0 0 1 1h3" /><circle cx="12" cy="12" r="2.8" /></svg>
             </span>
             <div class="direction-body">
-              <h3>Attention for Time Series</h3>
-              <p>
-                Temporal, spatial, channel, and cross-domain attention
-                mechanisms for structured sensor intelligence.
-              </p>
+              <h3>Attention for time series</h3>
+              <p>Which moments and sensor channels matter most?</p>
+              <div class="direction-papers">
+                <a href="#paper-danhar">DanHAR <span class="direction-year">2021</span><span aria-hidden="true">↗</span></a>
+                <a href="#paper-triple-attention">Triple Attention <span class="direction-year">2022</span><span aria-hidden="true">↗</span></a>
+              </div>
             </div>
             <svg class="direction-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </article>
@@ -463,11 +447,25 @@
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><g class="orbit-spin"><ellipse cx="12" cy="12" rx="8.8" ry="3.6" transform="rotate(-25 12 12)" /><circle class="orbit-sat" cx="19.4" cy="8.4" r="1.2" /></g></svg>
             </span>
             <div class="direction-body">
-              <h3>Data-Driven Dynamical Systems</h3>
-              <p>
-                Neural sequence models that approximate and identify nonlinear
-                governing equations directly from data.
-              </p>
+              <h3>Nonlinear dynamics</h3>
+              <p>Can we recover the equations of motion from observations?</p>
+              <div class="direction-papers">
+                <a href="#paper-multistep-cldnn">Multi-Step CLDNN <span class="direction-year">2019</span><span aria-hidden="true">↗</span></a>
+                <a href="#paper-attention-multistep-dynamics">Attention for Dynamics <span class="direction-year">2020</span><span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <svg class="direction-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </article>
+          <article class="direction-row">
+            <span class="direction-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 8l6 7M8 6l8 2M14 16l4-5"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="9" r="3"/><circle cx="12" cy="18" r="3"/></svg>
+            </span>
+            <div class="direction-body">
+              <h3>Graph representation learning</h3>
+              <p>Should every node agree equally across two graph views?</p>
+              <div class="direction-papers">
+                <a href="#paper-mirage">MIRAGE <span class="direction-year">2026</span><span aria-hidden="true">↗</span></a>
+              </div>
             </div>
             <svg class="direction-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </article>
@@ -481,50 +479,151 @@
         <span class="chapter-echo" aria-hidden="true">04</span>
         <header class="section-head">
           <p class="section-kicker"><span>04</span>Publications</p>
-          <h2>Selected <em class="chapter-accent">publications.</em></h2>
-          <p class="section-lede">
-            Explore the original paper frameworks, or browse the complete publication record below.
-          </p>
+          <h2>Research <em class="chapter-accent">papers.</em></h2>
+          <p class="section-lede">Explore each original figure and follow the method step by step.</p>
         </header>
 
-        <div class="selected-grid" id="selected-publications"></div>
-
-        <div class="archive-head">
-          <h3 class="block-label">
-            <svg class="label-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" /></svg>
-            Full archive
-          </h3>
-          <span class="live-badge" id="publications-live" hidden></span>
+        <div id="archive-controls" hidden>
           <div class="archive-tools">
+            <div class="filter-group" role="group" aria-label="Publication view">
+              <button class="filter-chip" type="button" data-view="selected" aria-pressed="true">Selected</button>
+              <button class="filter-chip" type="button" data-view="citations" aria-pressed="false">Most cited</button>
+              <button class="filter-chip" type="button" data-view="recent" aria-pressed="false">All papers</button>
+            </div>
+            <label class="sort-control">
+              <select id="publication-year" aria-label="Publication year">
+                <option value="">All years</option>
+              </select>
+            </label>
             <label class="search-box" for="publication-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               <input
                 id="publication-search"
                 type="search"
-                placeholder="Search title, author, venue"
-                aria-label="Search publications"
+                placeholder="Search all papers"
+                aria-label="Search all papers by title, method, keyword, author, venue or DOI"
+                aria-keyshortcuts="/"
                 autocomplete="off"
               />
-              <kbd>/</kbd>
-            </label>
-            <label class="sort-control" for="sort-select">
-              Sort
-              <select id="sort-select">
-                <option value="recent">Newest first</option>
-                <option value="citations">Most cited</option>
-              </select>
+              <kbd aria-hidden="true">/</kbd>
             </label>
           </div>
+          <div class="archive-feedback">
+            <p id="archive-count" role="status" aria-live="polite" aria-atomic="true"></p>
+            <span class="live-badge" id="publications-live" hidden></span>
+            <button id="archive-reset" type="button" hidden>Reset</button>
+          </div>
         </div>
-
-        <div class="filter-group" id="year-filters" aria-label="Filter by year"></div>
-        <div class="archive-feedback">
-          <p id="archive-count" role="status" aria-live="polite" aria-atomic="true"></p>
-          <button id="archive-reset" type="button" hidden>Clear filters</button>
+        <div class="publication-list" id="publication-list">
+          <!-- static-papers -->
+          <article class="publication-item" id="paper-mirage">
+            <div class="publication-main publication-copy">
+              <h3>MIRAGE: Hierarchical MI-Surrogate Regulation for Graph Contrastive Learning</h3>
+              <p class="publication-authors">Q. Teng, X. Wang</p>
+              <p class="publication-meta"><em>NeurIPS 2026</em> · Accepted · Poster · Proceedings forthcoming</p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-psdnet">
+            <div class="publication-main publication-copy">
+              <h3>When a Window Is Not an Action: Selective Phase-Script Deliberation for Sliding-Window Human Activity Recognition</h3>
+              <p class="publication-authors">Q. Teng, X. Wang</p>
+              <p class="publication-meta"><em>NeurIPS 2026</em> · Accepted · Poster · Proceedings forthcoming</p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-dual-decoupling-attention">
+            <div class="publication-main publication-copy">
+              <h3>Innovative dual-decoupling CNN with layer-wise temporal-spatial attention for sensor-based human activity recognition</h3>
+              <p class="publication-authors">Q Teng, W Li, G Hu, Y Shu, Y Liu</p>
+              <p class="publication-meta"><em>IEEE Journal of Biomedical and Health Informatics</em> 29 (2), 1035-1048, 2025 · First online 2024 · <a href="https://doi.org/10.1109/JBHI.2024.3488528">DOI 10.1109/JBHI.2024.3488528</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-csfo">
+            <div class="publication-main publication-copy">
+              <h3>CSFO: A category-specific flattening optimization method for sensor-based long-tailed activity recognition</h3>
+              <p class="publication-authors">X Wang, Q Teng</p>
+              <p class="publication-meta"><em>IEEE Sensors Journal</em> 25 (7), 12318-12334, 2025 · <a href="https://doi.org/10.1109/JSEN.2025.3534413">DOI 10.1109/JSEN.2025.3534413</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-large-receptive-field">
+            <div class="publication-main publication-copy">
+              <h3>Large receptive field attention: An innovation in decomposing large-kernel convolution for sensor-based activity recognition</h3>
+              <p class="publication-authors">Q Teng, Y Tang, G Hu</p>
+              <p class="publication-meta"><em>IEEE Sensors Journal</em> 24 (8), 13488-13499, 2024 · <a href="https://doi.org/10.1109/JSEN.2024.3364187">DOI 10.1109/JSEN.2024.3364187</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-dswd">
+            <div class="publication-main publication-copy">
+              <h3>Dual Stage-Wise Decoupling Networks for Long-Tailed Activity Recognition Using Wearable Sensors</h3>
+              <p class="publication-authors">Q Teng, L Yu, G Hu</p>
+              <p class="publication-meta"><em>Human-centric Computing and Information Sciences</em> 14, 52, 2024 · <a href="https://doi.org/10.22967/HCIS.2024.14.052">DOI 10.22967/HCIS.2024.14.052</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-rephar">
+            <div class="publication-main publication-copy">
+              <h3>RepHAR: Decoupling networks with accuracy-speed tradeoff for sensor-based human activity recognition</h3>
+              <p class="publication-authors">Q Teng, Y Tang, G Hu</p>
+              <p class="publication-meta"><em>IEEE Transactions on Instrumentation and Measurement</em> 72, 2505111, 2023 · <a href="https://doi.org/10.1109/TIM.2023.3240198">DOI 10.1109/TIM.2023.3240198</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-triple-attention">
+            <div class="publication-main publication-copy">
+              <h3>Triple cross-domain attention on human activity recognition using wearable sensors</h3>
+              <p class="publication-authors">Y Tang, L Zhang, Q Teng, F Min, A Song</p>
+              <p class="publication-meta"><em>IEEE Transactions on Emerging Topics in Computational Intelligence</em> 6 (5), 1167-1176, 2022 · <a href="https://doi.org/10.1109/TETCI.2021.3136642">DOI 10.1109/TETCI.2021.3136642</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-danhar">
+            <div class="publication-main publication-copy">
+              <h3>DanHAR: Dual attention network for multimodal human activity recognition using wearable sensors</h3>
+              <p class="publication-authors">W Gao, L Zhang, Q Teng, J He, H Wu</p>
+              <p class="publication-meta"><em>Applied Soft Computing</em> 111, 107728, 2021 · <a href="https://doi.org/10.1016/j.asoc.2021.107728">DOI 10.1016/j.asoc.2021.107728</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-lego-cnn">
+            <div class="publication-main publication-copy">
+              <h3>Layer-wise training convolutional neural networks with smaller filters for human activity recognition using wearable sensors</h3>
+              <p class="publication-authors">Y Tang, Q Teng, L Zhang, F Min, J He</p>
+              <p class="publication-meta"><em>IEEE Sensors Journal</em> 21 (1), 581-592, 2021 · First online 2020 · <a href="https://doi.org/10.1109/JSEN.2020.3015521">DOI 10.1109/JSEN.2020.3015521</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-channel-selectivity">
+            <div class="publication-main publication-copy">
+              <h3>The convolutional neural networks training with channel-selectivity for human activity recognition based on sensors</h3>
+              <p class="publication-authors">W Huang, L Zhang, Q Teng, C Song, J He</p>
+              <p class="publication-meta"><em>IEEE Journal of Biomedical and Health Informatics</em> 25 (10), 3834-3843, 2021 · <a href="https://doi.org/10.1109/JBHI.2021.3092396">DOI 10.1109/JBHI.2021.3092396</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-blockwise-resnet">
+            <div class="publication-main publication-copy">
+              <h3>Block-wise training residual networks on multi-channel time series for human activity recognition</h3>
+              <p class="publication-authors">Q Teng, L Zhang, Y Tang, S Song, X Wang, J He</p>
+              <p class="publication-meta"><em>IEEE Sensors Journal</em> 21 (16), 18063-18074, 2021 · <a href="https://doi.org/10.1109/JSEN.2021.3085360">DOI 10.1109/JSEN.2021.3085360</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-local-loss-cnn">
+            <div class="publication-main publication-copy">
+              <h3>The layer-wise training convolutional neural networks using local loss for sensor-based human activity recognition</h3>
+              <p class="publication-authors">Q Teng, K Wang, L Zhang, J He</p>
+              <p class="publication-meta"><em>IEEE Sensors Journal</em> 20 (13), 7265-7274, 2020 · <a href="https://doi.org/10.1109/JSEN.2020.2978772">DOI 10.1109/JSEN.2020.2978772</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-attention-multistep-dynamics">
+            <div class="publication-main publication-copy">
+              <h3>Data driven governing equations approximations using attention based multistep neural networks</h3>
+              <p class="publication-authors">Q Teng, J Wang, Z Ding, L Zhang, Z Wang</p>
+              <p class="publication-meta"><em>AIP Advances</em> 10 (6), 065227, 2020 · <a href="https://doi.org/10.1063/5.0015600">DOI 10.1063/5.0015600</a></p>
+            </div>
+          </article>
+          <article class="publication-item" id="paper-multistep-cldnn">
+            <div class="publication-main publication-copy">
+              <h3>Data driven nonlinear dynamical systems identification using multi-step CLDNN</h3>
+              <p class="publication-authors">Q Teng, L Zhang</p>
+              <p class="publication-meta"><em>AIP Advances</em> 9 (8), 085311, 2019 · <a href="https://doi.org/10.1063/1.5100558">DOI 10.1063/1.5100558</a></p>
+            </div>
+          </article>
+          <!-- /static-papers -->
         </div>
-        <div class="publication-list" id="publication-list"></div>
-        <noscript><p>Enable JavaScript to browse the publication archive, original figures and method walkthroughs.</p></noscript>
-        <p class="archive-empty" id="archive-empty" hidden>No matches. Try another title, author or venue, or clear the filters.</p>
+        <p class="archive-empty" id="archive-empty" hidden>No matching papers. Try a different keyword or year.</p>
       </section>
 
       <section class="section collaboration-section" id="collaboration" data-chapter="05" aria-labelledby="collaboration-title" data-reveal>
@@ -729,9 +828,9 @@
         <aside class="peer-review-note" aria-labelledby="peer-review-title">
           <div>
             <p class="peer-review-eyebrow">Peer-review integrity</p>
-            <h3 id="peer-review-title">Fair review. No back channels.</h3>
+            <h3 id="peer-review-title">Independent review.</h3>
           </div>
-          <p class="peer-review-body">If you learn through other channels that I may be reviewing your manuscript, please respect the confidentiality and rules of the review process. Do not contact me about the manuscript, <strong class="peer-review-key">request a minor revision or acceptance</strong>, or otherwise attempt to influence the outcome. <strong class="peer-review-key">Any such attempt will result in a recommendation for rejection and a report to the editor.</strong> I will assess the work objectively, scientifically, and fairly, based solely on its scholarly quality.</p>
+          <p class="peer-review-body">Please use the <strong>official review channels</strong> for all manuscript-related communication. I report attempts to influence a review to the editor or program chairs and assess each paper on its scholarly merits.</p>
         </aside>
 
         <p class="source-note" id="data-stamp">
@@ -743,18 +842,53 @@
     <footer class="site-footer">
       <p>Qi Teng · 滕起 — Academic Homepage</p>
       <p class="colophon">
-        Content updated <time datetime="2026-11-01">1 November 2026</time> · Qi Teng · Zhengzhou University
+        Content updated <time datetime="2026-12-12">12 December 2026</time> · Qi Teng · Zhengzhou University
       </p>
       <a class="to-top" href="#top">Back to top ↑</a>
     </footer>
     <dialog class="paper-dialog" id="paper-dialog" aria-labelledby="pe-title">
-      <header class="pe-header"><div><p id="pe-subtitle"></p><h2 id="pe-title"></h2></div><button type="button" id="pe-close" aria-label="Close paper introduction">Close</button></header>
-      <div class="pe-mode-bar" aria-label="Presentation mode"><button type="button" data-pe-mode="abstract" aria-pressed="true">Paper framework</button><button type="button" data-pe-mode="animation" aria-pressed="false">Method walkthrough</button><button type="button" id="pe-play" aria-pressed="false">Play</button><button type="button" id="pe-restart">Restart</button><span id="pe-progress"></span><span id="pe-motion-note" role="status" hidden></span></div>
-      <details class="pe-context" id="pe-context" hidden></details>
-      <div class="pe-zoom-bar" aria-label="Figure zoom"><button type="button" id="pe-zoom-out" aria-label="Zoom out">−</button><span id="pe-zoom-level">100%</span><button type="button" id="pe-zoom-in" aria-label="Zoom in">+</button><button type="button" id="pe-zoom-fit">Fit figure</button><span class="pe-zoom-hint">Zoom to read labels; scroll to inspect the full figure.</span></div>
-      <div class="pe-steps" id="pe-steps" aria-label="Explore the method modules"></div>
-      <figure class="pe-figure-wrap"><div id="pe-figure" class="pe-image-viewport" tabindex="0" role="region" aria-label="Original paper figure; scroll when zoomed"></div><figcaption id="pe-caption" aria-live="off"></figcaption></figure>
-      <footer class="pe-footer"><button type="button" id="pe-download">Download figure</button><a id="pe-source" target="_blank" rel="noreferrer" hidden>Paper source</a><p id="pe-note"></p></footer>
+      <header class="pe-header">
+        <h2 id="pe-title"></h2>
+        <button type="button" id="pe-copy" data-copy="" aria-label="Copy link to this figure or step"><span>Copy link</span><span>Copied</span></button>
+        <button type="button" id="pe-close" autofocus>Close</button>
+      </header>
+      <div class="pe-tools">
+        <div class="pe-mode-bar" role="group" aria-label="Presentation mode">
+          <button type="button" data-pe-mode="abstract" aria-pressed="true">Full figure</button>
+          <button type="button" data-pe-mode="animation" aria-pressed="false">Method walkthrough</button>
+        </div>
+        <div class="pe-zoom-bar" role="group" aria-label="Figure zoom">
+          <button type="button" id="pe-zoom-out" aria-label="Zoom out">−</button>
+          <span id="pe-zoom-level">100%</span>
+          <button type="button" id="pe-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="pe-zoom-fit">Fit figure</button>
+          <button type="button" id="pe-zoom-focus" hidden>Focus step</button>
+        </div>
+      </div>
+      <figure class="pe-figure-wrap">
+        <div id="pe-figure" class="pe-image-viewport" tabindex="0" role="region" aria-label="Original paper figure, scroll within the image when zoomed"></div>
+        <div class="pe-playback" id="pe-playback" hidden>
+          <div class="pe-steps" id="pe-steps" role="group" aria-label="Method steps"></div>
+          <button type="button" id="pe-play" aria-pressed="false">Play</button>
+          <button type="button" id="pe-restart">Restart</button>
+        </div>
+        <p id="pe-motion-note" role="status" hidden>Reduced motion is on. Select a step to explore it.</p>
+        <figcaption id="pe-caption" aria-live="off" aria-atomic="true">
+          <span id="pe-progress"></span>
+          <strong id="pe-heading"></strong>
+          <p id="pe-description"></p>
+        </figcaption>
+      </figure>
+      <div class="pe-context" id="pe-context" hidden>
+        <div><h3>Research question</h3><p id="pe-problem"></p></div>
+        <div><h3>Experimental findings</h3><p id="pe-takeaway"></p></div>
+      </div>
+      <footer class="pe-footer">
+        <div class="pe-publication"><p id="pe-subtitle"></p><p id="pe-publication"></p></div>
+        <a id="pe-source" target="_blank" rel="noreferrer" hidden>Paper source</a>
+        <button type="button" id="pe-download">Download figure</button>
+        <p id="pe-note" hidden></p>
+      </footer>
     </dialog>
     <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
     <dialog class="copy-dialog" id="copy-dialog" aria-labelledby="copy-dialog-title">

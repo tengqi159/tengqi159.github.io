@@ -15,24 +15,7 @@ window.siteData = {
     "email": "teqi159@gmail.com",
     "institutionalEmail": "tq@zzu.edu.cn",
     "updatedAt": "2026-10-03",
-    "heroBadges": [
-      "Wearable Sensing",
-      "Time-Series Intelligence",
-      "Human Activity Recognition"
-    ],
     "contacts": [
-      {
-        "label": "ORCID",
-        "value": "0000-0003-3573-4146",
-        "hint": "Persistent researcher identifier",
-        "copyValue": "0000-0003-3573-4146"
-      },
-      {
-        "label": "Gmail",
-        "value": "teqi159@gmail.com",
-        "hint": "Commonly used contact email",
-        "copyValue": "teqi159@gmail.com"
-      },
       {
         "label": "Work Email",
         "value": "tq@zzu.edu.cn",
@@ -40,10 +23,10 @@ window.siteData = {
         "copyValue": "tq@zzu.edu.cn"
       },
       {
-        "label": "Scholar",
-        "value": "Google Scholar profile",
-        "hint": "Metrics, citations, and publication list",
-        "href": "https://scholar.google.com/citations?user=D5kHbeAAAAAJ&hl=en"
+        "label": "Gmail",
+        "value": "teqi159@gmail.com",
+        "hint": "Commonly used contact email",
+        "copyValue": "teqi159@gmail.com"
       }
     ],
     "metrics": [
@@ -61,14 +44,9 @@ window.siteData = {
         "label": "i10-index",
         "value": "11",
         "note": "Google Scholar · snapshot 2026-10-03"
-      },
-      {
-        "label": "Current Position",
-        "value": "Associate Researcher",
-        "note": "School of Management, Zhengzhou University"
       }
     ],
-    "contentUpdatedAt": "2026-10-03",
+    "contentUpdatedAt": "2026-12-12",
     "citationSnapshot": {
       "source": "Google Scholar",
       "capture": "owner-provided",
@@ -79,7 +57,8 @@ window.siteData = {
         "hIndex": 11,
         "i10Index": 11
       }
-    }
+    },
+    "cv": "assets/qi-teng-cv.pdf"
   },
   "news": [
     {
@@ -140,7 +119,7 @@ window.siteData = {
       "details": "Accepted · Poster · Proceedings forthcoming",
       "year": 2026,
       "citations": 0,
-      "selected": false,
+      "selected": true,
       "type": "Accepted paper",
       "status": "accepted",
       "verified": true,
@@ -154,7 +133,7 @@ window.siteData = {
       "details": "Accepted · Poster · Proceedings forthcoming",
       "year": 2026,
       "citations": 0,
-      "selected": false,
+      "selected": true,
       "type": "Accepted paper",
       "status": "accepted",
       "verified": true,
@@ -274,7 +253,7 @@ window.siteData = {
       "citations": 149,
       "link": "https://doi.org/10.1109/TETCI.2021.3136642",
       "linkLabel": "DOI",
-      "selected": true,
+      "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "triple-attention",
@@ -376,7 +355,7 @@ window.siteData = {
       "citations": 30,
       "link": "https://doi.org/10.1109/JBHI.2024.3488528",
       "linkLabel": "DOI",
-      "selected": true,
+      "selected": false,
       "type": "Journal article",
       "verified": true,
       "metadataVerified": true,
@@ -428,7 +407,7 @@ window.siteData = {
       "citations": 20,
       "link": "https://doi.org/10.1109/JSEN.2024.3364187",
       "linkLabel": "DOI",
-      "selected": true,
+      "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "large-receptive-field",
@@ -453,7 +432,7 @@ window.siteData = {
       "citations": 3,
       "link": "https://doi.org/10.1109/JSEN.2025.3534413",
       "linkLabel": "DOI",
-      "selected": true,
+      "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "csfo",

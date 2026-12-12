@@ -1,98 +1,38 @@
-/* An editorial note, using the homepage's existing paper and ink tokens. */
+/* The full signed note stays readable with or without scripts. */
 .research-note {
-  scroll-margin-top: 6rem;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0 0 1.4rem;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--paper-elev);
-  font-family: "Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  overflow-wrap: anywhere;
+  margin-top: 1rem;
+  border-block: 1px solid var(--line);
+  scroll-margin-top: 5rem;
 }
-
-.research-note-head {
+.research-note summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: .7rem 1.25rem;
-  margin-bottom: 1.2rem;
+  gap: .4rem 1rem;
+  padding: .95rem 0;
+  cursor: pointer;
+  list-style: none;
 }
-
-.research-note-label {
-  margin: 0;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
-  gap: .55rem;
-  color: var(--teal-strong);
-  font-size: .8rem;
-  font-weight: 600;
-  line-height: 1.6;
+.research-note summary::-webkit-details-marker { display: none; }
+.research-note summary::after {
+  content: "+";
+  color: var(--teal);
+  font-size: 1.3rem;
+  margin-left: auto;
 }
-
-.research-note-label svg {
-  width: 2rem;
-  height: 1.25rem;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.research-note[open] summary::after { content: "−"; }
+.research-note-label, .research-note-date {
+  color: var(--teal);
+  font: 500 .71rem/1.55 "IBM Plex Mono", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-
-.research-note-new {
-  display: inline-flex;
-  align-items: center;
-  padding: .2rem .5rem;
-  border-radius: 6px;
-  background: var(--teal-soft);
-  font-size: .75rem;
-  line-height: 1.5;
-}
-
-.research-note-date {
-  color: var(--ink-2);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  font-size: .7rem;
-  line-height: 1.6;
-  letter-spacing: .1em;
-}
-
-.news-papers-label {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem .5rem;
-  margin: 1.9rem 0 .8rem;
-  color: var(--ink);
-  font-size: .82rem;
-  font-weight: 650;
-  line-height: 1.6;
-}
-
-.news-papers-label span {
-  color: var(--ink-2);
-  font-weight: 400;
-}
-
-.research-note-title {
-  margin: 0;
-  color: var(--ink);
-  font-family: "Cormorant Garamond", Baskerville, Georgia, serif;
-  font-size: clamp(1.9rem, 3vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -.015em;
-}
-
-
+.research-note-date { color: var(--ink-2); }
+.research-note-title { font: 500 1.15rem/1.45 "Fraunces", serif; }
+.research-note summary:hover .research-note-title { color: var(--teal); }
+.research-note[open] { padding-bottom: 1.25rem; }
 .research-note-body {
-  margin-top: 1.35rem;
+  margin-top: .5rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.1rem clamp(1.5rem, 3vw, 3rem);
@@ -203,16 +143,8 @@
   }
 }
 
-@media (max-width: 480px) {
-  .research-note {
-    padding: 1.1rem;
-    border-radius: var(--radius-sm);
-  }
-
-  .research-note-head {
-    margin-bottom: 1rem;
-  }
-
+@media (max-width: 580px) {
+  .research-note-title { order: 1; flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

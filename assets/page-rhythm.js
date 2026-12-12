@@ -6,10 +6,10 @@
     const root = document.documentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const selector = [
-      '.hero-ribbon', '.hero-cta > *', '.contact-row', '.hero-facts > div', '.hero-latest',
+      '.hero-cta > *', '.contact-row', '.hero-facts > div', '.hero-latest',
       '.metric', '.keyword-row > span', '.journey-list li',
       '.research-note', '.news-paper', '.direction-row', '.signal-study',
-      '.selected-card', '.collaboration-workbench', '.atlas-shell',
+      '.collaboration-workbench', '.atlas-shell',
       '.links-finale-copy > :not(h3)', '.link-row', '.venue-band'
     ].join(', ');
     const observed = new WeakSet();
@@ -41,12 +41,12 @@
           if (disabled() || target.contains(document.activeElement)) return;
           try {
             // Individual translate composes with the existing hover transforms.
-            const small = target.matches('.keyword-row > span, .hero-ribbon, .contact-row');
+            const small = target.matches('.keyword-row > span, .contact-row');
             const animation = target.animate([
               {opacity: .18, translate: small ? '0 10px' : '0 22px'},
               {opacity: 1, translate: '0 0'}
             ], {
-              duration: small ? 540 : 740, delay: Math.min(order++ * (small ? 45 : 70), 280),
+              duration: small ? 420 : 540, delay: Math.min(order++ * (small ? 35 : 55), 165),
               easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards'
             });
             running.set(target, animation);
@@ -92,7 +92,7 @@
     });
     if ('MutationObserver' in window) {
       const changes = new MutationObserver(scan);
-      ['metrics-grid', 'news-papers', 'selected-publications'].forEach(id => {
+      ['metrics-grid', 'news-papers'].forEach(id => {
         const host = document.getElementById(id);
         if (host) changes.observe(host, {childList: true});
       });

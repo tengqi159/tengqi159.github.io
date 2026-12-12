@@ -139,7 +139,7 @@
           headObserver.unobserve(entry.target);
           revealHead(entry.target);
         });
-      }, {threshold: .35, rootMargin: '0px 0px -8% 0px'});
+      }, {rootMargin: '0px 0px 48px'});
       heads.forEach(head => headObserver.observe(head));
     }
 
@@ -213,7 +213,7 @@
     }
 
     // Small accents only run while their own content is in view.
-    const ambientTargets = document.querySelectorAll('.hero, .hero-hello, .hero-latest, .news-paper');
+    const ambientTargets = document.querySelectorAll('.hero, .hero-latest, .news-paper');
     if (hasIO) {
       const ambientObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => entry.target.classList.toggle('mp-ambient-visible', entry.isIntersecting));

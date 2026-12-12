@@ -23,16 +23,21 @@
   function figureMarkup(story, {thumbnail = false, active = -1, zoom = 1, presentation = "abstract"} = {}) {
     if (!hasFigure(story)) return "";
     const figure = shownFigure(story, thumbnail ? "abstract" : presentation);
+    const src = thumbnail ? figure.src.replace("/paper-figures/", "/paper-figures/thumbs/") : figure.src;
     const dimensions = Number.isFinite(figure.width) && Number.isFinite(figure.height) ? ` width="${figure.width}" height="${figure.height}"` : "";
     const regions = !thumbnail && presentation === "animation" && hasAnimation(story) ? figure.regions.flatMap((g, i) => regionGroup(g).map(r => `<span class="pe-region" data-pe-region="${i}" aria-hidden="true"${i === active ? "" : " hidden"} style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.width * 100}%;height:${r.height * 100}%"></span>`)).join("") : "";
-    return `<span class="pe-image-stage${thumbnail ? " pe-image-thumbnail" : ""}" style="width:${thumbnail ? 100 : zoom * 100}%"><img class="pe-original-image" src="${esc(figure.src)}" alt="${esc(figure.alt || `${story.shortName}: original paper framework`)}"${dimensions} loading="${thumbnail ? "lazy" : "eager"}" decoding="async">${regions}</span>`;
+    return `<span class="pe-image-stage${thumbnail ? " pe-image-thumbnail" : ""}" style="width:${thumbnail ? 100 : zoom * 100}%"><img class="pe-original-image" src="${esc(src)}" alt="${esc(figure.alt || `${story.shortName}: original paper framework`)}"${dimensions} loading="${thumbnail ? "lazy" : "eager"}" decoding="async">${regions}</span>`;
   }
   function buttons(pub, cls = "") {
     const story = find(pub); if (!hasFigure(story)) return "";
-    return `<button class="paper-link pe-open ${cls}" type="button" data-story="${esc(story.id)}" data-mode="abstract" aria-label="View paper framework for ${esc(story.shortName)}">${icon("abstract")}Paper framework</button>` + (hasAnimation(story) ? `<button class="paper-link paper-link-motion pe-open ${cls}" type="button" data-story="${esc(story.id)}" data-mode="animation" data-autoplay="true" aria-label="Play method walkthrough for ${esc(story.shortName)}">${icon("play")}Method walkthrough</button>` : "");
+    return `<button class="paper-link pe-open ${cls}" type="button" data-story="${esc(story.id)}" data-mode="abstract" aria-label="View paper framework for ${esc(story.shortName)}">${icon("abstract")}Paper framework</button>` + (hasAnimation(story) ? `<button class="paper-link paper-link-motion pe-open ${cls}" type="button" data-story="${esc(story.id)}" data-mode="animation" aria-label="Open method walkthrough for ${esc(story.shortName)}">${icon("play")}Method walkthrough</button>` : "");
   }
   function renderNewsCards() {
     const root = document.getElementById("news-papers"); if (!root) return;
+    const highlights = {
+      mirage: "MIRAGE learns how strongly each node should agree across two views of a graph.",
+      psdnet: "PSDNet uses recent motion to interpret a short sensor window and checks learned movement sequences when the prediction is uncertain."
+    };
     root.innerHTML = (window.siteData.publications || []).filter(p => p.status === "accepted").map(pub => {
       const story = find(pub);
       return `<article class="news-paper paper-row">
@@ -40,111 +45,238 @@
         <div class="publication-copy">
           <div class="news-paper-top"><span class="news-new-badge">${icon("new")}New</span><span class="accepted-badge">${icon("accepted")}Accepted · NeurIPS ${pub.year}</span><span class="news-paper-format">${icon("poster")}Poster · Forthcoming</span></div>
           <h3>${esc(pub.title)}</h3><p class="paper-authors">${esc(pub.authors)}</p>
-          ${hasReviewedContent(story) ? `<p class="publication-summary news-paper-summary">${esc(story.summary)}</p>` : ""}
+          ${hasReviewedContent(story) ? `<p class="publication-summary news-paper-summary">${esc(highlights[story.id] || story.problem)}</p>` : ""}
           <div class="paper-links">${buttons(pub)}</div>
         </div>
       </article>`;
     }).join("");
   }
-  let dialog, current, frame, playing = false, phase = 0, mode = "abstract", zoom = 1, previousFocus;
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  function stop() { playing = false; clearInterval(frame); frame = undefined; }
-  function update() {
-    dialog.dataset.mode = mode; dialog.classList.toggle("is-playing", playing);
-    dialog.querySelectorAll("[data-pe-region]").forEach(el => { el.hidden = mode !== "animation" || Number(el.dataset.peRegion) !== phase; });
-    dialog.querySelectorAll("[data-pe-step]").forEach((el, i) => { const active = i === phase && mode === "animation"; el.classList.toggle("is-active", active); el.setAttribute("aria-pressed", String(active)); });
-    const animationMode = mode === "animation" && hasAnimation(current);
-    dialog.querySelector("#pe-steps").hidden = !animationMode;
-    dialog.querySelector("#pe-play").hidden = !animationMode;
-    dialog.querySelector("#pe-restart").hidden = !animationMode;
-    dialog.querySelector("#pe-play").disabled = !!reduced?.matches;
-    dialog.querySelector("#pe-play").title = reduced?.matches ? "Reduced motion is enabled; use the step buttons to explore." : "";
-    const motionNote = dialog.querySelector("#pe-motion-note");
-    motionNote.hidden = !animationMode || !reduced?.matches;
-    const motionMessage = reduced?.matches ? "Reduced motion is enabled. Select a step to explore." : "";
-    if (motionNote.textContent !== motionMessage) motionNote.textContent = motionMessage;
-    const caption = dialog.querySelector("#pe-caption");
-    caption.setAttribute("aria-live", mode === "animation" && !playing ? "polite" : "off");
-    const phaseLabel = {training:"Training",inference:"Inference",attention:"Attention",convolution:"Convolution","model-design-and-training":"Model & training","conversion-after-training":"After training"}[current.steps?.[phase]?.phase];
-    caption.textContent = mode === "abstract" ? `${current.figure.label || "Paper framework"}${hasReviewedContent(current) ? `. ${current.summary}` : ""}` : `${phaseLabel ? phaseLabel + " · " : ""}${current.steps[phase].label}. ${current.steps[phase].description}`;
-    dialog.querySelector("#pe-play").textContent = playing ? "Pause" : "Play";
-    dialog.querySelector("#pe-play").setAttribute("aria-pressed", String(playing));
-    dialog.querySelectorAll("[data-pe-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.peMode === mode)));
-    dialog.querySelector("#pe-progress").textContent = mode === "animation" ? `Figure ${walkthroughFigure(current).sourceFigureNumber} · Step ${phase + 1} of ${current.steps.length}` : "Original paper figure";
+  const phaseLabels = {
+    training: "Training", inference: "Inference", attention: "Attention", convolution: "Convolution",
+    "model-design-and-training": "Model & training", "conversion-after-training": "After training"
+  };
+  // A missing step denotes the overview. The numbered steps in shared URLs start at 1.
+  let dialog, viewport, current, previousFocus, timer, step = 0, zoom = 1;
+  const byId = id => document.getElementById("pe-" + id);
+  const paperHash = (story, number) => "#paper/" + story.id + (number ? "/" + number : "");
+
+  function resolveLink(hash) {
+    const match = /^#paper\/([a-z0-9-]+)(?:\/([1-9]\d*))?$/.exec(hash);
+    if (!match) return;
+    const story = all().find(item => item.id === match[1]);
+    const number = Number(match[2] || 0);
+    if (!hasFigure(story) || (number && (!hasAnimation(story) || number > story.steps.length))) return;
+    return {story, number};
   }
+
+  // Fit the union of all highlighted branches, including disjoint regions in parallel modules.
+  function focusedRegion(regions, width, height, imageWidth, imageHeight) {
+    const group = regionGroup(regions);
+    const left = Math.min(...group.map(r => r.x));
+    const right = Math.max(...group.map(r => r.x + r.width));
+    const top = Math.min(...group.map(r => r.y));
+    const bottom = Math.max(...group.map(r => r.y + r.height));
+    const scale = Math.min(.94 * width / ((right - left) * imageWidth), .94 * height / ((bottom - top) * imageHeight));
+    return {x: (left + right) / 2, y: (top + bottom) / 2, scale: Math.max(1, Math.min(4, scale))};
+  }
+
   function setZoom(next) {
-    zoom = Math.max(1, Math.min(4, next));
-    const viewport = dialog.querySelector("#pe-figure"), figure = shownFigure(current,mode);
-    const stage = dialog.querySelector(".pe-image-stage");
-    const fitHeight = Math.max(180,Math.min(window.innerHeight * .42,window.innerHeight - 448));
-    viewport.style.maxHeight = `${fitHeight}px`;
-    const fitWidth = Math.min(viewport.clientWidth,fitHeight * figure.width / figure.height);
-    if (stage) stage.style.width = `${fitWidth * zoom}px`;
-    dialog.querySelector("#pe-zoom-level").textContent = `${Math.round(zoom * 100)}%`;
-    dialog.querySelector("#pe-zoom-out").disabled = zoom === 1;
-    dialog.querySelector("#pe-zoom-in").disabled = zoom === 4;
-    if (zoom === 1) { viewport.scrollLeft = 0; viewport.scrollTop = 0; }
+    const stage = viewport.firstElementChild;
+    const figure = step ? walkthroughFigure(current) : current.figure;
+    const height = parseFloat(getComputedStyle(viewport).maxHeight);
+    const width = viewport.clientWidth;
+    const fitWidth = Math.min(width, height * figure.width / figure.height);
+    const fitHeight = fitWidth * figure.height / figure.width;
+    let x = .5, y = .5;
+    if (next === "focus") {
+      const region = focusedRegion(figure.regions[step - 1], width, height, fitWidth, fitHeight);
+      x = region.x;
+      y = region.y;
+      zoom = region.scale;
+    } else {
+      // Manual zoom follows the part of the figure the reader has panned to.
+      if (stage.clientWidth > width) x = (viewport.scrollLeft + width / 2) / stage.clientWidth;
+      if (stage.clientHeight > viewport.clientHeight) y = (viewport.scrollTop + viewport.clientHeight / 2) / stage.clientHeight;
+      zoom = Math.max(1, Math.min(4, next));
+    }
+    stage.style.width = fitWidth * zoom + "px";
+    viewport.scrollLeft = x * stage.clientWidth - viewport.clientWidth / 2;
+    viewport.scrollTop = y * stage.clientHeight - viewport.clientHeight / 2;
+    byId("zoom-level").textContent = Math.round(zoom * 100) + "%";
+    byId("zoom-out").disabled = zoom === 1;
+    byId("zoom-in").disabled = zoom === 4;
   }
-  function revealRegion() {
-    const viewport = dialog.querySelector("#pe-figure"), stage = viewport.querySelector(".pe-image-stage");
-    const regions = regionGroup(walkthroughFigure(current).regions[phase]);
-    const center = r => ({x:(r.x + r.width / 2) * stage.clientWidth, y:(r.y + r.height / 2) * stage.clientHeight});
-    if (regions.some(r => { const c = center(r); return c.x >= viewport.scrollLeft && c.x <= viewport.scrollLeft + viewport.clientWidth && c.y >= viewport.scrollTop && c.y <= viewport.scrollTop + viewport.clientHeight; })) return;
-    const c = center(regions[0]);
-    viewport.scrollTo({left:Math.max(0,c.x - viewport.clientWidth / 2),top:Math.max(0,c.y - viewport.clientHeight / 2),behavior:"instant"});
+
+  function setPlaying(play) {
+    clearInterval(timer);
+    timer = play ? setInterval(() => {
+      if (step === current.steps.length) setPlaying(false);
+      else showStep(step + 1);
+    }, 12000) : undefined;
+    dialog.classList.toggle("is-playing", play);
+    byId("play").textContent = play ? "Pause" : "Play";
+    byId("play").setAttribute("aria-pressed", String(play));
+    byId("play").disabled = !!reduced?.matches;
+    byId("motion-note").hidden = !step || !reduced?.matches;
+    byId("caption").setAttribute("aria-live", play ? "off" : "polite");
   }
-  function play() { if (reduced?.matches || !hasAnimation(current)) return; stop(); playing = true; frame = setInterval(() => { phase = (phase + 1) % current.steps.length; update(); revealRegion(); }, 12000); update(); revealRegion(); }
-  function changeMode(next) { stop(); mode = next === "animation" && hasAnimation(current) ? "animation" : "abstract"; phase = 0; dialog.querySelector("#pe-figure").innerHTML = figureMarkup(current,{presentation:mode}); setZoom(1); update(); }
-  function open(story, requestedMode, autoplay = false) {
-    if (!hasFigure(story)) return;
-    current = story; stop(); phase = 0; mode = requestedMode === "animation" && hasAnimation(story) ? "animation" : "abstract"; previousFocus = document.activeElement;
-    dialog.querySelector("#pe-title").textContent = story.title;
-    dialog.querySelector("#pe-subtitle").textContent = story.shortName + (story.presentationLabel ? ` · ${story.presentationLabel}` : " · Original paper framework");
-    dialog.querySelector("#pe-figure").innerHTML = figureMarkup(story,{presentation:mode});
-    dialog.querySelector("#pe-steps").innerHTML = hasAnimation(story) ? story.steps.map((s, i) => `<button type="button" data-pe-step="${i}" aria-pressed="false"><span>0${i + 1}</span><strong>${esc(s.label)}</strong></button>`).join("") : "";
-    const context = dialog.querySelector("#pe-context");
-    context.hidden = !hasReviewedContent(story);
-    context.open = false;
-    context.innerHTML = hasReviewedContent(story) ? `<summary>Research question &amp; evaluation</summary><div class="pe-context-content"><div><h3>Research question</h3><p>${esc(story.problem)}</p></div><div><h3>What the study shows</h3><p>${esc(story.takeaway)}</p></div></div>` : "";
-    dialog.querySelector('[data-pe-mode="animation"]').hidden = !hasAnimation(story);
-    const source = dialog.querySelector("#pe-source");
-    const accepted = story.publicationStatus === "accepted" || (window.siteData.publications || []).some(p => p.storyId === story.id && p.status === "accepted");
+
+  function showStep(number) {
+    step = number;
+    const mode = step ? "animation" : "abstract";
+    const hash = paperHash(current, step);
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    byId("copy").dataset.copy = new URL(hash, document.querySelector('link[rel="canonical"]').href).href;
+    if (dialog.dataset.mode !== mode) {
+      dialog.dataset.mode = mode;
+      viewport.innerHTML = figureMarkup(current, {presentation: mode});
+      byId("playback").hidden = !step;
+      byId("zoom-focus").hidden = !step;
+      byId("motion-note").hidden = !step || !reduced?.matches;
+      dialog.querySelectorAll("[data-pe-mode]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.peMode === mode));
+      });
+    }
+    dialog.querySelectorAll("[data-pe-region]").forEach(el => {
+      el.hidden = Number(el.dataset.peRegion) !== step - 1;
+    });
+    dialog.querySelectorAll("[data-pe-step]").forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === step - 1));
+    });
+    if (step) {
+      const item = current.steps[step - 1];
+      const phase = phaseLabels[item.phase];
+      byId("progress").textContent = "Figure " + walkthroughFigure(current).sourceFigureNumber +
+        " · Step " + step + " of " + current.steps.length + (phase ? " · " + phase : "");
+      byId("heading").textContent = item.label;
+      byId("description").textContent = item.description;
+    } else {
+      byId("progress").textContent = current.figure.label || "Original paper figure";
+      byId("heading").textContent = "";
+      byId("description").textContent = hasReviewedContent(current) ? current.summary : "";
+    }
+    setZoom(step && viewport.clientWidth <= 640 ? "focus" : 1);
+  }
+
+  function open(story, number) {
+    current = story;
+    const reviewed = hasReviewedContent(story);
+    const guided = hasAnimation(story);
+    byId("title").textContent = story.shortName;
+    byId("publication").textContent = story.title;
+    byId("subtitle").textContent = story.presentationLabel || "Original paper framework";
+    byId("context").hidden = !reviewed;
+    byId("problem").textContent = reviewed ? story.problem : "";
+    byId("takeaway").textContent = reviewed ? story.takeaway : "";
+    byId("note").hidden = !guided || !story.walkthroughNote;
+    byId("note").textContent = guided ? story.walkthroughNote || "" : "";
+    dialog.querySelector('[data-pe-mode="animation"]').hidden = !guided;
+    byId("steps").innerHTML = guided ? story.steps.map((item, index) =>
+      `<button type="button" data-pe-step="${index}" aria-label="Step ${index+1}, ${esc(item.label)}"><span>${index+1}</span><strong>${esc(item.label)}</strong></button>`
+    ).join("") : "";
+    const source = byId("source");
+    const accepted = story.publicationStatus === "accepted" || window.siteData.publications.some(p => p.storyId === story.id && p.status === "accepted");
     const sourceUrl = accepted ? "" : story.figure.sourceUrl || story.evidenceUrl || story.link;
     source.hidden = !sourceUrl;
-    if (sourceUrl) source.href = sourceUrl; else source.removeAttribute("href");
-    dialog.querySelector("#pe-note").textContent = hasAnimation(story) ? `${story.walkthroughNote ? story.walkthroughNote + " " : ""}Select a module, or press Play for a guided tour of the original figure.` : "Original paper figure, preserving the paper's labels and connections.";
-    update(); dialog.showModal(); setZoom(1); document.body.classList.add("pe-modal-open"); dialog.querySelector("#pe-close").focus(); dialog.scrollTop = 0;
-    if (autoplay && mode === "animation" && !reduced?.matches) play();
+    if (sourceUrl) source.href = sourceUrl;
+    else source.removeAttribute("href");
+
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add("pe-modal-open");
+    delete dialog.dataset.mode;
+    setPlaying(false);
+    showStep(number);
+    dialog.scrollTop = 0;
+    byId("close").focus({preventScroll: true});
   }
+
+  function followLink() {
+    const link = resolveLink(location.hash);
+    if (link) {
+      if (!history.state?.paperOverlay) previousFocus = null;
+      open(link.story, link.number);
+    }
+    else if (dialog.open) dialog.close();
+  }
+
   function downloadFigure() {
-    if (!hasFigure(current)) return;
-    const figure = shownFigure(current,mode), extension = figure.src.split("?")[0].split(".").pop();
-    const link = document.createElement("a"); link.href = figure.src; link.download = `${current.id}-paper-${mode === "animation" ? "method" : "framework"}.${extension}`; document.body.appendChild(link); link.click(); link.remove();
+    const figure = step ? walkthroughFigure(current) : current.figure;
+    const link = document.createElement("a");
+    link.href = figure.src;
+    link.download = current.id + (step ? "-paper-method." : "-paper-framework.") + figure.src.split("?")[0].split(".").pop();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
-  window.paperExplainer = {find, buttons, figureMarkup, hasFigure, hasReviewedContent, hasAnimation, renderNewsCards};
+
+  window.paperExplainer = {find, buttons, figureMarkup, hasFigure, hasReviewedContent, hasAnimation, renderNewsCards, resolveLink, focusedRegion};
   document.addEventListener("DOMContentLoaded", () => {
-    dialog = document.getElementById("paper-dialog"); if (!dialog) return;
+    dialog = document.getElementById("paper-dialog");
+    if (!dialog) return;
+    viewport = byId("figure");
     renderNewsCards();
-    document.addEventListener("click", e => { const button = e.target.closest("[data-story]"); if (!button) return; const story = all().find(s => s.id === button.dataset.story); if (story) open(story, button.dataset.mode || "abstract", button.dataset.autoplay === "true"); });
-    dialog.addEventListener("click", e => {
-      const modeButton = e.target.closest("[data-pe-mode]"); if (modeButton) { changeMode(modeButton.dataset.peMode); return; }
-      const step = e.target.closest("[data-pe-step]"); if (step && hasAnimation(current)) { stop(); mode = "animation"; phase = Number(step.dataset.peStep); update(); revealRegion(); return; }
-      if (e.target.id === "pe-play" && hasAnimation(current)) { mode = "animation"; playing ? (stop(), update()) : play(); }
-      if (e.target.id === "pe-restart" && hasAnimation(current)) { stop(); mode = "animation"; phase = 0; update(); revealRegion(); }
-      if (e.target.id === "pe-zoom-in") setZoom(zoom + .5);
-      if (e.target.id === "pe-zoom-out") setZoom(zoom - .5);
-      if (e.target.id === "pe-zoom-fit") setZoom(1);
-      if (e.target.id === "pe-download") downloadFigure();
-      if (e.target.id === "pe-close") dialog.close();
-      if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); }
+    // With scripting off these links still go to the static bibliography.
+    for (const link of document.querySelectorAll('.direction-papers a')) {
+      link.href = "#paper/" + link.hash.slice("#paper-".length) + "/1";
+    }
+    document.addEventListener("click", event => {
+      const button = event.target.closest('[data-story], a[href^="#paper/"]');
+      if (!button) return;
+      if (button.hash && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+      const link = resolveLink(button.hash || "#paper/" + button.dataset.story + (button.dataset.mode === "animation" ? "/1" : ""));
+      if (!link) return;
+      event.preventDefault();
+      previousFocus = button;
+      // One history entry per dialog. Changing steps never makes Back retrace a presentation.
+      history.pushState({paperOverlay: true}, "", paperHash(link.story, link.number));
+      open(link.story, link.number);
+    });
+    dialog.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+        return;
+      }
+      if (button.id === "pe-play") {
+        if (!timer && step === current.steps.length) showStep(1);
+        setPlaying(!timer);
+        return;
+      }
+      if (timer) setPlaying(false);
+      if (button.dataset.peMode) showStep(button.dataset.peMode === "animation" ? 1 : 0);
+      if (button.hasAttribute("data-pe-step")) showStep(Number(button.dataset.peStep) + 1);
+      if (button.id === "pe-restart") showStep(1);
+      if (button.id === "pe-zoom-in") setZoom(zoom + .5);
+      if (button.id === "pe-zoom-out") setZoom(zoom - .5);
+      if (button.id === "pe-zoom-fit") setZoom(1);
+      if (button.id === "pe-zoom-focus") setZoom("focus");
+      if (button.id === "pe-download") downloadFigure();
+      if (button.id === "pe-close") dialog.close();
     });
     dialog.addEventListener("close", () => {
-      stop(); document.body.classList.remove("pe-modal-open");
-      const returnTarget = previousFocus?.isConnected ? previousFocus : [...document.querySelectorAll("[data-story]")].find(el => el.dataset.story === current.id && el.dataset.mode === previousFocus?.dataset.mode);
-      returnTarget?.focus({preventScroll:true});
+      setPlaying(false);
+      document.body.classList.remove("pe-modal-open");
+      if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
+      if (location.hash !== paperHash(current, step)) return; // Back already left the dialog.
+      if (history.state?.paperOverlay) history.back();
+      else {
+        // The archive handles the paper- anchor and reveals non-selected papers on demand.
+        window.addEventListener("hashchange", () => {
+          const trigger = document.querySelector('.publication-links [data-story="' + current.id + '"]');
+          (trigger || document.getElementById("publication-search"))?.focus({preventScroll: true});
+        }, {once: true});
+        location.replace("#paper-" + current.id);
+      }
     });
-    document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { stop(); update(); } });
-    reduced?.addEventListener("change", () => { if (dialog.open) { stop(); update(); } });
-    window.addEventListener("resize", () => { if (dialog.open) { setZoom(zoom); if (mode === "animation") revealRegion(); } });
+    window.addEventListener("hashchange", followLink);
+    window.addEventListener("resize", () => {
+      if (dialog.open) setZoom(step && viewport.clientWidth <= 640 ? "focus" : zoom);
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && timer) setPlaying(false); });
+    reduced?.addEventListener("change", () => { if (dialog.open) setPlaying(false); });
+    followLink();
   });
 })();

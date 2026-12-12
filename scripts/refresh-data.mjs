@@ -138,8 +138,9 @@ function stripTags(s) {
   return decodeHtmlEntities(String(s || "").replace(/<[^>]+>/g, "")).trim();
 }
 
-async function fetchScholarPapers(user) {
+async function fetchScholarSnapshot(user) {
   const papers = [];
+  let metrics;
   // Scholar's list can include a stray "Articles" section header row whose
   // anchor text reads "ArticlesDual Stage-Wise ..." — drop that noise.
   const isNoiseRow = (title, cites) =>
@@ -150,6 +151,19 @@ async function fetchScholarPapers(user) {
     const html = await fetchText(
       `https://scholar.google.com/citations?user=${user}&hl=en&cstart=${start}&pagesize=${pageSize}`
     );
+    // Read counts and titles from the same response. A partial metrics table
+    // must not advance the snapshot date while retaining old index values.
+    if (page === 0) {
+      const cells = [...html.matchAll(/<td class="gsc_rsb_std">([^<]*)<\/td>/g)]
+        .map(match => match[1].trim().replaceAll(",", ""));
+      if (cells.length !== 6 || cells.some(value => !/^\d+$/.test(value))) {
+        throw new Error("Incomplete Scholar metrics");
+      }
+      const [citations, recent, hIndex, recentH, i10Index, recentI10] = cells;
+      const since = html.match(/\bSince (\d{4})\b/)?.[1];
+      metrics = { citations, hIndex, i10Index, since,
+        recent: { citations: Number(recent), hIndex: Number(recentH), i10Index: Number(recentI10) } };
+    }
     const rows = [...html.matchAll(/<tr class="gsc_a_tr">([\s\S]*?)<\/tr>/g)];
     if (!rows.length) break;
     for (const match of rows) {
@@ -173,22 +187,11 @@ async function fetchScholarPapers(user) {
     if (rows.length < pageSize) break;
     start += pageSize;
   }
-  return papers.filter((p) => !isNoiseRow(p.title, p.cites));
-}
-
-async function fetchScholarMetrics(user) {
-  const html = await fetchText(
-    `https://scholar.google.com/citations?user=${user}&hl=en&cstart=0&pagesize=100`
-  );
-  const cells = [
-    ...html.matchAll(/<td class="gsc_rsb_std">([^<]+)<\/td>/g)
-  ].map((m) => m[1].trim());
-  return {
-    citations: cells[0] || "",
-    hIndex: cells[2] || "",
-    i10Index: cells[4] || "",
-    since2021: { citations: cells[1] || "", hIndex: cells[3] || "", i10Index: cells[5] || "" }
-  };
+  const rows = papers.filter(p => p.title && !isNoiseRow(p.title, p.cites));
+  if (!rows.length || (Number(metrics.citations) && !rows.some(p => p.cites))) {
+    throw new Error("Missing Scholar publication rows or citation counts");
+  }
+  return { papers: rows, metrics };
 }
 
 async function fetchOpenAlexWorks(orcid, mailto) {
@@ -216,28 +219,21 @@ async function main() {
   // 1) Scholar is authoritative. If Scholar is unreachable we keep the
   //    previous snapshot untouched and exit cleanly (the schedule keeps
   //    retrying; a blocked run must never corrupt the published data).
-  let scholarPapers;
-  let metrics;
-  let openAlexWorks;
+  let snapshot;
   try {
-    [scholarPapers, metrics, openAlexWorks] = await Promise.all([
-      fetchScholarPapers(SCHOLAR_USER),
-      fetchScholarMetrics(SCHOLAR_USER),
-      fetchOpenAlexWorks(ORCID, MAILTO).catch(error => {
-        console.log(`metadata/unavailable: ${error.message} — using saved metadata`);
-        return [];
-      })
-    ]);
+    snapshot = await fetchScholarSnapshot(SCHOLAR_USER);
+    if (Number(snapshot.metrics.citations) === 0 && data.profile.metrics.some(
+      metric => metric.label === "Citations" && Number(metric.value.replaceAll(",", "")) > 0
+    )) throw new Error("Unexpected reset of the Scholar citation total");
   } catch (error) {
-    console.log(
-      `scholar/unreachable: ${error.message} — keeping the existing snapshot`
-    );
+    console.log(`::warning title=Scholar refresh skipped::${error.message}. Retaining the ${data.profile.updatedAt} snapshot.`);
     return;
   }
-  if (!scholarPapers.length || !metrics.citations) {
-    console.log("scholar/unparseable — keeping the existing snapshot");
-    return;
-  }
+  const { papers: scholarPapers, metrics } = snapshot;
+  const openAlexWorks = await fetchOpenAlexWorks(ORCID, MAILTO).catch(error => {
+    console.log(`metadata/unavailable: ${error.message} — using saved metadata`);
+    return [];
+  });
   const snapshotDate = new Date().toISOString().slice(0, 10);
 
   // Refresh known preprints first so the parent retains their new metadata
@@ -363,9 +359,7 @@ async function main() {
   // 4) Freshness stamp.
   data.profile.updatedAt = snapshotDate;
   data.profile.citationSnapshot = { source: "Google Scholar", capture: "automatic", recordedAt: snapshotDate, profileId: SCHOLAR_USER };
-  if (Object.values(metrics.since2021).every(value => /^\d+$/.test(value.replace(/,/g, "")))) {
-    data.profile.citationSnapshot.since2021 = Object.fromEntries(Object.entries(metrics.since2021).map(([key, value]) => [key, Number(value.replace(/,/g, ""))]));
-  }
+  if (metrics.since) data.profile.citationSnapshot[`since${metrics.since}`] = metrics.recent;
 
   // 5) Write only when something changed.
   const next = `window.siteData = ${JSON.stringify(data, null, 2)};\n`;

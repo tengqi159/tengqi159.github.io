@@ -20,9 +20,7 @@ const METRIC_ICONS = {
   "h-index":
     '<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M7.5 20v-5.5M12 20V9.5M16.5 20v-7.5" /></svg>',
   "i10-index":
-    '<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4 7.5 20M16.5 4l-2 16M4 9h16.5M3.5 15h16.5" /></svg>',
-  "Current Position":
-    '<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 8 4.5H4l8-4.5Z" /><path d="M5.6 11v6M9.9 11v6M14.1 11v6M18.4 11v6M4 20.5h16" /></svg>'
+    '<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4 7.5 20M16.5 4l-2 16M4 9h16.5M3.5 15h16.5" /></svg>'
 };
 
 const NEWS_ICONS = {
@@ -98,19 +96,6 @@ let archiveApi = null;
 
 /* ---------- rendering ---------- */
 
-function renderHeroBadges() {
-  const container = document.getElementById("hero-ribbons");
-  if (!container) return;
-  container.replaceChildren(
-    ...window.siteData.profile.heroBadges.map((label) => {
-      const badge = document.createElement("span");
-      badge.className = "hero-ribbon";
-      badge.textContent = label;
-      return badge;
-    })
-  );
-}
-
 function renderContacts() {
   const container = document.getElementById("contact-strip");
   if (!container) return;
@@ -125,22 +110,11 @@ function renderContacts() {
       label.textContent = contact.label;
       row.appendChild(label);
 
-      if (contact.href) {
-        const link = document.createElement("a");
-        link.className = "contact-row-value";
-        link.href = contact.href;
-        if (contact.href.startsWith("http")) {
-          link.target = "_blank";
-          link.rel = "noreferrer";
-        }
-        link.textContent = contact.value;
-        row.appendChild(link);
-      } else {
-        const value = document.createElement("span");
-        value.className = "contact-row-value";
-        value.textContent = contact.value;
-        row.appendChild(value);
-      }
+      const link = document.createElement("a");
+      link.className = "contact-row-value";
+      link.href = "mailto:" + contact.value;
+      link.textContent = contact.value;
+      row.appendChild(link);
 
       if (contact.copyValue) {
         const button = document.createElement("button");
@@ -161,8 +135,10 @@ function renderMetrics() {
   const container = document.getElementById("metrics-grid");
   if (!container) return;
 
+  const { metrics } = window.siteData.profile;
+  document.getElementById("metrics-source").textContent = metrics[0].note;
   container.replaceChildren(
-    ...window.siteData.profile.metrics.map((metric) => {
+    ...metrics.map((metric) => {
       const article = document.createElement("article");
       article.className = "metric";
 
@@ -173,20 +149,9 @@ function renderMetrics() {
 
       const value = document.createElement("strong");
       value.className = "metric-value";
-      const numeric = parseInt(metric.value.replace(/[^\d]/g, ""), 10);
-      if (Number.isFinite(numeric) && /^\d/.test(metric.value.trim())) {
-        value.dataset.count = String(numeric);
-        value.textContent = "0";
-      } else {
-        value.textContent = metric.value;
-        value.classList.add("is-text");
-      }
-
-      const note = document.createElement("span");
-      note.className = "metric-note";
-      note.textContent = metric.note;
-
-      article.replaceChildren(label, value, note);
+      value.dataset.count = metric.value.replaceAll(",", "");
+      value.textContent = metric.value;
+      article.replaceChildren(label, value);
       return article;
     })
   );
@@ -304,6 +269,7 @@ function escapeAttr(value) {
 function venueLine(publication) {
   const venue = publication.venue || "";
   const details = publication.details || "";
+  if (publication.status === "accepted") return [venue, details].filter(Boolean).join(" · ");
   // Scholar's venue often already includes the full bibliographic line.
   const line = publication.year && new RegExp(`(?:,|\\s)${publication.year}$`).test(venue.trim())
     ? venue : venue && details && details.includes(venue)
@@ -329,7 +295,7 @@ function createPaperLinks(publication, extraClass) {
   scholarSearch.searchParams.set("q", publication.title);
   if (publication.link) {
     links.push(
-      `<a class="paper-link ${extraClass}" href="${publication.link}" target="_blank" rel="noreferrer">${publication.linkLabel}${ARROW_ICON}</a>`
+      `<a class="paper-link ${extraClass}" href="${escapeAttr(publication.link)}" target="_blank" rel="noreferrer" aria-label="${escapeAttr(publication.linkLabel)} for ${escapeAttr(publication.title)}">${escapeAttr(publication.linkLabel)}${ARROW_ICON}</a>`
     );
   }
   for (const version of publication.preprints || []) {
@@ -344,10 +310,10 @@ function createPaperLinks(publication, extraClass) {
     );
   }
   links.push(
-    `<a class="paper-link ${extraClass}" href="${scholarSearch.toString()}" target="_blank" rel="noreferrer">Scholar${ARROW_ICON}</a>`
+    `<a class="paper-link ${extraClass}" href="${scholarSearch.toString()}" target="_blank" rel="noreferrer" aria-label="Scholar search for ${escapeAttr(publication.title)}">Scholar${ARROW_ICON}</a>`
   );
   links.push(
-    `<button type="button" class="paper-link cite-btn ${extraClass}" data-copy="${escapeAttr(bibtexFor(publication))}" aria-label="Copy BibTeX citation">Cite${CITE_ICON}</button>`
+    `<button type="button" class="paper-link cite-btn ${extraClass}" data-copy="${escapeAttr(bibtexFor(publication))}" aria-label="Cite ${escapeAttr(publication.title)} (copy BibTeX)">Cite${CITE_ICON}</button>`
   );
   return links.join("");
 }
@@ -364,14 +330,6 @@ function publicationPreview(publication) {
   </figure>`;
 }
 
-function publicationSummary(publication) {
-  const explainer = window.paperExplainer;
-  const story = explainer?.find(publication);
-  return explainer?.hasReviewedContent(story)
-    ? `<p class="publication-summary">${escapeAttr(story.summary)}</p>`
-    : "";
-}
-
 function citationLabel(publication) {
   if (publication.status === "accepted") return "Accepted · Forthcoming";
   if (!Number.isFinite(publication.citations)) return "Citations unavailable";
@@ -380,214 +338,150 @@ function citationLabel(publication) {
   return `Cited by ${publication.citations}${older ? ` · ${date}` : ""}`;
 }
 
-function renderSelectedPublications() {
-  const container = document.getElementById("selected-publications");
-  if (!container) return;
+// Editorial order follows research questions. Citation order is a separate view.
+const selectedQuestions = {
+  psdnet: "How can a model recognize an action from just a fragment of it?",
+  rephar: "Can a multi-branch model run as a single branch on a device?",
+  "local-loss-cnn": "Can each layer learn without waiting for the final layer?",
+  danhar: "Which moments and feature channels matter for recognizing an activity?",
+  mirage: "Should every node agree equally strongly across graph views?"
+};
 
-  const selected = sortPublications(
-    state.publications.filter((item) => item.selected),
-    "citations"
-  );
-
-  /* Meters are scaled by the square root of the count: the 200+ work
-     and the 3-citation work both stay readable on one bar. */
-  const peak = selected.reduce(
-    (max, item) => Math.max(max, Math.sqrt(Math.max(0, item.citations || 0))),
-    0
-  );
-
-  container.replaceChildren(
-    ...selected.map((publication) => {
-      const card = document.createElement("article");
-      card.className = "selected-card paper-row";
-      card.innerHTML = `
-        ${publicationPreview(publication)}
-        <div class="publication-copy">
-          <div class="paper-topline">
-            <span class="paper-badge">${publication.year}</span>
-            <span class="paper-badge ${publication.status === "accepted" ? "accepted-badge" : "citation"}">${citationLabel(publication)}</span>
-            <span class="paper-badge">${publication.type}</span>
-          </div>
-          <h3>${publication.title}</h3>
-          <p class="paper-authors">${publication.authors}</p>
-          <p class="paper-venue">${venueLine(publication)}</p>
-          ${publicationSummary(publication)}
-          <div class="paper-links">${createPaperLinks(publication, "")}</div>
-        </div>
-      `;
-
-      const share =
-        peak > 0 ? Math.sqrt(Math.max(0, publication.citations || 0)) / peak : 0;
-      const foot = document.createElement("div");
-      foot.className = "cite-foot";
-      const meter = document.createElement("span");
-      meter.className = "cite-meter";
-      meter.setAttribute("aria-hidden", "true");
-      const bar = document.createElement("i");
-      bar.style.setProperty("--w", `${share > 0 ? Math.max(6, Math.round(share * 100)) : 0}%`);
-      meter.appendChild(bar);
-      foot.appendChild(meter);
-      if (publication.status !== "accepted") card.querySelector(".publication-copy").appendChild(foot);
-
-      return card;
-    })
-  );
-}
-
-function sortPublications(publications, mode) {
-  const count = paper => Number.isFinite(paper.citations) ? paper.citations : -1;
-  return [...publications].sort((left, right) => {
-    if (mode === "citations") {
-      return count(right) - count(left) || right.year - left.year;
-    }
-    return right.year - left.year || count(right) - count(left);
-  });
-}
-
-function createFilterChip(label, active, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `filter-chip${active ? " is-active" : ""}`;
-  button.textContent = label;
-  button.dataset.year = label;
-  button.setAttribute("aria-pressed", String(active));
-  button.addEventListener("click", onClick);
-  return button;
+function normalizePaperSearch(text) {
+  return text.normalize("NFKC").toLowerCase().replace(/\b([a-z])\.(?=\s)/g, "$1")
+    .replace(/[‐‑–—-]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function publicationSearchText(publication) {
+  const story = window.paperExplainer?.find(publication);
   const versions = (publication.preprints || []).flatMap(version => [
     "arXiv", version.title, version.link, version.doi, ...(version.scholarTitleAliases || [])
   ]);
-  return [publication.title, publication.authors, publication.venue, ...versions]
-    .filter(Boolean).join(" ").toLowerCase();
+  const profile = window.siteData.profile;
+  return normalizePaperSearch([
+    publication.title, publication.authors, profile.name, profile.nativeName, publication.venue,
+    publication.link, publication.bibliography?.doi, publication.doi, ...versions,
+    story?.shortName, story?.summary, story?.problem, story?.takeaway,
+    selectedQuestions[publication.storyId], /activity recognition/i.test(publication.title) && "HAR"
+  ].filter(Boolean).join(" "));
+}
+
+function archivePapers(publications, view, query, year) {
+  if (view === "selected" && !query && !year) {
+    return Object.keys(selectedQuestions).map(id => publications.find(p => p.storyId === id)).filter(Boolean);
+  }
+  const phrase = normalizePaperSearch(query);
+  const exactMethod = phrase && window.paperStories?.find(story => normalizePaperSearch(story.shortName) === phrase);
+  const terms = /^[a-z] [a-z]+$/.test(phrase) ? [phrase] : phrase.split(" ");
+  const count = paper => Number.isFinite(paper.citations) ? paper.citations : -1;
+  return publications.filter(paper => {
+    if (year && String(paper.year) !== year) return false;
+    if (!query) return true;
+    if (exactMethod) return paper.storyId === exactMethod.id;
+    const text = publicationSearchText(paper);
+    return terms.every(term => text.includes(term));
+  }).sort((left, right) => view === "citations"
+    ? count(right) - count(left) || right.year - left.year
+    : right.year - left.year || count(right) - count(left));
 }
 
 function setupArchive() {
-  const listContainer = document.getElementById("publication-list");
-  const filtersContainer = document.getElementById("year-filters");
-  const sortSelect = document.getElementById("sort-select");
-  const searchInput = document.getElementById("publication-search");
-  const emptyNote = document.getElementById("archive-empty");
-  const resultCount = document.getElementById("archive-count");
+  const list = document.getElementById("publication-list");
+  const controls = document.getElementById("archive-controls");
+  if (!list || !controls) return;
+  const views = controls.querySelectorAll("[data-view]");
+  const year = document.getElementById("publication-year");
+  const search = document.getElementById("publication-search");
+  const empty = document.getElementById("archive-empty");
+  const count = document.getElementById("archive-count");
   const reset = document.getElementById("archive-reset");
-  if (!listContainer || !filtersContainer || !sortSelect || !searchInput) return;
+  let view = "selected";
 
-  let activeYear = "All";
-  let activeSort = sortSelect.value;
-  let query = "";
-
-  function renderFilters() {
-    const focusedYear = filtersContainer.contains(document.activeElement) ? document.activeElement.dataset.year : null;
-    const years = [
-      "All",
-      ...new Set(
-        sortPublications(state.publications, "recent").map((item) =>
-          String(item.year)
-        )
-      )
-    ];
-    filtersContainer.replaceChildren(
-      ...years.map((year) =>
-        createFilterChip(year, year === activeYear, () => {
-          activeYear = year;
-          renderFilters();
-          renderList();
-        })
-      )
-    );
-    if (focusedYear) [...filtersContainer.children].find(button=>button.dataset.year===focusedYear)?.focus({preventScroll:true});
-  }
+  const years = new Set(state.publications.map(p => p.year));
+  for (const y of [...years].sort((a, b) => b - a)) year.add(new Option(y, y));
 
   function renderList() {
-    const filtered = state.publications.filter((publication) => {
-      const matchesYear =
-        activeYear === "All" || String(publication.year) === activeYear;
-      if (!matchesYear) return false;
-      if (!query) return true;
-      return publicationSearchText(publication).includes(query);
-    });
+    const query = search.value.trim();
+    const filtered = Boolean(query || year.value);
+    const mode = view === "selected" && filtered ? "recent" : view;
+    const papers = archivePapers(state.publications, mode, query, year.value);
+    views.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
 
-    const sorted = sortPublications(filtered, activeSort);
-
-    listContainer.replaceChildren(
-      ...sorted.map((publication) => {
-        const item = document.createElement("article");
-        item.className = "publication-item";
-        item.innerHTML = `
-          <div class="publication-main paper-row">
-            ${publicationPreview(publication)}
-            <div class="publication-copy">
-              <div class="paper-topline publication-topline">
-                <span class="publication-year">${publication.year}</span>
-                <span class="cited-chip">${citationLabel(publication)}</span>
-                <span class="paper-badge">${publication.type}</span>
-              </div>
-              <h3>${publication.title}</h3>
-              <p class="publication-authors">${publication.authors}</p>
-              <p class="publication-meta">${venueLineHtml(publication)}</p>
-              ${publicationSummary(publication)}
-              <div class="publication-links">${createPaperLinks(publication, "")}</div>
+    list.replaceChildren(...papers.map(paper => {
+      const item = document.createElement("article");
+      item.className = "publication-item";
+      if (paper.storyId) item.id = `paper-${paper.storyId}`;
+      const shortName = window.paperExplainer?.find(paper)?.shortName;
+      const question = mode === "selected" && selectedQuestions[paper.storyId];
+      item.innerHTML = `
+        <div class="publication-main paper-row">
+          ${publicationPreview(paper)}
+          <div class="publication-copy">
+            <div class="publication-heading">
+              ${shortName ? `<strong>${escapeAttr(shortName)}</strong>` : ""}
+              ${question ? `<span>${escapeAttr(question)}</span>` : ""}
+              ${paper.status !== "accepted" ? `<span class="cited-chip">${citationLabel(paper)}</span>` : ""}
             </div>
+            <h3>${escapeAttr(paper.title)}</h3>
+            <div class="publication-byline">
+              <p class="publication-authors">${escapeAttr(paper.authors).replace(/\bQ\.? Teng\b/g, "<strong>$&</strong>")}</p>
+              <p class="publication-meta">${venueLineHtml(paper)}</p>
+            </div>
+            <div class="publication-links">${createPaperLinks(paper, "")}</div>
           </div>
-        `;
-        return item;
-      })
-    );
+        </div>
+      `;
+      return item;
+    }));
 
-    if (emptyNote) {
-      emptyNote.hidden = sorted.length > 0;
-    }
-    if (resultCount) resultCount.textContent = query || activeYear !== "All"
-      ? `${sorted.length} of ${state.publications.length} publications${activeYear !== "All" ? ` · ${activeYear}` : ""}`
-      : `${sorted.length} publications`;
-    if (reset) reset.hidden = !query && activeYear === "All";
+    empty.hidden = papers.length > 0;
+    const total = state.publications.length;
+    count.textContent = `${papers.length === total ? total : papers.length + " of " + total} papers` +
+      (mode === "citations" ? ` · Google Scholar · ${window.siteData.profile.updatedAt}` : "");
+    reset.hidden = !filtered && view === "selected";
   }
 
-  reset?.addEventListener("click",()=>{
-    activeYear="All";query="";searchInput.value="";renderFilters();renderList();searchInput.focus();
-  });
-
-  sortSelect.addEventListener("change", (event) => {
-    activeSort = event.target.value;
+  function changeView(next) {
+    view = next;
+    if (view === "selected") search.value = year.value = "";
     renderList();
+  }
+  views.forEach(button => button.addEventListener("click", () => changeView(button.dataset.view)));
+  reset.addEventListener("click", () => {
+    changeView("selected");
+    search.focus();
   });
-
-  searchInput.addEventListener("input", (event) => {
-    query = event.target.value.trim().toLowerCase();
-    renderList();
-  });
-
-  searchInput.addEventListener("keydown", (event) => {
+  year.addEventListener("change", renderList);
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      searchInput.value = "";
-      query = "";
-      renderList();
-      searchInput.blur();
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    const tag = document.activeElement?.tagName;
-    if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
       event.preventDefault();
-      searchInput.focus();
+      search.value = "";
+      renderList();
+      search.blur();
     }
   });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (document.querySelector("dialog[open]") || event.target.closest("input,textarea,select,[contenteditable]")) return;
+    event.preventDefault();
+    search.focus();
+  });
 
-  renderFilters();
-  renderList();
-
-  return {
-    refresh() {
-      const years = new Set(state.publications.map((item) => String(item.year)));
-      if (activeYear !== "All" && !years.has(activeYear)) {
-        activeYear = "All";
-      }
-      renderFilters();
-      renderList();
+  function revealLinkedPaper() {
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith("paper-") || !state.publications.some(p => p.storyId === id.slice(6))) return;
+    if (!document.getElementById(id)) {
+      search.value = year.value = "";
+      changeView("recent");
     }
-  };
+    document.getElementById(id).scrollIntoView({block: "start"});
+  }
+  renderList();
+  controls.hidden = false;
+  revealLinkedPaper();
+  window.addEventListener("hashchange", revealLinkedPaper);
+  return { refresh: renderList };
 }
 
 /* ---------- news timeline ---------- */
@@ -615,7 +509,7 @@ function renderNews() {
   const list = document.getElementById("news-timeline");
   if (!list) return;
 
-  const items = [...(window.siteData.news || [])].filter(item=>item.status!=="accepted").sort((a, b) =>
+  const items = (window.siteData.news || []).filter(item => item.status !== "accepted").sort((a, b) =>
     String(b.date).localeCompare(String(a.date))
   );
 
@@ -677,8 +571,8 @@ function renderCvButton() {
   const link = document.createElement("a");
   link.className = "button button-ghost";
   link.href = url;
-  link.target = "_blank";
-  link.rel = "noreferrer";
+  link.download = "Qi-Teng-CV.pdf";
+  link.setAttribute("aria-label", "Download academic CV (PDF)");
   link.dataset.cv = "true";
   link.innerHTML = `${DOC_ICON}CV`;
   cta.appendChild(link);
@@ -765,6 +659,7 @@ function updateDataStamp(info = {}) {
 async function setupLivePublications() {
   const badge = document.getElementById("publications-live");
   updateDataStamp();
+  if (state.publications.every(p => p.status === "accepted" || p.metadataVerified)) return;
   // Keep the local archive immediately usable; metadata lookup is optional.
   const controller = new AbortController();
   const timeout = setTimeout(()=>controller.abort(),8000);
@@ -785,8 +680,12 @@ async function setupLivePublications() {
     const worksData = await worksResponse.json();
     const works=(worksData.results || []).map(mapOpenAlexWork).filter(w=>w.title && Number.isFinite(w.year));
     if (!works.length) throw new Error("No metadata returned");
-    state.publications=mergePublicationMetadata(window.siteData.publications,works);
-    renderSelectedPublications();
+    const merged = mergePublicationMetadata(state.publications, works);
+    const changed = merged.some((paper, i) =>
+      ["venue", "details", "link", "linkLabel"].some(field => paper[field] !== state.publications[i][field])
+    );
+    if (!changed) return;
+    state.publications = merged;
     if (archiveApi) archiveApi.refresh();
     if (badge) {badge.hidden=false;badge.textContent="Publication details updated";}
     updateDataStamp({live:true});
@@ -896,7 +795,8 @@ function setupThemeToggle() {
       activeTransition = null;
       root.classList.remove("fx-sweep");
     };
-    transition.finished.then(settle, () => {
+    transition.finished.then(settle, settle);
+    transition.ready.catch(() => {
       if (activeTransition !== transition) return;
       /* the browser declined to animate (hidden tab, size change, …):
          fall back to the ordinary crossfade instead of a hard cut */
@@ -1091,12 +991,10 @@ function setupMetricCountUp() {
 
 function bootstrap() {
   syncThemeColor(document.documentElement.dataset.theme);
-  renderHeroBadges();
   renderContacts();
   renderMetrics();
   renderNews();
   renderCvButton();
-  renderSelectedPublications();
   archiveApi = setupArchive();
   setupCopyButtons();
   setupThemeToggle();

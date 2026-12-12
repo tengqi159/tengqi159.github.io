@@ -2,7 +2,7 @@
 .connection-sketch {
   position: relative;
   width: min(100%, 360px);
-  height: 160px;
+  height: 118px;
   margin: 0;
   color: var(--ink-2);
   isolation: isolate;
@@ -68,7 +68,7 @@
 .connection-sketch.has-connection-sketch .connection-sketch-label::after,
 .connection-sketch.has-connection-sketch .connection-sketch-question::before { visibility: hidden; }
 @media (max-width: 760px) {
-  .connection-sketch { height: 145px; width: min(100%, 360px); }
+  .connection-sketch { height: 100px; width: min(100%, 360px); }
   .connection-sketch-label { font-size: .7rem; }
   .connection-sketch-question { font-size: .72rem; }
   .connection-sketch-question::before { bottom: calc(100% + 18px); }

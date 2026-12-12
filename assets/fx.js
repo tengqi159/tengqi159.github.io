@@ -376,39 +376,7 @@
   }
 
   /* ============================================================
-     7. citation meter — fills when the card is read
-     ============================================================ */
-
-  let citationVisibility = null;
-  const citationCards = new Set();
-
-  function setupCiteMeters() {
-    const cards = Array.from(document.querySelectorAll(".selected-card"));
-    // A single live observer lets the shimmer rest outside the viewport, and
-    // remains attached when optional metadata replaces the publication cards.
-    if ("IntersectionObserver" in window && !citationVisibility) {
-      citationVisibility = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          entry.target.classList.toggle("is-cite-visible", entry.isIntersecting);
-        });
-      }, {threshold: 0});
-    }
-    for (const card of citationCards) {
-      if (card.isConnected) continue;
-      citationVisibility?.unobserve(card);
-      citationCards.delete(card);
-    }
-    if (!cards.length) return;
-    const fresh = cards.filter(card => !citationCards.has(card));
-    fresh.forEach(card => {
-      citationCards.add(card);
-      citationVisibility?.observe(card);
-    });
-    if (fresh.length) onceVisible(fresh, { threshold: 0.3 }, (card) => card.classList.add("is-locked"));
-  }
-
-  /* ============================================================
-     8. atlas packets — the signal runs the arc back to Zhengzhou
+     7. atlas packets — the signal runs the arc back to Zhengzhou
      ============================================================ */
 
   const PACKET_COUNT = 3;
@@ -604,25 +572,15 @@
      wiring
      ============================================================ */
 
-  function initCards() {
-    const cards = Array.from(document.querySelectorAll(".selected-card"));
-    cards.forEach((card) => setupTilt(card, 4, null));
-    setupSpotlight(cards);
-  }
-
   function init() {
     if (!reducedMotion.matches) {
       setupSignalLock();
       setupIconDraw();
       setupNewsRail();
     }
-    // Keep visibility observation available across live preference changes.
-    setupCiteMeters();
     // Always subscribe to future arcs, including when reduced motion was on
     // at load. Preference changes can then resume without reloading the page.
     setupPackets();
-
-    watchRenderedContent();
 
     // Bind once even on touch/reduced-motion startup; live gates above decide
     // whether each incoming event may produce motion.
@@ -632,7 +590,6 @@
       ...document.querySelectorAll(".direction-row"),
       ...document.querySelectorAll(".link-row")
     ]);
-    initCards();
 
     const portrait = document.querySelector(".portrait");
     if (portrait) {
@@ -647,29 +604,6 @@
     watchMedia(reducedMotion, syncPointerMotion);
     watchMedia(finePointer, syncPointerMotion);
     syncPointerMotion();
-  }
-
-  function watchRenderedContent() {
-    /* the metrics strip and the publication grid are re-rendered by the
-       live data sync, which drops the elements these effects hold */
-    if ("MutationObserver" in window) {
-      let queued = false;
-      const refresh = () => {
-        if (queued) return;
-        queued = true;
-        window.requestAnimationFrame(() => {
-          queued = false;
-          initCards();
-          setupCiteMeters();
-          setupSpotlight(Array.from(document.querySelectorAll(".metric")));
-          syncPointerMotion();
-        });
-      };
-      ["metrics-grid", "selected-publications"].forEach((id) => {
-        const host = document.getElementById(id);
-        if (host) new MutationObserver(refresh).observe(host, { childList: true });
-      });
-    }
   }
 
   /* site.js renders the news, metrics and publication cards from a

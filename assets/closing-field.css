@@ -6,8 +6,7 @@
   display: grid;
   grid-template-columns: 1.08fr 1fr;
   gap: clamp(1rem, 3vw, 2.5rem);
-  min-height: 530px;
-  padding: 1.5rem 0 1rem;
+  padding: .25rem 0;
   overflow: visible;
   color: var(--ink);
 }
@@ -35,7 +34,7 @@
   align-items: flex-start;
   justify-content: flex-end;
   min-width: 0;
-  padding-top: 220px;
+  padding-top: 145px;
 }
 .links-finale-eyebrow {
   margin: 0 0 .9rem;
@@ -79,8 +78,8 @@
 .links-finale .link-row {
   grid-template-columns: 2.35rem minmax(0,1fr) 1.1rem;
   gap: .3rem 1rem;
-  min-height: 106px;
-  padding: 1.2rem .35rem;
+  min-height: 85px;
+  padding: .85rem .35rem;
 }
 .links-finale .link-row:hover { padding-left: .8rem; }
 .links-finale .link-icon { display: inline-flex; grid-column: 1; grid-row: 1 / span 2; }
@@ -90,11 +89,11 @@
 .links-finale a:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
 .links-finale .link-row:focus-visible { outline-offset: -3px; }
 @media (max-width: 760px) {
-  .links-finale { grid-template-columns: 1fr; gap: 2rem; padding: 1rem 0; }
-  .links-finale-copy { min-height: 290px; padding-top: 160px; }
+  .links-finale { grid-template-columns: 1fr; gap: 1.2rem; padding: 0; }
+  .links-finale-copy { padding-top: 105px; }
   .links-finale-copy h3 { font-size: clamp(2.15rem, 7vw, 3rem); }
   .links-finale-eyebrow { font-size: .6rem; letter-spacing: .14em; }
-  .links-finale .link-row { min-height: 90px; padding-block: 1rem; }
+  .links-finale .link-row { min-height: 72px; padding-block: .7rem; }
   .links-finale .link-label { font-size: 1.15rem; }
 }
 @media (max-width: 380px) {

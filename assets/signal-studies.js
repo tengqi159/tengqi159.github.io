@@ -17,11 +17,13 @@
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const mobile = matchMedia("(max-width: 820px)");
     const studies = [
-      ["Sense / multichannel", "Movement becomes signal.", "Different channels, one shared rhythm. Patterns emerge across wearable sensor streams."],
-      ["Learn / efficient networks", "A shorter path to intelligence.", "Local learning and compact architectures connect sensor inputs to useful representations."],
-      ["Attend / time series", "Find what matters in time.", "Attention brings selected moments and channels into focus within a longer sequence."],
-      ["Discover / dynamics", "Order inside the unexpected.", "A Lorenz trajectory illustrates the evolving structure of a nonlinear dynamical system."]
+      ["Wearable sensing", "What if we see only part of an action?", "PSDNet combines the current sensor window with recent motion and checks the sequence of phases when the prediction is uncertain."],
+      ["Efficient networks", "From many branches to one.", "RepHAR trains several convolutional branches, then merges them into a single path for inference."],
+      ["Time series", "Which signals deserve attention?", "DanHAR learns weights for feature channels and for moments in time. Both help the classifier interpret a sensor window."],
+      ["Nonlinear dynamics", "Learning the motion behind a trajectory.", "A multistep neural model learns how a system changes from observations. The curve illustrates the Lorenz system."],
+      ["Graph learning", "How much agreement is useful?", "MIRAGE learns a separate alignment target for each node. The two views illustrate how local connections can change."]
     ];
+    let lastInput = performance.now();
     let mode = 0, paused = false, frame = 0, last = 0, elapsed = 18, colors;
     const pointer = { x: .6, y: .5 };
     const surfaces = [
@@ -162,7 +164,7 @@
         text(ctx,"CHANNEL",left,top-16);
         text(ctx,"TIME →",left+cols*cell-45,top+rows*cell+22);
         line(ctx,[[left+focus*cell,top-5],[left+focus*cell,top+rows*cell]],colors.gold,.7,1);
-      } else {
+      } else if (mode === 3) {
         const rotation = Math.sin(t*.12)*.42;
         const scale = Math.min(w/53,h/53);
         const projected = trajectory.map(([x,y,z])=>[w*.5+(x*Math.cos(rotation)+y*Math.sin(rotation))*scale,h*.87-z*scale*.81]);
@@ -172,13 +174,30 @@
         const [px,py]=projected[at+149];
         dot(ctx,px,py,3,colors.gold);
         text(ctx,"LORENZ / σ 10 · ρ 28 · β 8/3",22,h-17);
+      } else {
+        // Corresponding nodes occupy the same relative position in each view.
+        const nodes = [[-.13,.05],[-.07,-.25],[.08,-.2],[.14,.02],[.05,.25],[-.08,.18],[0,0]];
+        const views = [.25,.75].map(cx => nodes.map(([u,v]) => [(cx+u)*w,(.47+v)*h]));
+        const active = [1,3,5][Math.floor(t / 2) % 3];
+        line(ctx,views.map(points => points[active]),colors.gold,.55,1.4);
+        views.forEach((points,view) => {
+          for (const [i,j] of [[0,1],[1,2],[2,3],[3,4],[4,5],[0,5],[6,0],[6,2],[6,4],...(view ? [[6,5]] : [[6,1],[6,3]])]) {
+            line(ctx,[points[i],points[j]],colors.teal,.4,1.2);
+          }
+          points.forEach(([x,y],i) => {
+            if (active === i) dot(ctx,x,y,10+2*Math.sin(t*3),colors.gold,.2);
+            dot(ctx,x,y,5,colors["paper-elev"]);
+            dot(ctx,x,y,4,active === i ? colors.gold : colors.teal);
+          });
+          text(ctx,view ? "VIEW B" : "VIEW A",w*(.25+.5*view)-18,h-15);
+        });
       }
     }
     function render() {
       if (surfaces[0].visible) drawHero(elapsed);
       if (surfaces[1].visible) drawStudy(elapsed);
     }
-    function shouldRun() { return !paused && !reduced.matches && !document.hidden && surfaces.some(s=>s.visible); }
+    function shouldRun() { return !paused && !reduced.matches && !document.hidden && performance.now() - lastInput < 20000 && surfaces.some(s=>s.visible); }
     function loop(now) {
       frame = 0;
       if (!shouldRun()) { last = 0; return; }
@@ -188,6 +207,13 @@
         render();
       }
       frame = requestAnimationFrame(loop);
+    }
+    function wake() {
+      lastInput = performance.now();
+      if (!frame && shouldRun()) frame = requestAnimationFrame(loop);
+    }
+    for (const event of ["pointermove", "pointerdown", "scroll", "keydown"]) {
+      window.addEventListener(event, wake, {passive:true});
     }
     function sync() {
       const stopped=String(paused || reduced.matches);
@@ -204,7 +230,7 @@
       if (frame) cancelAnimationFrame(frame);
       frame = 0; last = 0;
       render();
-      if (shouldRun()) frame = requestAnimationFrame(loop);
+      wake();
     }
     motionButtons.forEach(button=>button.addEventListener("click",()=>{paused=!paused;sync();}));
 
@@ -235,31 +261,19 @@
           item.classList.toggle("is-active",i===index);
           item.querySelector("button").setAttribute("aria-pressed",String(i===index));
         });
-        document.getElementById("study-index").textContent=`0${index+1} / 04`;
+        document.getElementById("study-index").textContent=`0${index+1} / 0${rows.length}`;
         ["study-eyebrow","study-title","study-description"].forEach((id,i)=>document.getElementById(id).textContent=studies[index][i]);
         drawStudy(elapsed);
         animateStudyChange();
-        panel.scrollIntoView({behavior: reduced.matches ? "instant" : "smooth",block:"start"});
+        if (mobile.matches) panel.scrollIntoView({behavior: reduced.matches || paused ? "instant" : "smooth",block:"start"});
       });
     });
-    const hint = document.createElement("p");
-    hint.className="research-hint";
-    hint.textContent="Select a direction to explore its signal study.";
-    document.querySelector(".direction-list").append(hint);
-
     if (fine.matches) {
       hero.addEventListener("pointermove",event=>{
         if (reduced.matches || paused) return;
         const rect=hero.getBoundingClientRect();
         pointer.x=(event.clientX-rect.left)/rect.width;
         pointer.y=(event.clientY-rect.top)/rect.height;
-      },{passive:true});
-      document.getElementById("selected-publications")?.addEventListener("pointermove",event=>{
-        if (reduced.matches) return;
-        const card=event.target.closest(".selected-card");
-        if (!card) return;
-        const rect=card.getBoundingClientRect();
-        card.style.setProperty("--rim-angle",`${Math.atan2(event.clientY-rect.top-rect.height/2,event.clientX-rect.left-rect.width/2)*180/Math.PI+180}deg`);
       },{passive:true});
     }
     readColors(); surfaces.forEach(size);

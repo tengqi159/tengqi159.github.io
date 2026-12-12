@@ -59,3 +59,46 @@ html[data-motion-paused="true"] .nav-reading-marker { transition: none; }
 @media print {
   .nav-reading-marker { display: none; }
 }
+
+/* A full swipeable row remains available if scripts are disabled. */
+.menu-toggle { display: none; }
+@media (max-width: 640px) {
+  .site-header { padding-block: .28rem; gap: .25rem; }
+  .menu-toggle {
+    display: block;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: .3rem .4rem;
+    font-size: .79rem;
+    font-weight: 700;
+    color: var(--teal-strong);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .site-nav a[data-nav] { padding-inline: .45rem; }
+  .site-header.has-menu .site-nav { justify-content: space-evenly; }
+  .has-menu:not(.menu-open) [data-nav]:is([href="#news"], [href="#profile"], [href="#atlas"], [href="#links"]) { display: none; }
+  .menu-open .site-nav {
+    position: absolute;
+    inset: 100% .75rem auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: .6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--paper-elev);
+    box-shadow: var(--shadow);
+    mask-image: none;
+  }
+  .menu-open .nav-reading-marker { display: none; }
+  .menu-open .site-nav a[data-nav] { padding-left: 1rem; }
+  .menu-open .nav-index { display: inline; }
+  .menu-open .site-nav a.is-active { background: var(--teal-soft); }
+  .menu-open .menu-toggle { margin-left: auto; }
+}
+@media (max-width: 359px) {
+  .site-header { padding-inline: .4rem; gap: .15rem; }
+  .site-nav a[data-nav] { font-size: .74rem; padding-inline: .25rem; }
+  .site-nav { padding-inline: 0; }
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const c={URL,window:{},document:{addEventListener(){}}};vm.createContext(c);
-for(const file of ['site-data.js','site.js'])vm.runInContext(readFileSync(new URL('../assets/'+file,import.meta.url),'utf8'),c);
+for(const file of ['site-data.js','paper-stories.js','paper-explainer.js','site.js'])vm.runInContext(readFileSync(new URL('../assets/'+file,import.meta.url),'utf8'),c);
 const data=c.window.siteData;
 
 test('verified journal and arXiv pairs occupy one archive entry each',()=>{
@@ -43,4 +43,70 @@ test('metadata enrichment preserves preprint links and version-specific counts',
 test('accepted unpublished entries suppress even accidental nested preprint links',()=>{
   const links=c.createPaperLinks({title:'Accepted work',status:'accepted',preprints:[{link:'https://arxiv.org/abs/2005.03948'}]},'');
   assert.doesNotMatch(links,/<a\b|arxiv\.org/);
+});
+
+test('archive views share one catalog with an editorial default and independent citation order', () => {
+  const selected = c.archivePapers(data.publications, 'selected', '', '');
+  assert.deepEqual(Array.from(selected, p => p.storyId), ['psdnet', 'rephar', 'local-loss-cnn', 'danhar', 'mirage']);
+  const recent = c.archivePapers(data.publications, 'recent', '', '');
+  assert.equal(recent.length, 15);
+  assert.ok(recent.every((p, i) => !i || p.year <= recent[i - 1].year));
+  const cited = c.archivePapers(data.publications, 'citations', '', '');
+  assert.equal(cited.length, 15);
+  assert.equal(cited[0].storyId, 'danhar');
+  assert.equal(cited.at(-1).citations, null);
+});
+
+test('full-catalog search covers method names, author variants, keywords and journal DOIs', () => {
+  const matches = (query, year = '') => Array.from(c.archivePapers(data.publications, 'selected', query, year), p => p.storyId);
+  for (const story of c.window.paperStories) assert.deepEqual(matches(story.shortName), [story.id]);
+  for (const pub of data.publications.filter(p => p.bibliography)) {
+    assert.deepEqual(matches(pub.bibliography.doi), [pub.storyId]);
+    assert.deepEqual(matches(pub.link), [pub.storyId]);
+  }
+  for (const author of ['Qi Teng', 'Q Teng', 'Q. Teng', '滕起']) assert.equal(matches(author).length, 15);
+  assert.deepEqual(matches('NeurIPS', '2026').sort(), ['mirage', 'psdnet']);
+  assert.deepEqual(matches('local loss cnn'), ['local-loss-cnn']);
+  assert.deepEqual(matches('Raspberry Pi', '2023'), ['rephar']);
+  assert.deepEqual(matches('psdnet', '2025'), []);
+  assert.deepEqual(matches('2005.03948'), ['lego-cnn']);
+  assert.ok(!matches('X. Wang').includes('attention-multistep-dynamics'));
+});
+
+test('DOI, Scholar and citation controls identify their paper for screen readers', () => {
+  const paper = data.publications.find(p => p.storyId === 'rephar');
+  const links = c.createPaperLinks(paper, '');
+  for (const label of ['DOI for', 'Scholar search for', 'Cite']) {
+    assert.ok(links.includes('aria-label="' + label + ' ' + paper.title));
+  }
+});
+
+test('OpenAlex skips a fully verified archive and reports only real metadata changes', async () => {
+  const badge = {hidden: true}, stamp = {};
+  let requests = 0;
+  const context = {
+    window: {siteData: data}, AbortController, setTimeout, clearTimeout,
+    document: {addEventListener() {}, getElementById(id) { return id === 'data-stamp' ? stamp : badge; }},
+    async fetch(url) {
+      requests++;
+      const result = url.includes('/authors/') ? {id: 'A1'} : {results: [{
+        display_name: 'New paper', publication_year: 2026, primary_location: {source: {display_name: 'Journal'}}
+      }]};
+      return {ok: true, json: async () => result};
+    }
+  };
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8'), context);
+  await context.setupLivePublications();
+  assert.equal(requests, 0);
+  const archive = vm.runInContext('state.publications', context);
+  archive.push({title: 'Unmatched work'});
+  await context.setupLivePublications();
+  assert.equal(requests, 2);
+  assert.ok(badge.hidden);
+  assert.doesNotMatch(stamp.textContent, /OpenAlex/);
+  archive.push({title: 'New paper'});
+  await context.setupLivePublications();
+  assert.equal(badge.hidden, false);
+  assert.match(stamp.textContent, /OpenAlex/);
 });

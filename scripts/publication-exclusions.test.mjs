@@ -89,7 +89,7 @@ test('mock refresh cannot resurrect excluded Scholar papers or verified records'
       { title: 'Another accepted unpublished paper', status: 'accepted', storyId: 'psdnet', verified: true, citations: 0, year: 2026 }
     ]
   };
-  const html = ['100', '80', '10', '9', '11', '10'].map(value => `<td class="gsc_rsb_std">${value}</td>`).join('') +
+  const html = '<th>Since 2021</th>' + ['100', '80', '10', '9', '11', '10'].map(value => `<td class="gsc_rsb_std">${value}</td>`).join('') +
     scholarRow(excludedTitle, '999') + scholarRow('A renamed wrong-author paper', '7') + scholarRow(secondTitle, '9') +
     scholarRow(goodTitle, '12') + scholarRow(normalTitle, '3') + scholarRow(acceptedTitle, '2');
   const requests = [];
@@ -133,7 +133,7 @@ test('mock refresh cannot resurrect excluded Scholar papers or verified records'
   assert.equal(good.citationsUpdatedAt, refreshed.profile.updatedAt);
   assert.equal(refreshed.profile.citationSnapshot.since2021.citations, 80);
   assert.match(refreshed.profile.metrics[0].note, /Google Scholar · snapshot/);
-  assert.equal(requests.filter(url => url.startsWith('https://scholar.google.com/')).length, 2);
+  assert.equal(requests.filter(url => url.startsWith('https://scholar.google.com/')).length, 1);
 });
 
 test('a missing Scholar count is unavailable, while an explicit zero remains zero', () => {
@@ -145,16 +145,22 @@ test('a missing Scholar count is unavailable, while an explicit zero remains zer
   assert.equal(fields('1,025', '2026-10-03').citations, 1025);
 });
 
-test('unreachable Scholar leaves an owner-provided snapshot and provenance untouched', async () => {
+test('failed or incomplete Scholar requests warn the maintainer without replacing the owner snapshot', async () => {
   const data={profile:{updatedAt:'2026-10-03',citationSnapshot:{capture:'owner-provided'},metrics:[{label:'Citations',value:'1025'}]},publications:[]};
-  let wrote=false;
-  const context=loadScript({
-    readFileSync(){return `window.siteData = ${JSON.stringify(data)};`;},
-    writeFileSync(){wrote=true;},
-    async fetch(){throw new Error('Scholar is unavailable');}
-  });
-  await context.main();
-  assert.equal(wrote,false);
+  const table = values => values.map(value => `<td class="gsc_rsb_std">${value}</td>`).join('');
+  const row = scholarRow('Example', '2');
+  const valid = table(['1025','1009','11','11','11','11']);
+  for (const html of [null,valid,valid + scholarRow('Example',''),table(['1025','1009']) + row,
+    table(['0','0','0','0','0','0']) + row,table(['—','1009','11','11','11','11']) + row]) {
+    const messages = [];
+    const context=loadScript({
+      readFileSync(){return `window.siteData = ${JSON.stringify(data)};`;},
+      console: {log(message) { messages.push(message); }},
+      async fetch(){return html===null ? {ok:false,status:403} : {ok:true,text:async()=>html};}
+    });
+    await context.main();
+    assert.match(messages.join(' '),/::warning title=Scholar refresh skipped::.*2026-10-03/);
+  }
 });
 
 const danharTitle = 'DanHAR: Dual attention network for multimodal human activity recognition using wearable sensors';
@@ -192,7 +198,7 @@ async function refreshFixture(publications, rows, works = []) {
     profile: { metrics: [{ label: 'Citations', value: '1000' }, { label: 'h-index', value: '10' }] },
     publications
   };
-  const html = ['1025', '1009', '11', '11', '11', '11']
+  const html = '<th>Since 2021</th>' + ['1025', '1009', '11', '11', '11', '11']
     .map(value => `<td class="gsc_rsb_std">${value}</td>`).join('') + rows.join('');
   let saved;
   const context = loadScript({
