@@ -38,28 +38,6 @@
           }
         }
       }
-    } else if (scene === "mountains" && document.documentElement.dataset.theme === "dark") {
-      // The three guiding stars in “One Mountain After Another”.
-      ctx.fillRect(290, 7, 48, 48);
-      ctx.fillStyle = "#efbd68";
-      ctx.beginPath();
-      ctx.arc(314, 37, 24, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(325, 28, 21, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#f4ca7b";
-      for (const [x, y, size] of [[251, 45, 10], [366, 22, 8], [416, 50, 12]]) {
-        const r = size + 2 * Math.sin(phase * 2 + x);
-        ctx.beginPath();
-        ctx.moveTo(x, y - r);
-        ctx.quadraticCurveTo(x + 1, y - 1, x + r * .8, y);
-        ctx.quadraticCurveTo(x + 1, y + 1, x, y + r);
-        ctx.quadraticCurveTo(x - 1, y + 1, x - r * .8, y);
-        ctx.quadraticCurveTo(x - 1, y - 1, x, y - r);
-        ctx.fill();
-      }
     } else if (scene === "mountains") {
       // Sunrise and two swallows above the ridge.
       ctx.fillRect(290, 7, 48, 48);
@@ -116,7 +94,6 @@
     if (!heroCtx || !studyCtx) return;
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const mobile = matchMedia("(max-width: 820px)");
     const studies = [
       ["Wearable sensing", "What if we see only part of an action?", "PSDNet combines the current sensor window with recent motion and checks the sequence of phases when the prediction is uncertain."],
@@ -127,7 +104,6 @@
     ];
     let lastInput = performance.now();
     let mode = 0, paused = false, frame = 0, last = 0, elapsed = 18, colors;
-    const pointer = { x: .6, y: .5 };
     const surfaces = [
       { canvas: heroCanvas, ctx: heroCtx, host: hero, visible: false, width: 0, height: 0 },
       { canvas: studyCanvas, ctx: studyCtx, host: panel, visible: false, width: 0, height: 0 }
@@ -186,7 +162,7 @@
           const u = step / 110;
           const y = h * .52 + Math.sin(u * 5.6 - t * .13) * h * .12 +
             (j - count / 2) * (mobile.matches ? 5 : 5.8) * Math.cos(u * 3.6 + t * .055) +
-            Math.sin(u * 9 + j * .05 + t * .2) * 13 + (pointer.y - .5) * 16 * Math.sin(u * Math.PI);
+            Math.sin(u * 9 + j * .05 + t * .2) * 13;
           points.push([u * w, y]);
         }
         const wash = ctx.createLinearGradient(0,0,w,0);
@@ -306,10 +282,10 @@
       }
       if (surfaces[0].visible) drawHero(elapsed);
       if (surfaces[1].visible) drawStudy(elapsed);
+      if (paused || reduced.matches || document.documentElement.dataset.theme === "dark") return;
       for (const spot of spots) {
         const { image } = spot;
         if (!spot.visible || !image.naturalWidth) continue;
-        if ((paused || reduced.matches) && image.dataset.scene !== "mountains") continue;
         if (!spot.ctx) {
           const canvas = document.createElement("canvas");
           canvas.className = image.className;
@@ -323,7 +299,11 @@
         drawCat(spot.ctx, image, image.dataset.scene, (elapsed - spot.start) % 7.2);
       }
     }
-    function shouldRun() { return !paused && !reduced.matches && !document.hidden && performance.now() - lastInput < 20000 && observed.some(s=>s.visible); }
+    function shouldRun() {
+      if (paused || reduced.matches || document.hidden || performance.now() - lastInput >= 20000) return false;
+      return surfaces.some(s => s.visible) ||
+        (document.documentElement.dataset.theme === "light" && spots.some(s => s.visible));
+    }
     function loop(now) {
       frame = 0;
       if (!shouldRun()) { last = 0; return; }
@@ -338,7 +318,7 @@
       lastInput = performance.now();
       if (!frame && shouldRun()) frame = requestAnimationFrame(loop);
     }
-    for (const event of ["pointermove", "pointerdown", "scroll", "keydown"]) {
+    for (const event of ["pointerdown", "scroll", "keydown"]) {
       window.addEventListener(event, wake, {passive:true});
     }
     function sync() {
@@ -428,17 +408,7 @@
       // Closing a paper restores focus to its own launch link.
       if (!new URL(event.oldURL).hash.startsWith("#paper/")) followStudyLink();
     });
-    if (fine.matches) {
-      hero.addEventListener("pointermove",event=>{
-        if (reduced.matches || paused) return;
-        const rect=hero.getBoundingClientRect();
-        pointer.x=(event.clientX-rect.left)/rect.width;
-        pointer.y=(event.clientY-rect.top)/rect.height;
-      },{passive:true});
-    }
     surfaces.forEach(size);
-    // A lazy-loaded night sky also needs its first frame when motion is off.
-    for (const { image } of spots) image.addEventListener("load", render, { once: true });
     const initialStudy = linkedStudy();
     selectStudy(Math.max(0, initialStudy), false);
     if (initialStudy !== -1) window.addEventListener("load", followStudyLink, {once: true});
@@ -455,7 +425,7 @@
     } else {observed.forEach(s=>s.visible=true);sync();}
     document.addEventListener("visibilitychange",sync);
     reduced.addEventListener("change",sync);
-    document.addEventListener("qt-themechange",()=>{colors=null;render();});
+    document.addEventListener("qt-themechange",()=>{colors=null;sync();});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

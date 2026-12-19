@@ -3,8 +3,6 @@
 :root {
   --atmo-teal: 14, 95, 99;
   --atmo-gold: 150, 105, 15;
-  --atmo-x: 78%;
-  --atmo-y: 52%;
   --atmo-strength: .8;
 }
 [data-theme="dark"] {
@@ -36,7 +34,7 @@
   inset: 0;
   opacity: var(--atmo-strength);
   background:
-    radial-gradient(ellipse 64% 75% at var(--atmo-x) var(--atmo-y), rgba(var(--atmo-teal), .12), transparent 78%),
+    radial-gradient(ellipse 64% 75% at 78% 52%, rgba(var(--atmo-teal), .12), transparent 78%),
     radial-gradient(ellipse 56% 45% at 8% 86%, rgba(var(--atmo-gold), .07), transparent 82%);
 }
 /* Keep the original hero study as a secondary detail within the wider field. */

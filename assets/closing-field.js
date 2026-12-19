@@ -11,7 +11,6 @@
     const root = document.documentElement;
     const media = query => typeof matchMedia === 'function' ? matchMedia(query) : {matches: false};
     const reduced = media('(prefers-reduced-motion: reduce)');
-    const fine = media('(hover: hover) and (pointer: fine)');
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const smooth = (a, b, value) => {
       const t = clamp((value - a) / (b - a), 0, 1);
@@ -26,7 +25,6 @@
     let particles = [], frame = 0, lastPaint = 0, phase = 4.2;
     let needsLayout = true, needsColors = true, dirty = true, failed = false, onScreen = false;
     let lastInput = performance.now();
-    const pointer = {x: -1000, y: -1000, active: false};
     // Hovering a research link bends the end of the stream toward that row.
     const focus = {y: 0, target: 0, amount: 0};
     // Density, rather than the canvas clip, defines the silhouette. The left
@@ -85,7 +83,6 @@
             u, v, seed, density: clamp(density, 0, 1),
             size: 1.4 + hash(col, row, 3) * 1.7,
             color: seed < .085 ? 2 : seed < .34 ? 0 : seed < .77 ? 1 : 3,
-            dx: 0, dy: 0, vx: 0, vy: 0,
             rank: hash(col, row, 4)
           });
         }
@@ -128,17 +125,10 @@
       needsLayout = true;
       wake(false);
     }
-    function resetPointer() {
-      pointer.active = false;
-      for (const p of particles) p.dx = p.dy = p.vx = p.vy = 0;
-    }
-
     function draw(time, animate) {
       const delta = lastPaint ? Math.min((time - lastPaint) / 1000, .09) : 0;
       if (animate) phase += delta;
       ctx.clearRect(0, 0, width, height);
-      const radius = Math.min(140, hostWidth * .17);
-      const radiusSquared = radius * radius;
       // Ease the hover convergence in and out instead of snapping.
       if (animate) {
         focus.amount += (focus.target - focus.amount) * Math.min(1, delta * 4.2);
@@ -157,38 +147,16 @@
         const x = p.x + Math.sin(phase * .14 + p.seed * 6.3) * 1.8 + wave * 3;
         const baseY = p.y + drift + fold - wave * artHeight * .03;
         const y = baseY + (focus.y - baseY) * pull * (.38 + p.seed * .3);
-        let tx = 0, ty = 0;
-        if (animate && pointer.active && fine.matches) {
-          const px = x + p.dx - pointer.x;
-          const py = y + p.dy - pointer.y;
-          const distanceSquared = px * px + py * py;
-          if (distanceSquared < radiusSquared) {
-            const distance = Math.max(1, Math.sqrt(distanceSquared));
-            const pressure = Math.pow(1 - distance / radius, 2) * 35;
-            tx = (px || Math.cos(p.seed * 6.3)) / distance * pressure;
-            ty = (py || Math.sin(p.seed * 6.3)) / distance * pressure;
-          }
-        }
-        if (animate) {
-          p.vx = (p.vx + (tx - p.dx) * .09) * .76;
-          p.vy = (p.vy + (ty - p.dy) * .09) * .76;
-          p.dx += p.vx;
-          p.dy += p.vy;
-          if (!tx && !ty && Math.abs(p.dx) + Math.abs(p.dy) + Math.abs(p.vx) + Math.abs(p.vy) < .02) {
-            p.dx = p.dy = p.vx = p.vy = 0;
-          }
-        }
         const twinkle = .90 + .10 * Math.sin(phase * .34 + p.seed * 24);
-        const px = x + p.dx, py = y + p.dy;
-        const edgeFade = smooth(0, Math.max(24, bleed * .85), px)
-          * (1 - smooth(width - 36, width, px))
-          * smooth(0, 22, py) * (1 - smooth(height - 36, height, py));
+        const edgeFade = smooth(0, Math.max(24, bleed * .85), x)
+          * (1 - smooth(width - 36, width, x))
+          * smooth(0, 22, y) * (1 - smooth(height - 36, height, y));
         const fade = envelope(p.u, p.v) * edgeFade;
         const glow = 1 + wave * .9 + pull * .45;
         ctx.globalAlpha = Math.min(1, (.22 + p.seed * .42 + p.density * .16) * fade * twinkle * glow);
         ctx.fillStyle = colors[wave > .55 && p.seed < .5 ? 0 : p.color];
         const size = p.size * (1 + wave * .55);
-        ctx.fillRect(Math.round(px), Math.round(py), size, size);
+        ctx.fillRect(Math.round(x), Math.round(y), size, size);
       }
       ctx.globalAlpha = 1;
       host.classList.add('has-closing-field');
@@ -217,24 +185,12 @@
 
     function syncMotion() {
       cancelFrame();
-      if (paused() || document.hidden || !fine.matches) resetPointer();
       if (!document.hidden) wake(false);
     }
     const watch = (query, callback) => {
       if (query.addEventListener) query.addEventListener('change', callback);
       else query.addListener?.(callback);
     };
-    host.addEventListener('pointermove', event => {
-      if (!onScreen || !fine.matches || paused() || event.pointerType === 'touch') return;
-      const rect = host.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left + bleed;
-      pointer.y = event.clientY - rect.top;
-      pointer.active = true;
-      wake();
-    }, {passive: true});
-    const leave = () => { pointer.active = false; focus.target = 0; wake(); };
-    host.addEventListener('pointerleave', leave, {passive: true});
-    host.addEventListener('pointercancel', leave, {passive: true});
     // Converge on the hovered or keyboard-focused link row.
     const aim = row => {
       if (!onScreen || paused()) return;
@@ -269,14 +225,13 @@
       syncMotion();
     });
     watch(reduced, syncMotion);
-    watch(fine, syncMotion);
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(host);
     document.fonts?.ready?.then(layout).catch(() => {});
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(entries => {
         onScreen = entries[entries.length - 1].isIntersecting;
         if (onScreen) wake();
-        else { pointer.active = false; cancelFrame(); }
+        else cancelFrame();
       }, {threshold: .01}).observe(host);
     } else {
       const rect = host.getBoundingClientRect();

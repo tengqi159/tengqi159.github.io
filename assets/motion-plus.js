@@ -5,7 +5,6 @@
    2. Section kickers decode like a signal acquiring lock.
    3. The outlined chapter numerals wipe in and drift (parallax).
    4. Visible news and introduction accents respond to motion preferences.
-   5. A soft teal aura follows a fine pointer across the paper.
 
    Same ground rules as fx.js: content is visible without JS,
    nothing runs offscreen or on a hidden tab, and reduced motion
@@ -16,14 +15,8 @@
 
   function init() {
     const root = document.documentElement;
-    const media = query => typeof matchMedia === 'function' ? matchMedia(query) : {matches: false};
-    const reduced = media('(prefers-reduced-motion: reduce)');
-    const fine = media('(hover: hover) and (pointer: fine)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const allowed = () => !reduced.matches && root.dataset.motionPaused !== 'true' && !document.hidden;
-    const watch = (query, callback) => {
-      if (query.addEventListener) query.addEventListener('change', callback);
-      else query.addListener?.(callback);
-    };
     const hasIO = 'IntersectionObserver' in window;
     const startedAllowed = allowed();
     root.classList.add('has-motion-plus');
@@ -202,32 +195,6 @@
       ambientTargets.forEach(element => ambientObserver.observe(element));
     }
 
-    /* ---------- 5. pointer aura ---------- */
-
-    const aura = document.createElement('div');
-    aura.className = 'mp-aura';
-    aura.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(aura);
-    const auraState = {x: innerWidth / 2, y: innerHeight / 3, tx: innerWidth / 2, ty: innerHeight / 3, frame: 0};
-
-    function auraStep() {
-      auraState.frame = 0;
-      auraState.x += (auraState.tx - auraState.x) * .14;
-      auraState.y += (auraState.ty - auraState.y) * .14;
-      aura.style.transform = `translate3d(${auraState.x.toFixed(1)}px, ${auraState.y.toFixed(1)}px, 0)`;
-      if (Math.abs(auraState.tx - auraState.x) + Math.abs(auraState.ty - auraState.y) > .5) {
-        auraState.frame = requestAnimationFrame(auraStep);
-      }
-    }
-    window.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch' || !fine.matches || !allowed()) return;
-      auraState.tx = event.clientX;
-      auraState.ty = event.clientY;
-      aura.classList.add('is-on');
-      if (!auraState.frame) auraState.frame = requestAnimationFrame(auraStep);
-    }, {passive: true});
-    document.documentElement.addEventListener('pointerleave', () => aura.classList.remove('is-on'));
-
     /* ---------- live preferences ---------- */
 
     function sync() {
@@ -236,17 +203,14 @@
       if (!on) {
         settleHeads();
         resetEchoes();
-        aura.classList.remove('is-on');
-        if (auraState.frame) cancelAnimationFrame(auraState.frame);
-        auraState.frame = 0;
       } else {
         queueEchoes();
       }
     }
     document.addEventListener('qt-motionchange', sync);
     document.addEventListener('visibilitychange', sync);
-    watch(reduced, sync);
-    watch(fine, sync);
+    if (reduced.addEventListener) reduced.addEventListener('change', sync);
+    else reduced.addListener?.(sync);
     sync();
   }
 

@@ -7,16 +7,16 @@
 }
 .atlas-globe { display: flex; align-items: center; color: var(--teal); }
 .atlas-globe .ink-spot { width: 5.6rem; }
-.atlas-globe svg { width: 15vw; max-width: 13rem; }
+.atlas-globe .atlas-route { width: 15vw; max-width: 13rem; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion-paused="true"]) #atlas.is-visible .atlas-globe path {
+  html:not([data-motion-paused="true"]) #atlas.is-visible .atlas-globe .atlas-route path {
     animation: atlas-trail 2.5s ease-out;
   }
   @keyframes atlas-trail { from { stroke-dashoffset: 90; } }
 }
 @media (max-width: 960px) {
   #atlas .section-head { gap: 1rem; }
-  .atlas-globe svg { display: none; }
+  .atlas-globe .atlas-route { display: none; }
   .atlas-globe .ink-spot { width: clamp(3.6rem, 11vw, 5rem); }
 }
 @media (max-width: 640px) {

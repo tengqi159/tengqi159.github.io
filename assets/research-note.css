@@ -17,7 +17,7 @@
 .research-note.news-history { border-top: 0; margin-top: 0; }
 .desk-lamp { position: relative; justify-self: center; width: 4.2rem; }
 .desk-lamp .ink-spot { width: 100%; }
-.desk-lamp::after {
+html[data-theme="light"] .desk-lamp::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -25,9 +25,9 @@
   background: radial-gradient(ellipse 45% 69% at 48% 24%, #fffde0, #ffca5570 55%, transparent);
   opacity: 0;
 }
-.news-history[open] .desk-lamp::after,
-.news-history summary:is(:hover, :focus-visible) .desk-lamp::after { opacity: 1; }
-.desk-lamp svg {
+html[data-theme="light"] .news-history[open] .desk-lamp::after,
+html[data-theme="light"] .news-history summary:is(:hover, :focus-visible) .desk-lamp::after { opacity: 1; }
+.desk-lamp .steam {
   position: absolute;
   width: 20%;
   left: 70%;
@@ -39,8 +39,8 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion-paused="true"]) .desk-lamp::after { transition: opacity 280ms ease; }
-  html:not([data-motion-paused="true"]) .news-history[open] .desk-lamp svg {
+  html[data-theme="light"]:not([data-motion-paused="true"]) .desk-lamp::after { transition: opacity 280ms ease; }
+  html:not([data-motion-paused="true"]) .news-history[open] .desk-lamp .steam {
     animation: coffee-steam 1.7s ease-out 2;
   }
   @keyframes coffee-steam {
@@ -48,9 +48,6 @@
     35% { opacity: .85; }
     to { transform: translateY(-6px); }
   }
-}
-.news-history[open] summary, .news-history summary:is(:hover, :focus-visible) {
-  background: radial-gradient(ellipse 5rem 3.5rem at 2.8rem 50%, var(--gold-soft), transparent);
 }
 .research-note summary::-webkit-details-marker { display: none; }
 .research-note summary::after {

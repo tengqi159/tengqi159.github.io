@@ -1,37 +1,15 @@
-/* ============================================================
-   Motion layer — interactive effects (fx)
-   ------------------------------------------------------------
-   Re-authored in vanilla CSS/Canvas for this static site, in the
-   spirit of the current component catalogues (React Bits text
-   animations, Aceternity spotlight / 3D card, Magic UI shimmer):
-
-     1. signal-lock text reveal   — hero, per-unit blur + rise
-     2. magnetic buttons          — hero CTAs follow the cursor
-     3. tilt + glare              — portrait
-     4. spotlight cards           — cursor-tracked radial wash
-     5. scroll-linked news rail   — gradient thread + glowing head
-     6. research icon animation lives in signal-studies.css
-     7. travelling packets        — signal runs the atlas arc home
-     8. circular theme sweep      — View Transitions clip-path
-
-   Everything is gated on (hover: hover) and (pointer: fine) where
-   it involves the cursor, paused when scrolled offscreen or when
-   the tab is hidden, and removed under prefers-reduced-motion.
-   ============================================================ */
+/* Introduction, news timeline and visitor atlas effects for fx.js.
+   The theme switch in site.js also uses this sheet's view transition. */
 
 /* ---------- tokens ---------- */
 
 :root {
-  --spot: rgba(14, 95, 99, 0.1);
   --spot-strong: rgba(14, 95, 99, 0.18);
-  --glare: rgba(255, 255, 255, 0.34);
   --packet: #d9a94f;
 }
 
 [data-theme="dark"] {
-  --spot: rgba(111, 185, 182, 0.13);
   --spot-strong: rgba(111, 185, 182, 0.22);
-  --glare: rgba(255, 255, 255, 0.14);
   --packet: #e9c37a;
 }
 
@@ -70,94 +48,7 @@
 }
 
 /* ============================================================
-   2. magnetic buttons
-   ============================================================ */
-
-.button.fx-magnetic {
-  transform: translate3d(var(--fx-x, 0px), calc(var(--fx-y, 0px) + var(--fx-lift, 0px)), 0);
-  will-change: transform;
-}
-
-.button.fx-magnetic:hover {
-  --fx-lift: -2px;
-}
-
-/* ============================================================
-   3. tilt + glare
-   ============================================================ */
-
-.fx-tilt {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
-    translateY(var(--fx-lift, 0px));
-  transition: transform 320ms var(--ease-out), box-shadow 300ms ease,
-    border-color 250ms ease, background-color 400ms ease;
-  will-change: transform;
-}
-
-.portrait.fx-tilt {
-  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transform-style: preserve-3d;
-}
-
-.portrait-glare {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius);
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: soft-light;
-  background: radial-gradient(
-    260px circle at var(--gx, 50%) var(--gy, 50%),
-    var(--glare),
-    transparent 62%
-  );
-  transition: opacity 300ms ease;
-}
-
-.portrait.fx-tilt.is-fx-pointed .portrait-glare {
-  opacity: 1;
-}
-
-/* ============================================================
-   4. spotlight cards
-   ============================================================ */
-
-.fx-spotlight {
-  position: relative;
-  isolation: isolate;
-}
-
-.fx-spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 320ms ease;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    var(--spot),
-    transparent 68%
-  );
-}
-
-.fx-spotlight.is-fx-pointed::after {
-  opacity: 1;
-}
-
-/* keep real content above the wash */
-.fx-spotlight > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* ============================================================
-   5. scroll-linked news rail
+   2. scroll-linked news rail
    ============================================================ */
 
 .news-timeline {
@@ -221,7 +112,7 @@
 }
 
 /* ============================================================
-   7. travelling signal packets (visitor atlas)
+   3. travelling signal packets (visitor atlas)
    ============================================================ */
 
 .packet-layer {
@@ -277,7 +168,7 @@
 }
 
 /* ============================================================
-   8. circular theme sweep (View Transitions)
+   4. circular theme sweep (View Transitions)
    ============================================================ */
 
 ::view-transition-old(root),
@@ -320,32 +211,10 @@ html.fx-sweep body *::after {
 }
 
 /* ============================================================
-   gates: no cursor, no motion
+   Reduced motion and manual pause
    ============================================================ */
 
-@media (hover: none), (pointer: coarse) {
-  .button.fx-magnetic,
-  .fx-tilt,
-  .portrait.fx-tilt {
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .fx-spotlight::after,
-  .portrait-glare {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .button.fx-magnetic,
-  .fx-tilt,
-  .portrait.fx-tilt {
-    transform: none !important;
-    transition: none !important;
-    will-change: auto;
-  }
-
   .fx-unit {
     animation: none !important;
     opacity: 1;
@@ -358,8 +227,6 @@ html.fx-sweep body *::after {
     opacity: 1;
   }
 
-  .fx-spotlight::after,
-  .portrait-glare,
   .packet-layer,
   .news-rail {
     display: none;
@@ -380,13 +247,6 @@ html.fx-sweep body *::after {
   transform: none !important;
   will-change: auto;
 }
-html.fx-motion-suspended .button.fx-magnetic,
-html.fx-motion-suspended .fx-tilt,
-html.fx-motion-suspended .portrait.fx-tilt {
-  transform: none !important;
-  transition: none !important;
-  will-change: auto;
-}
 html.fx-motion-suspended .fx-unit {
   animation: none !important;
   opacity: 1 !important;
@@ -394,8 +254,6 @@ html.fx-motion-suspended .fx-unit {
   transform: none !important;
   will-change: auto;
 }
-html.fx-motion-suspended .fx-spotlight::after,
-html.fx-motion-suspended .portrait-glare,
 html.fx-motion-suspended .packet-layer,
 html.fx-motion-suspended .fx-ripple,
 html.fx-motion-suspended .news-rail {

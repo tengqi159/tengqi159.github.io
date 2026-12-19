@@ -1,28 +1,12 @@
-/* ============================================================
-   Qi Teng — Academic Homepage · motion layer (fx)
-   ------------------------------------------------------------
-   Vanilla re-authoring of the current component-library idioms
-   (React Bits text animations, Aceternity spotlight / 3D tilt,
-   Magic UI shimmer) so they fit this static, no-build page and
-   its "Signal in the Noise" metaphor.
-
-   Ground rules honoured here:
-     · cursor-driven effects only on (hover: hover) + (pointer: fine)
-     · nothing animates offscreen or on a hidden tab
-     · prefers-reduced-motion removes the effect entirely rather
-       than merely shortening it
-   ============================================================ */
+/* Qi Teng — motion for the introduction, news timeline and visitor atlas. */
 
 (function () {
   "use strict";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const root = document.documentElement;
-  const pointerResets = new Map();
   const motionEnabled = () => !reducedMotion.matches && !document.hidden &&
     root.dataset.motionPaused !== "true";
-  const pointerEnabled = () => motionEnabled() && finePointer.matches;
   const watchMedia = (query, callback) => {
     if (query.addEventListener) query.addEventListener("change", callback);
     else query.addListener?.(callback);
@@ -35,67 +19,25 @@
     return value * (Number.isFinite(root) && root > 0 ? root : 16);
   }
 
-  /* run fn at most once per frame, keeping the latest arguments */
   function rafThrottle(fn) {
     let frame = 0;
-    let latest = null;
-    function throttled(...args) {
-      latest = args;
+    return () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        fn.apply(this, latest);
-        latest = null;
+        fn();
       });
-    }
-    throttled.cancel = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-      latest = null;
     };
-    return throttled;
   }
 
-  // Check preferences both when input arrives and when its queued frame runs.
-  // A leave/pause between those moments must not restore a stale offset.
-  function bindPointerEffect(element, paint, resetStyles) {
-    let inside = false;
-    const move = rafThrottle(event => {
-      if (!inside || !pointerEnabled()) return;
-      element.classList.add("is-fx-pointed");
-      paint(event);
-    });
-    const reset = () => {
-      inside = false;
-      move.cancel();
-      element.classList.remove("is-fx-pointed");
-      resetStyles();
-    };
-    element.addEventListener("pointermove", event => {
-      if (!pointerEnabled() || event.pointerType === "touch") return;
-      inside = true;
-      move(event);
-    }, { passive: true });
-    element.addEventListener("pointerleave", reset);
-    element.addEventListener("pointercancel", reset);
-    element.addEventListener("blur", reset);
-    const resets = pointerResets.get(element) || [];
-    resets.push(reset);
-    pointerResets.set(element, resets);
-  }
-
-  function syncPointerMotion() {
-    root.classList.toggle("fx-motion-suspended", !motionEnabled());
-    if (!motionEnabled()) {
-      // Finish entrances already underway. Resuming ambient motion should not
-      // replay the introduction or make previously visible letters disappear.
+  function syncMotion() {
+    const suspended = !motionEnabled();
+    root.classList.toggle("fx-motion-suspended", suspended);
+    if (suspended) {
+      // Finish entrances already underway so resuming won't replay them.
       document.querySelectorAll(".fx-split")
         .forEach(element => element.classList.add("fx-settled"));
     }
-    pointerResets.forEach((resets, element) => {
-      if (!pointerEnabled() || !element.isConnected) resets.forEach(reset => reset());
-      if (!element.isConnected) pointerResets.delete(element);
-    });
   }
 
   /* fire onEnter once per element, the first time it shows up */
@@ -186,80 +128,7 @@
   }
 
   /* ============================================================
-     2. magnetic buttons — lean toward the cursor
-     ============================================================ */
-
-  function setupMagnetic(selector, strength) {
-    document.querySelectorAll(selector).forEach((element) => {
-      if (element.classList.contains("fx-magnetic")) return;
-      element.classList.add("fx-magnetic");
-      const reset = () => {
-        element.style.setProperty("--fx-x", "0px");
-        element.style.setProperty("--fx-y", "0px");
-      };
-      bindPointerEffect(element, event => {
-        const rect = element.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
-        element.style.setProperty("--fx-x", `${clamp(dx * strength, -9, 9).toFixed(2)}px`);
-        element.style.setProperty("--fx-y", `${clamp(dy * strength * 0.8, -7, 7).toFixed(2)}px`);
-      }, reset);
-    });
-  }
-
-  /* ============================================================
-     3. spotlight — a cursor-tracked wash of light
-     ============================================================ */
-
-  function setupSpotlight(elements) {
-    elements.forEach((element) => {
-      if (!element) return;
-      if (element.classList.contains("fx-spotlight")) return;
-      element.classList.add("fx-spotlight");
-      bindPointerEffect(element, event => {
-        const rect = element.getBoundingClientRect();
-        element.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
-        element.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
-      }, () => {
-        element.style.setProperty("--mx", "50%");
-        element.style.setProperty("--my", "50%");
-      });
-    });
-  }
-
-  /* ============================================================
-     4. tilt — 3D lean, with an optional specular glare
-     ============================================================ */
-
-  function setupTilt(element, maxDeg, glare) {
-    if (!element || element.classList.contains("fx-tilt")) return;
-    element.classList.add("fx-tilt");
-
-    const reset = () => {
-      element.style.setProperty("--rx", "0deg");
-      element.style.setProperty("--ry", "0deg");
-      if (glare) {
-        glare.style.setProperty("--gx", "50%");
-        glare.style.setProperty("--gy", "50%");
-      }
-    };
-
-    bindPointerEffect(element, event => {
-      const rect = element.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      element.style.setProperty("--ry", `${(px * maxDeg * 2).toFixed(2)}deg`);
-      element.style.setProperty("--rx", `${(-py * maxDeg * 2).toFixed(2)}deg`);
-      if (glare) {
-        glare.style.setProperty("--gx", `${((px + 0.5) * 100).toFixed(1)}%`);
-        glare.style.setProperty("--gy", `${((py + 0.5) * 100).toFixed(1)}%`);
-      }
-    }, reset);
-  }
-
-  /* ============================================================
-     5. news rail — the thread fills as you read down the timeline
+     2. news rail — the thread fills as you read down the timeline
      ============================================================ */
 
   function setupNewsRail() {
@@ -333,7 +202,7 @@
   }
 
   /* ============================================================
-     7. atlas packets — the signal runs the arc back to Zhengzhou
+     3. atlas packets — the signal runs the arc back to Zhengzhou
      ============================================================ */
 
   const PACKET_COUNT = 3;
@@ -542,28 +411,10 @@
     // at load. Preference changes can then resume without reloading the page.
     setupPackets();
 
-    // Bind once even on touch/reduced-motion startup; live gates above decide
-    // whether each incoming event may produce motion.
-    setupMagnetic(".hero-cta .button", 0.22);
-    setupSpotlight([
-      ...document.querySelectorAll(".metric"),
-      ...document.querySelectorAll(".direction-row"),
-      ...document.querySelectorAll(".link-row")
-    ]);
-
-    const portrait = document.querySelector(".portrait");
-    if (portrait) {
-      const glare = document.createElement("span");
-      glare.className = "portrait-glare";
-      glare.setAttribute("aria-hidden", "true");
-      portrait.appendChild(glare);
-      setupTilt(portrait, 5, glare);
-    }
-    document.addEventListener("qt-motionchange", syncPointerMotion);
-    document.addEventListener("visibilitychange", syncPointerMotion);
-    watchMedia(reducedMotion, syncPointerMotion);
-    watchMedia(finePointer, syncPointerMotion);
-    syncPointerMotion();
+    document.addEventListener("qt-motionchange", syncMotion);
+    document.addEventListener("visibilitychange", syncMotion);
+    watchMedia(reducedMotion, syncMotion);
+    syncMotion();
   }
 
   /* site.js renders the news, metrics and publication cards from a

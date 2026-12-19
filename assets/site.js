@@ -798,7 +798,7 @@ function setupThemeToggle() {
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
   function syncThemeUI(theme) {
-    if (meta) meta.content = theme === "dark" ? "#101315" : "#f4f1e9";
+    if (meta) meta.content = theme === "dark" ? "#101721" : "#f4f1e9";
     button.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
     button.setAttribute("aria-label", button.title);
   }

@@ -12,7 +12,6 @@
 
     const media = query => typeof matchMedia === 'function' ? matchMedia(query) : {matches:false};
     const reduced = media('(prefers-reduced-motion: reduce)');
-    const fine = media('(hover: hover) and (pointer: fine)');
     const mobile = media('(max-width: 820px)');
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const mix = (a, b, t) => a + (b-a)*t;
@@ -32,8 +31,6 @@
     };
     const keys = Object.keys(scenes.hero);
     const field = {...scenes.hero};
-    const pointer = {x:.55,y:.48};
-    const target = {...pointer};
     let width=1, height=1, bounds=[], colors={teal:'#0e5f63',gold:'#96690f'};
     let frame=0, lastPaint=0, lastInput=now(), phase=1.8;
     let dirty=true, needsLayout=true, needsColors=true, failed=false;
@@ -98,18 +95,15 @@
       const fan=.65+.35*Math.cos(u*3.1+drift*.035+field.twist);
       const wave=Math.sin(u*6.5*field.freq-drift*.12+band*.35)*field.amp;
       const fold=Math.sin(u*11+drift*.075+row*.025)*field.amp*.21*field.twist;
-      const pull=(pointer.y-.5)*.055*envelope+(pointer.x-.5)*.018*Math.sin(u*5.2);
       return [
         width*(field.cx+(u-.5)*field.span),
-        height*(field.cy+band*field.spread*fan+(wave+fold)*envelope+pull)
+        height*(field.cy+band*field.spread*fan+(wave+fold)*envelope)
       ];
     }
     function draw(time, moving) {
       const destination=sceneTarget();
       const easing=moving ? .16 : 1;
       keys.forEach(key=>field[key]=mix(field[key],destination[key],easing));
-      pointer.x=mix(pointer.x,target.x,moving?.12:1);
-      pointer.y=mix(pointer.y,target.y,moving?.12:1);
       if (moving && lastPaint) phase+=Math.min((time-lastPaint)/1000,.09);
       ctx.clearRect(0,0,width,height);
 
@@ -157,8 +151,6 @@
         ctx.globalAlpha=alpha*.68;ctx.beginPath();ctx.arc(x,y,1.65,0,Math.PI*2);ctx.fill();
       }
       ctx.globalAlpha=1;
-      root.style.setProperty('--atmo-x',`${((field.cx+(pointer.x-.5)*.10)*100).toFixed(2)}%`);
-      root.style.setProperty('--atmo-y',`${((field.cy+(pointer.y-.5)*.10)*100).toFixed(2)}%`);
       root.style.setProperty('--atmo-strength',field.strength.toFixed(3));
     }
     function tick(time) {
@@ -193,12 +185,6 @@
     };
     window.addEventListener('scroll',()=>wake(),{passive:true});
     window.addEventListener('resize',()=>queueLayout(true),{passive:true});
-    window.addEventListener('pointermove',event=>{
-      if (!fine.matches || paused()) return;
-      target.x=clamp(event.clientX/width,0,1);
-      target.y=clamp(event.clientY/height,0,1);
-      wake();
-    },{passive:true});
     document.addEventListener('visibilitychange',()=>{
       if (!document.hidden) lastInput=now();
       syncMotion();
@@ -206,7 +192,6 @@
     document.addEventListener('qt-motionchange',syncMotion);
     document.addEventListener('qt-themechange',()=>{needsColors=true;wake(false);});
     watch(reduced,syncMotion);
-    watch(fine,()=>wake(false));
     watch(mobile,()=>queueLayout(false));
     if ('ResizeObserver' in window && document.body) {
       const observer=new ResizeObserver(()=>queueLayout(false));
