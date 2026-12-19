@@ -4,7 +4,7 @@
 
 ## Page and interaction
 
-The introduction shows the bilingual name and appointment, research focus, portrait and contact links. `profile.cv` in `assets/site-data.js` points to the public [CV](assets/qi-teng-cv.pdf). Replace the PDF separately when updating the CV.
+The introduction shows the bilingual name and appointment, research focus, portrait and contact links.
 
 On phones, Research, Papers and Contact stay in the header. Menu opens the full navigation and Escape returns focus to the menu button. A horizontally scrollable row of links works without JavaScript.
 

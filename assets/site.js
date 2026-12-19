@@ -11,9 +11,6 @@ const CHECK_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>';
 const CITE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A1.5 1.5 0 0 1 19 6.5v7a1.5 1.5 0 0 1-1.5 1.5H13l-3.6 3.3c-.3.3-.9.1-.9-.4v-2.9H6.5A1.5 1.5 0 0 1 5 13.5v-7A1.5 1.5 0 0 1 6.5 5Z" /><path d="M9 9.4h2.2M12.8 9.4H15" /></svg>';
-const DOC_ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7L19 8.5V20.5H7V3.5Z" /><path d="M13.5 3.5V9H19" /></svg>';
-
 const METRIC_ICONS = {
   Citations:
     '<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A1.5 1.5 0 0 1 19 6.5v7a1.5 1.5 0 0 1-1.5 1.5H13l-3.6 3.3c-.3.3-.9.1-.9-.4v-2.9H6.5A1.5 1.5 0 0 1 5 13.5v-7A1.5 1.5 0 0 1 6.5 5Z" /></svg>',
@@ -625,23 +622,6 @@ function renderNews() {
   );
 }
 
-/* ---------- optional CV button ---------- */
-
-function renderCvButton() {
-  const url = window.siteData.profile.cv;
-  if (!url) return;
-  const cta = document.querySelector(".hero-cta");
-  if (!cta || cta.querySelector("[data-cv]")) return;
-  const link = document.createElement("a");
-  link.className = "button button-ghost";
-  link.href = url;
-  link.download = "Qi-Teng-CV.pdf";
-  link.setAttribute("aria-label", "Download academic CV (PDF)");
-  link.dataset.cv = "true";
-  link.innerHTML = `${DOC_ICON}CV`;
-  cta.appendChild(link);
-}
-
 /* ---------- live publications (OpenAlex) ---------- */
 
 function mapOpenAlexWork(work) {
@@ -1060,7 +1040,6 @@ function bootstrap() {
   renderContacts();
   renderMetrics();
   renderNews();
-  renderCvButton();
   archiveApi = setupArchive();
   setupCopyButtons();
   setupThemeToggle();

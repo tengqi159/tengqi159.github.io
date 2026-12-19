@@ -57,8 +57,7 @@ window.siteData = {
         "hIndex": 11,
         "i10Index": 11
       }
-    },
-    "cv": "assets/qi-teng-cv.pdf"
+    }
   },
   "news": [
     {
