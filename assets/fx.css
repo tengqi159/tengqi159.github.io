@@ -42,7 +42,6 @@
 .fx-unit {
   display: inline-block;
   white-space: pre;
-  will-change: transform, opacity, filter;
 }
 
 .fx-split.fx-armed:not(.is-locked) .fx-unit {
@@ -50,7 +49,7 @@
 }
 
 .fx-split.is-locked .fx-unit {
-  animation: fx-lock 760ms var(--ease-out) both;
+  animation: fx-lock 760ms var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 36ms);
 }
 
@@ -65,7 +64,7 @@
   }
   100% {
     opacity: 1;
-    filter: blur(0);
+    filter: none;
     transform: none;
   }
 }

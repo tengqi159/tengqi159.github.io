@@ -792,15 +792,18 @@ function setupCopyButtons() {
 
 /* ---------- theme ---------- */
 
-function syncThemeColor(theme) {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === "dark" ? "#101315" : "#f4f1e9";
-}
-
 function setupThemeToggle() {
   const button = document.getElementById("theme-toggle");
   if (!button) return;
   const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function syncThemeUI(theme) {
+    if (meta) meta.content = theme === "dark" ? "#101315" : "#f4f1e9";
+    button.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    button.setAttribute("aria-label", button.title);
+  }
+  syncThemeUI(root.dataset.theme);
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const motionAllowed = () => !reduced.matches && root.dataset.motionPaused !== "true" && !document.hidden;
   let activeTransition = null;
@@ -821,7 +824,7 @@ function setupThemeToggle() {
       try {
         localStorage.setItem("qt-theme", next);
       } catch (error) {}
-      syncThemeColor(next);
+      syncThemeUI(next);
       document.dispatchEvent(new CustomEvent("qt-themechange"));
       if (crossfade) {
         window.setTimeout(() => root.classList.remove("is-theming"), 480);
@@ -1054,7 +1057,6 @@ function setupMetricCountUp() {
 /* ---------- bootstrap ---------- */
 
 function bootstrap() {
-  syncThemeColor(document.documentElement.dataset.theme);
   renderContacts();
   renderMetrics();
   renderNews();

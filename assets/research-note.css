@@ -17,6 +17,16 @@
 .research-note.news-history { border-top: 0; margin-top: 0; }
 .desk-lamp { position: relative; justify-self: center; width: 4.2rem; }
 .desk-lamp .ink-spot { width: 100%; }
+.desk-lamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(38% 24%, 60% 21%, 84% 66%, 71% 85%, 33% 78%);
+  background: radial-gradient(ellipse 45% 69% at 48% 24%, #fffde0, #ffca5570 55%, transparent);
+  opacity: 0;
+}
+.news-history[open] .desk-lamp::after,
+.news-history summary:is(:hover, :focus-visible) .desk-lamp::after { opacity: 1; }
 .desk-lamp svg {
   position: absolute;
   width: 20%;
@@ -29,6 +39,7 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) .desk-lamp::after { transition: opacity 280ms ease; }
   html:not([data-motion-paused="true"]) .news-history[open] .desk-lamp svg {
     animation: coffee-steam 1.7s ease-out 2;
   }

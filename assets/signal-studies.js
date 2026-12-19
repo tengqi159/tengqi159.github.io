@@ -38,6 +38,28 @@
           }
         }
       }
+    } else if (scene === "mountains" && document.documentElement.dataset.theme === "dark") {
+      // The three guiding stars in “One Mountain After Another”.
+      ctx.fillRect(290, 7, 48, 48);
+      ctx.fillStyle = "#efbd68";
+      ctx.beginPath();
+      ctx.arc(314, 37, 24, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(325, 28, 21, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#f4ca7b";
+      for (const [x, y, size] of [[251, 45, 10], [366, 22, 8], [416, 50, 12]]) {
+        const r = size + 2 * Math.sin(phase * 2 + x);
+        ctx.beginPath();
+        ctx.moveTo(x, y - r);
+        ctx.quadraticCurveTo(x + 1, y - 1, x + r * .8, y);
+        ctx.quadraticCurveTo(x + 1, y + 1, x, y + r);
+        ctx.quadraticCurveTo(x - 1, y + 1, x - r * .8, y);
+        ctx.quadraticCurveTo(x - 1, y - 1, x, y - r);
+        ctx.fill();
+      }
     } else if (scene === "mountains") {
       // Sunrise and two swallows above the ridge.
       ctx.fillRect(290, 7, 48, 48);
@@ -122,10 +144,6 @@
     hero.append(heroToggle);
     const motionButtons = [heroToggle, document.getElementById("study-motion")];
 
-    function readColors() {
-      const style = getComputedStyle(document.documentElement);
-      colors = Object.fromEntries(["teal", "gold", "ink-2", "line-soft", "paper-elev"].map(key => [key, style.getPropertyValue(`--${key}`).trim()]));
-    }
     function size(surface) {
       const rect = surface.canvas.getBoundingClientRect();
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -278,11 +296,20 @@
       }
     }
     function render() {
+      // WebKit can fire DOMContentLoaded before the theme stylesheet is ready.
+      if (!colors) {
+        const style = getComputedStyle(document.documentElement);
+        const palette = Object.fromEntries(["teal", "gold", "ink-2", "line-soft", "paper-elev"]
+          .map(key => [key, style.getPropertyValue(`--${key}`).trim()]));
+        if (!palette.gold) return;
+        colors = palette;
+      }
       if (surfaces[0].visible) drawHero(elapsed);
       if (surfaces[1].visible) drawStudy(elapsed);
       for (const spot of spots) {
         const { image } = spot;
-        if (!spot.visible || !image.naturalWidth || paused || reduced.matches) continue;
+        if (!spot.visible || !image.naturalWidth) continue;
+        if ((paused || reduced.matches) && image.dataset.scene !== "mountains") continue;
         if (!spot.ctx) {
           const canvas = document.createElement("canvas");
           canvas.className = image.className;
@@ -409,7 +436,9 @@
         pointer.y=(event.clientY-rect.top)/rect.height;
       },{passive:true});
     }
-    readColors(); surfaces.forEach(size);
+    surfaces.forEach(size);
+    // A lazy-loaded night sky also needs its first frame when motion is off.
+    for (const { image } of spots) image.addEventListener("load", render, { once: true });
     const initialStudy = linkedStudy();
     selectStudy(Math.max(0, initialStudy), false);
     if (initialStudy !== -1) window.addEventListener("load", followStudyLink, {once: true});
@@ -426,7 +455,7 @@
     } else {observed.forEach(s=>s.visible=true);sync();}
     document.addEventListener("visibilitychange",sync);
     reduced.addEventListener("change",sync);
-    document.addEventListener("qt-themechange",()=>{readColors();render();});
+    document.addEventListener("qt-themechange",()=>{colors=null;render();});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

@@ -323,13 +323,18 @@ select {
 }
 
 .theme-toggle svg {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.2rem;
+  height: 1.2rem;
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.icon-sun circle {
+  fill: #e7b95d;
+  stroke: var(--gold);
 }
 
 [data-theme="light"] .icon-moon,
@@ -431,11 +436,12 @@ main {
 }
 
 .hero-name {
-  margin: 0;
+  /* Give Fraunces' low g a full line box while keeping the cap height in place. */
+  margin: -.16em 0 0;
   font-family: "Fraunces", serif;
   font-weight: 560;
   font-size: clamp(3.25rem, 8.2vw, 7.25rem);
-  line-height: 0.95;
+  line-height: 1.28;
   letter-spacing: -0.033em;
   color: var(--ink);
   transition: color 400ms ease;
@@ -708,7 +714,7 @@ a.contact-row-value:hover {
   pointer-events: none;
 }
 [data-theme="dark"] .ink-spot {
-  filter: url("#paper-ink") invert(1) hue-rotate(180deg);
+  filter: url("#night-ink") drop-shadow(0 0 1.2px rgba(249, 232, 201, .55));
 }
 
 .venue-band {
@@ -720,11 +726,22 @@ a.contact-row-value:hover {
   border-block: 1px solid var(--line);
 }
 .venue-intro {
+  --book-width: clamp(4.25rem, 7.5vw, 6rem);
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(.6rem, 1.15vw, 1rem);
 }
-.venue-intro .ink-spot { width: clamp(4.25rem, 7.5vw, 6rem); }
+.venue-intro .ink-spot { width: var(--book-width); }
+/* The open pages share the white of the original illustration's backdrop. */
+[data-theme="dark"] .venue-intro::before {
+  content: "";
+  position: absolute;
+  width: var(--book-width);
+  aspect-ratio: 432 / 296;
+  clip-path: polygon(21% 51%, 41% 49%, 50% 54%, 59% 49%, 79% 51%, 89% 78%, 60% 76%, 50% 83%, 40% 76%, 11% 78%);
+  background: linear-gradient(90deg, #f4e9ce 40%, #bfac84 50%, #f4e9ce 60%);
+}
 .venue-intro h2 {
   font: 500 clamp(1.18rem, 1.75vw, 1.5rem)/1.1 "Fraunces", Georgia, serif;
   letter-spacing: -.025em;
@@ -764,7 +781,7 @@ a.contact-row-value:hover {
 
 @media (max-width: 900px) {
   .venue-band { display: grid; grid-template-columns: 1fr auto; gap: .35rem; }
-  .venue-intro .ink-spot { width: 4.5rem; }
+  .venue-intro { --book-width: 4.5rem; }
   .venue-intro em { display: inline; }
   .venue-list { grid-column: 1 / -1; padding: 0; border: 0; }
   .venue-list a { padding-block: .7rem; }
@@ -1049,6 +1066,8 @@ a.contact-row-value:hover {
 .journey-list .ink-spot {
   align-self: center;
   width: clamp(4.5rem, 7.5vw, 6.4rem);
+  /* Crop a stray mark beside the cap, clear of the books and leaf. */
+  clip-path: polygon(0 0, 94% 0, 94% 38%, 100% 48%, 100% 100%, 0 100%);
 }
 .journey-list li:first-child > div { grid-column: 2 / -1; }
 .journey-list li:first-child {
@@ -1607,17 +1626,18 @@ button.paper-link {
 }
 
 .archive-cat {
+  --cat-light: #f4f1e9;
   position: absolute;
   z-index: 1;
   right: 1.6rem;
   bottom: calc(100% - .25rem);
   width: clamp(3.1rem, 5vw, 3.8rem);
-  color: var(--ink);
+  color: #171b21;
   fill: currentColor;
   pointer-events: none;
 }
+[data-theme="dark"] .archive-cat { filter: drop-shadow(0 0 1.2px rgba(249, 232, 201, .8)); }
 .archive-cat .cat-head { transform: translateY(3px); clip-path: inset(0 0 10px); }
-.archive-cat .cat-gaze { fill: #171b21; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion-paused="true"]) .archive-cat :is(.cat-head, .cat-gaze) {
     transition: transform 340ms ease, clip-path 340ms ease;
