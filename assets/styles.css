@@ -699,13 +699,46 @@ a.contact-row-value:hover {
 /* ---------- chapter illustrations and venue index ---------- */
 
 .ink-spot {
+  overflow: visible;
+  stroke-linejoin: round;
+  stroke-linecap: round;
   display: block;
   max-width: 100%;
   height: auto;
 }
-.ink-spot:not(.night-art) { filter: url("#paper-ink"); }
-[data-theme="dark"] .ink-spot:not(.night-art),
+[data-theme="dark"] .day-art,
 [data-theme="light"] .night-art { display: none; }
+
+.day-sky, .cat-constellation { display: none; }
+.day-sky, .cat-constellation, .ink-spot, .archive-cat { user-select: none; }
+@media (min-width: 980px) {
+  .hero-byline { position: relative; }
+  [data-theme="light"] .day-sky,
+  [data-theme="dark"] .cat-constellation {
+    display: block;
+    position: absolute;
+    width: 31%;
+    right: 1%;
+    top: 41%;
+    transform: translateY(-50%);
+  }
+}
+
+/* Gestures shared by the two sets of illustrations. */
+@keyframes quick-blink { 0%, 73%, 78%, 100% { scale: 1 1; } 75% { scale: 1 .06; } }
+@keyframes hop { 35% { translate: 0 -6px; } 68% { translate: 0 1px; } }
+@keyframes reach-up { 38% { transform: rotate(-9deg) scaleY(1.1); } 70% { transform: rotate(3deg); } }
+@keyframes swish { 30% { transform: rotate(-26deg); } 64% { transform: rotate(7deg); } }
+@keyframes signing { 25%, 70% { translate: 2px 3px; } 45%, 85% { translate: 7px -2px; } }
+
+.link-markers use { opacity: .68; transform-box: fill-box; transform-origin: center; }
+.links-finale:has(.link-row:nth-child(1):is(:hover, :focus-visible)) .link-markers g:nth-child(1) use,
+.links-finale:has(.link-row:nth-child(2):is(:hover, :focus-visible)) .link-markers g:nth-child(2) use,
+.links-finale:has(.link-row:nth-child(3):is(:hover, :focus-visible)) .link-markers g:nth-child(3) use,
+.links-finale:has(.link-row:nth-child(4):is(:hover, :focus-visible)) .link-markers g:nth-child(4) use {
+  opacity: 1;
+  scale: 1.55;
+}
 
 .venue-band {
   position: relative;
@@ -1045,10 +1078,6 @@ a.contact-row-value:hover {
 .journey-list .ink-spot {
   align-self: center;
   width: clamp(4.5rem, 7.5vw, 6.4rem);
-}
-.journey-list img.ink-spot {
-  /* Crop a stray mark beside the cap, clear of the books and leaf. */
-  clip-path: polygon(0 0, 94% 0, 94% 38%, 100% 48%, 100% 100%, 0 100%);
 }
 .journey-list li:first-child > div { grid-column: 2 / -1; }
 .journey-list li:first-child {
@@ -1607,6 +1636,7 @@ button.paper-link {
 }
 
 .archive-cat {
+  overflow: visible;
   --cat-light: #f4f1e9;
   position: absolute;
   z-index: 1;
@@ -1615,16 +1645,22 @@ button.paper-link {
   width: clamp(3.1rem, 5vw, 3.8rem);
   color: #171b21;
   fill: currentColor;
-  pointer-events: none;
 }
-.archive-cat .cat-head { transform: translateY(3px); clip-path: inset(0 0 10px); }
+.archive-cat .cat-head { transform: translateY(3px); }
 @media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) .archive-cat.is-playing .cat-head {
+    animation: peek-up 880ms var(--ease-out);
+    transform-origin: 40px 32px;
+  }
+  @keyframes peek-up {
+    32% { transform: translateY(-2px) rotate(-8deg); }
+    67% { transform: rotate(4deg); }
+  }
   html:not([data-motion-paused="true"]) .archive-cat :is(.cat-head, .cat-gaze) {
-    transition: transform 340ms ease, clip-path 340ms ease;
+    transition: transform 340ms ease;
   }
   html:not([data-motion-paused="true"]) .archive-tools:is(:hover, :focus-within) .cat-head {
     transform: none;
-    clip-path: inset(0 0 7px);
   }
   html:not([data-motion-paused="true"]) .archive-tools:focus-within .cat-gaze {
     transform: translate(-1.8px, .5px);
@@ -1830,20 +1866,6 @@ button.paper-link {
 }
 #publications:has(.archive-empty:not([hidden])) .archive-cat { display: none; }
 .search-lens { position: relative; flex: none; width: clamp(4.5rem, 13vw, 6.6rem); }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme="light"]:not([data-motion-paused="true"]) .search-lens::after {
-    content: "";
-    position: absolute;
-    left: 58%;
-    top: 20%;
-    width: 25%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: linear-gradient(125deg, transparent 40%, #fff9 50%, transparent 60%) 0 0 / 300% 100%;
-    animation: lens-glint .85s ease-out .2s;
-  }
-  @keyframes lens-glint { to { background-position: 100% 0; } }
-}
 .archive-empty h3 { margin: 0; font: 500 1.3rem/1.2 "Fraunces", serif; }
 .archive-empty p { margin: .4rem 0 0; font-size: .9rem; color: var(--ink-2); }
 .archive-empty button {

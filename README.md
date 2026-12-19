@@ -10,7 +10,7 @@ On phones, Research, Papers and Contact stay in the header. Menu opens the full 
 
 Selected venues is a static list of links in `index.html`. The archive shows the paper count for each venue and uses the exact journal or conference name when a link is selected. Keep short labels aligned with `venueAliases` in `assets/site.js`. The list folds on small screens when JavaScript is available.
 
-The bookplate illustrations in `assets/illustrations/` share the inline `paper-ink` filter. Keep a white background for both themes. The `data-scene` attributes select animations in `assets/signal-studies.js`. Their coordinates match the original images, so update them when replacing the art or omit the attribute for a static image.
+Each chapter has a pair of inline SVG illustrations in `index.html`. Reuse the shared shapes in the first SVG and keep both scenes at the same aspect ratio. Theme-specific poses and motion live in `assets/day-art.css` and `assets/night-art.css`. The sky and background waves share the animation loop in `assets/page-atmosphere.js`.
 
 News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education. The bookshelf uses one spine per paper in the public archive. Each year opens the matching papers. The seven keyword links share their destinations with the five research rows.
 

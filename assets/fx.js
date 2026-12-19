@@ -407,6 +407,17 @@
     onceVisible(document.querySelectorAll(".direction-row"), { threshold: 0.45 }, (row) => {
       row.classList.add("study-seen");
     });
+    // Touch enters on contact. Leave the enclosing link or summary in charge of clicks.
+    document.querySelectorAll(".ink-spot, .day-sky, .cat-constellation, .archive-cat").forEach(scene => {
+      const play = () => {
+        if (!motionEnabled() || scene.classList.contains("is-playing")) return;
+        scene.classList.add("is-playing");
+        setTimeout(() => scene.classList.remove("is-playing"), 1100);
+      };
+      scene.addEventListener("pointerenter", play);
+      // The mobile disclosure's hit area includes the cat.
+      if (scene.closest(".venue-intro")) document.getElementById("venue-toggle").addEventListener("pointerenter", play);
+    });
     // Always subscribe to future arcs, including when reduced motion was on
     // at load. Preference changes can then resume without reloading the page.
     setupPackets();

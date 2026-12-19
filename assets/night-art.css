@@ -1,6 +1,5 @@
 /* The night scenes use the same space as the daytime illustrations.
    Their poses follow existing controls and never intercept a click. */
-.night-art { stroke-linejoin: round; stroke-linecap: round; }
 [data-theme="dark"] :is(.desk-lamp .steam, .post-cat .post-lines),
 [data-theme="light"] .night-specs { display: none; }
 
@@ -9,7 +8,6 @@
   stroke-width: 1.6;
   fill: #172b3d;
 }
-[data-theme="dark"] .archive-cat .cat-head { clip-path: none; }
 [data-theme="dark"] .archive-cat { color: #21384a; }
 [data-theme="dark"] .archive-cat .cat-head > path:last-child { stroke: #aac5cf; }
 
@@ -23,26 +21,44 @@
 #atlas .city-lights { opacity: .67; }
 #atlas:has(.atlas-place-button[aria-pressed="true"], .atlas-shell:focus-within) .city-lights { opacity: 1; }
 
-.link-stars use { opacity: .68; transform-box: fill-box; transform-origin: center; }
-.links-finale:has(.link-row:nth-child(1):is(:hover, :focus-visible)) .link-stars g:nth-child(1) use,
-.links-finale:has(.link-row:nth-child(2):is(:hover, :focus-visible)) .link-stars g:nth-child(2) use,
-.links-finale:has(.link-row:nth-child(3):is(:hover, :focus-visible)) .link-stars g:nth-child(3) use,
-.links-finale:has(.link-row:nth-child(4):is(:hover, :focus-visible)) .link-stars g:nth-child(4) use {
-  opacity: 1;
-  scale: 1.55;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion-paused="true"]) .night-art :is(.sleepy-head, .scope, .satellite, .mail, .link-stars use, .city-lights, .lantern-glass, .flame) {
+  html:not([data-motion-paused="true"]) {
+    .owl-eyes { transform-origin: 62px 40px; animation: quick-blink 5.3s ease-in-out infinite; }
+    .night-art.is-playing .owl-eyes { animation: owl-wink .8s ease; }
+    .night-art.is-playing .mail-wing { transform-origin: 62px 46px; animation: spread-wings .9s ease; }
+    .night-art.is-playing .night-tassel { transform-origin: 98px 38px; animation: swish 1s ease; }
+    .night-art.is-playing .quill { animation: signing .9s ease; }
+    .night-art.is-playing .finder { animation: hop .8s ease; }
+    .night-art.is-playing .flame { animation: kindle .9s ease; }
+    .night-art.is-playing .guiding-stars { animation: shimmer 1s ease; }
+    .night-art.is-playing .moon-cat { transform-origin: 62px 89px; animation: reach-up .96s ease; }
+    .night-art.is-playing .city-lights { animation: shimmer 1s ease; }
+    .cat-sparks, .night-art .flame { animation: twinkle 3.4s ease-in-out infinite; }
+    .cat-constellation.is-playing .cat-sparks { animation: shimmer .95s ease; }
+    .cat-constellation.is-playing .cat-stars circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: star-pulse .65s ease-in-out;
+    }
+    .cat-constellation.is-playing .cat-stars circle:nth-child(2n) { animation-delay: .18s; }
+    .cat-constellation.is-playing .cat-stars circle:nth-child(3n) { animation-delay: .35s; }
+    .night-art:not(.is-playing) .sleepy-head { animation: nap 4.8s ease-in-out infinite; }
+    .night-art.is-playing .cat-tail, .venue-band:focus-within .cat-tail { animation: tail-flick 850ms ease-in-out; }
+  }
+  @keyframes owl-wink { 21%, 62% { scale: 1 .08; } 0%, 42%, 100% { scale: 1; } }
+  @keyframes spread-wings { 32%, 75% { scale: 1.08 .62; } 48% { scale: 1 .98; } }
+  @keyframes shimmer { 28% { opacity: .25; } 62% { opacity: 1; translate: 0 -2px; } }
+  @keyframes star-pulse { 50% { scale: 1.85; fill: #ffe3ac; } }
+  @keyframes twinkle { 50% { opacity: .62; } }
+  @keyframes nap { 50% { translate: 0 1.8px; } }
+  @keyframes kindle { 30%, 70% { scale: .88 1.32; } 55% { scale: 1.08 .9; } }
+  html:not([data-motion-paused="true"]) .night-art :is(.sleepy-head, .scope, .satellite, .mail, .link-markers use, .city-lights, .lantern-glass, .flame) {
     transition: transform 380ms var(--ease-out), scale 320ms var(--ease-out), opacity 200ms ease, fill 200ms ease;
   }
   html:not([data-motion-paused="true"]) .venue-band:is(:hover, :focus-within, :has(#venue-toggle[aria-expanded="true"])) .sleepy-head {
     transform: translate(1px, -4px);
   }
   .cat-tail { transform-origin: 84px 43px; }
-  html:not([data-motion-paused="true"]) .venue-band:is(:hover, :focus-within) .cat-tail {
-    animation: tail-flick 900ms ease-in-out;
-  }
   @keyframes tail-flick {
     35% { transform: rotate(-12deg); }
     73% { transform: rotate(3deg); }
@@ -65,23 +81,12 @@
 /* Leave the reading column clear. Only the empty sky has a star chart. */
 [data-theme="dark"] .atmosphere-wash {
   background: url("illustrations/sky.svg") center top repeat;
-  opacity: .44;
-  mask-image: linear-gradient(90deg, #000, #0004 16%, #0002 42%, #000a 68%, #0007 82%, #000);
+  opacity: .67;
+  mask-image: linear-gradient(90deg, #000, #0006 16%, #0004 42%, #000c 68%, #000a 82%, #000);
 }
-[data-theme="dark"] #atmosphere-canvas { opacity: .75; }
-.cat-constellation { display: none; }
+[data-theme="dark"] #atmosphere-canvas { opacity: .84; }
 @media (min-width: 980px) {
-  [data-theme="dark"] .hero-byline { position: relative; }
-  [data-theme="dark"] .cat-constellation {
-    display: block;
-    position: absolute;
-    width: 31%;
-    right: 1%;
-    top: 41%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    opacity: .72;
-  }
+  [data-theme="dark"] .cat-constellation { opacity: .81; }
   .star-links { opacity: .62; }
   .hero-byline:hover .star-links { opacity: 1; }
 }

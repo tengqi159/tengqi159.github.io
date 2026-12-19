@@ -34,6 +34,10 @@
     let width=1, height=1, bounds=[], colors={teal:'#0e5f63',gold:'#96690f'};
     let frame=0, lastPaint=0, lastInput=now(), phase=1.8;
     let dirty=true, needsLayout=true, needsColors=true, failed=false;
+    const leaf = new Path2D('M-8 3Q-6-5 7-4Q5 5-8 3L2-2Z');
+    const star = new Path2D('M0-7Q1-1 5 0Q1 1 0 7Q-1 1-5 0Q-1-1 0-7Z');
+    const trail = [];
+    let nextMeteor = phase + 1.1;
 
     function paused() { return reduced.matches || root.dataset.motionPaused === 'true'; }
     function animating(time) { return !paused() && !document.hidden && time-lastInput < 20000; }
@@ -72,6 +76,8 @@
       const style=getComputedStyle(root);
       colors.teal=style.getPropertyValue('--teal').trim() || '#0e5f63';
       colors.gold=style.getPropertyValue('--gold').trim() || '#96690f';
+      colors.night = root.dataset.theme === 'dark';
+      trail.length = 0;
       needsColors=false;
     }
     function sceneTarget() {
@@ -100,6 +106,69 @@
         height*(field.cy+band*field.spread*fan+(wave+fold)*envelope)
       ];
     }
+    function drawMark(x, y, size, angle, alpha, warm) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(size, size);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = colors.night ? (warm ? '#ffdc93' : '#b8e7f5') : (warm ? '#d2882d' : '#369483');
+      ctx.fill(colors.night ? star : leaf);
+      ctx.restore();
+    }
+
+    function drawSky(time, moving) {
+      // Loose clusters at the edges leave the reading column quiet.
+      const night = colors.night;
+      const count = mobile.matches ? 11 : 21;
+      for (let i = 0; i < count; i++) {
+        const side = i % 3;
+        const inset = (mobile.matches ? 10 : 17) + width * (i * .7549 % 1) * (mobile.matches ? .035 : .061);
+        let x = side === 0 ? inset : width - inset;
+        if (side === 2 && !mobile.matches) x = width * (.5 + (i * .419 % 1) * .41);
+        const y = height * (.13 + (i * .618 % 1) * .83);
+        const sway = Math.sin(phase * .82 + i * 3);
+        const size = .42 + (i * .23 % .68);
+        const weight = (side === 2 ? .56 : 1) * (.56 + .44 * field.strength);
+        if (night) {
+          drawMark(x, y, size * (.86 + sway * .18), 0, (.54 + sway * .33) * weight, i % 2);
+        } else {
+          drawMark(x + (mobile.matches ? 5 : 10) * sway, y + 15 * Math.cos(phase * .58 + i), size, i + sway, .64 * weight, i % 2);
+        }
+      }
+
+      // The meteor crosses the sky independently of pointer movement.
+      const pass = phase - nextMeteor;
+      if (pass >= 2.35) nextMeteor += 6.4;
+      if (night && moving && pass >= 0 && pass < 2.35) {
+        const u = pass / 2.35;
+        const alternate = Math.floor(nextMeteor / 6.4) % 2;
+        const distance = Math.min(490, width * .52);
+        const x = width * (alternate ? .76 : .88) - u * distance;
+        const y = height * (alternate ? .08 : .58) + u * distance * .38;
+        const length = Math.min(148, width * .23);
+        const tail = ctx.createLinearGradient(x, y, x + length, y - length * .38);
+        tail.addColorStop(0, '#fff1bf');
+        tail.addColorStop(.24, '#a7dfeaab');
+        tail.addColorStop(1, 'transparent');
+        ctx.globalAlpha = Math.sin(Math.PI * u) * .88 * field.strength;
+        ctx.fillStyle = tail;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1.1);
+        ctx.lineTo(x + length, y - length * .38);
+        ctx.lineTo(x, y + 1.1);
+        ctx.fill();
+        drawMark(x, y, .86, .38, ctx.globalAlpha, true);
+      }
+      while (trail.length && time - trail[0].start > 740) trail.shift();
+      for (const mark of trail) {
+        const t = clamp((time - mark.start) / 740, 0, 1);
+        const drift = Math.sin(t * Math.PI) * (mark.warm ? 9 : -9);
+        drawMark(mark.x + drift, mark.y + t * (night ? -18 : 23), 1.1 - .8 * t,
+          night ? t : mark.angle + 2 * t, .94 * (1 - t), mark.warm);
+      }
+    }
+
     function draw(time, moving) {
       const destination=sceneTarget();
       const easing=moving ? .16 : 1;
@@ -120,16 +189,20 @@
       const lines=clamp(Math.round((mobile.matches?33:44)*field.density),30,mobile.matches?34:44);
       const steps=mobile.matches ? 72:100;
       const left=width*(field.cx-field.span*.5), right=width*(field.cx+field.span*.5);
-      const teal=ctx.createLinearGradient(left,0,right,0);
-      teal.addColorStop(0,'transparent');teal.addColorStop(.08,'transparent');
-      teal.addColorStop(.38,colors.teal);teal.addColorStop(.78,colors.teal);teal.addColorStop(1,'transparent');
-      const gold=ctx.createLinearGradient(left,0,right,0);
-      gold.addColorStop(0,'transparent');gold.addColorStop(.20,'transparent');
-      gold.addColorStop(.48,colors.gold);gold.addColorStop(.82,colors.gold);gold.addColorStop(1,'transparent');
+      // Fade only the contours under text, leaving the sky visible at both margins.
+      const [teal, gold] = [colors.teal, colors.gold].map(color => {
+        const gradient = ctx.createLinearGradient(left, 0, right, 0);
+        gradient.addColorStop(.095, 'transparent');
+        gradient.addColorStop(.34, color + '5c');
+        gradient.addColorStop(.58, color);
+        gradient.addColorStop(.8, color);
+        gradient.addColorStop(1, 'transparent');
+        return gradient;
+      });
       for (let row=0;row<lines;row++) {
         const band=row/(lines-1)-.5;
         const accent=row%11===5;
-        ctx.globalAlpha=(accent?.46:.31)*field.strength*(.8+.2*Math.cos(band*Math.PI));
+        ctx.globalAlpha=(accent ? .5 : .33)*field.strength*(.8+.2*Math.cos(band*Math.PI));
         ctx.strokeStyle=accent ? gold:teal;
         ctx.lineWidth=accent ? 1.05:.78;
         ctx.beginPath();
@@ -150,6 +223,7 @@
         ctx.globalAlpha=alpha*.10;ctx.beginPath();ctx.arc(x,y,5.5,0,Math.PI*2);ctx.fill();
         ctx.globalAlpha=alpha*.68;ctx.beginPath();ctx.arc(x,y,1.65,0,Math.PI*2);ctx.fill();
       }
+      drawSky(time, moving);
       ctx.globalAlpha=1;
       root.style.setProperty('--atmo-strength',field.strength.toFixed(3));
     }
@@ -175,14 +249,24 @@
       if (animating(time) || dirty) requestFrame();
     }
     function syncMotion() {
+      trail.length = 0;
       if (frame) cancelAnimationFrame(frame);
       frame=0;
-      if (!document.hidden) wake(false);
+      if (!document.hidden) wake();
     }
     const watch=(query,callback)=>{
       if (query.addEventListener) query.addEventListener('change',callback);
       else query.addListener?.(callback);
     };
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || event.buttons || paused()) return;
+      const {clientX:x, clientY:y} = event;
+      const last = trail.at(-1);
+      const start = now();
+      if (last && (start - last.start < 88 || Math.hypot(x - last.x, y - last.y) < 46)) return;
+      trail.push({x, y, start, warm: !last?.warm, angle: Math.atan2(event.movementY, event.movementX)});
+      wake();
+    }, {passive:true});
     window.addEventListener('scroll',()=>wake(),{passive:true});
     window.addEventListener('resize',()=>queueLayout(true),{passive:true});
     document.addEventListener('visibilitychange',()=>{
@@ -190,7 +274,7 @@
       syncMotion();
     });
     document.addEventListener('qt-motionchange',syncMotion);
-    document.addEventListener('qt-themechange',()=>{needsColors=true;wake(false);});
+    document.addEventListener('qt-themechange',()=>{needsColors=true;nextMeteor=phase+1.1;wake();});
     watch(reduced,syncMotion);
     watch(mobile,()=>queueLayout(false));
     if ('ResizeObserver' in window && document.body) {

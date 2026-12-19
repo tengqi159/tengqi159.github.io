@@ -1,0 +1,53 @@
+/* The plane above the name returns at the end of the page. */
+[data-theme="dark"] .day-sprout { display: none; }
+[data-theme="light"] .archive-cat { color: #20313b; }
+.day-sky { opacity: .92; overflow: visible; }
+.date-ring { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.news-history:is([open], :has(summary:is(:hover, :focus-visible))) .date-ring { stroke-dashoffset: 0; opacity: 1; }
+.day-stops use { opacity: .78; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) {
+    .day-art :is(.book-cat, .reading-tail, .summit-sun, .day-letter, .day-lens, .map-plane, .day-tassel, .link-markers use, .day-pencil) {
+      transition: transform 440ms var(--ease-out), translate 440ms var(--ease-out), scale 340ms var(--ease-out), opacity 240ms ease;
+    }
+    .day-flight { transform-origin: 104px 66px; animation: morning-breeze 6s ease-in-out infinite; }
+    .flight-path { animation: paper-trail 6s linear infinite; }
+    .reading-tail { transform-origin: 82px 57px; }
+    .book-cat { transform-origin: 56px 48px; }
+    .venue-band:is(:hover, :focus-within, :has(#venue-toggle[aria-expanded="true"])) .book-cat {
+      transform: translateY(-3px) rotate(10deg);
+    }
+    .venue-band:is(:hover, :focus-within) .reading-tail { transform: rotate(-16deg); }
+    #research-note:is([open], :has(summary:is(:hover, :focus-visible))) .summit-sun { transform: translateY(-9px); }
+    .date-ring { transition: stroke-dashoffset 450ms var(--ease-out), opacity 120ms; }
+    .day-tassel { transform-origin: 97px 40px; }
+    .journey-list li:hover .day-tassel { transform: rotate(-22deg); }
+    #archive-empty:is(:hover, :focus-within) .day-lens { transform: translate(4px, -5px); }
+    .collaboration-draft:is([open], :has(summary:is(:hover, :focus-visible))) .day-letter { transform: translateY(-10px); }
+    #atlas:has(.section-head:hover, .atlas-place-button[aria-pressed="true"], .atlas-shell:focus-within) .map-plane {
+      transform: translate(4px, -7px);
+    }
+    .peer-review-note:hover .day-pencil { translate: 6px -4px; }
+    .kitten-eyes { transform-origin: 0 -2px; animation: quick-blink 6.7s ease-in-out infinite; }
+    .day-sky.is-playing .pilot-cat { transform-origin: 72px 89px; animation: reach-up 940ms ease; }
+    .day-sky.is-playing .day-flight { animation: take-off 1s ease-in-out; }
+    .day-art.is-playing .reading-tail { animation: swish 950ms ease-in-out; }
+    .day-art.is-playing .hiking-cat { animation: hop 900ms ease; }
+    .day-art.is-playing .day-tassel { animation: swish 1s ease-in-out; }
+    .day-art.is-playing .day-lens { animation: hop 800ms ease; }
+    .day-art.is-playing .day-letter { animation: hop 850ms ease; }
+    .day-art.is-playing .map-plane { animation: take-off 940ms ease-in-out; transform-origin: 57px 61px; }
+    .flying-cat { transform-origin: 80px 82px; animation: glide 5.5s ease-in-out infinite; }
+    .day-art.is-playing .flying-cat { animation: take-off 1s ease-in-out; }
+    .day-art.is-playing .day-pencil { animation: signing 900ms ease; }
+    .day-art.is-playing .coffee { animation: hop 820ms ease; }
+  }
+  @keyframes glide { 50% { transform: translateY(-4px) rotate(-3deg); } }
+  @keyframes take-off { 20% { transform: translate(-3px, 3px); } 55% { transform: translate(6px, -8px) rotate(-4deg); } }
+  @keyframes morning-breeze {
+    0%, 100% { transform: rotate(2deg); }
+    50% { transform: rotate(-4deg); }
+  }
+  @keyframes paper-trail { to { stroke-dashoffset: -40; } }
+}

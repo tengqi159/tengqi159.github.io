@@ -3,86 +3,6 @@
    One visibility-aware clock serves all canvases; no library or GPU required. */
 (() => {
   "use strict";
-  // Coordinates follow the three WebP originals. Only the moving details are redrawn.
-  function drawCat(ctx, image, scene, t) {
-    const phase = t * 2 * Math.PI / 7.2;
-    ctx.drawImage(image, 0, 0);
-    ctx.save();
-    ctx.fillStyle = "#fff";
-    ctx.lineCap = "round";
-    if (scene === "reading") {
-      // The tail curls from a fixed point behind the book.
-      ctx.fillRect(65, 32, 59, 115);
-      const swing = 15 * Math.sin(phase * 2) + 4 * Math.sin(phase * 3);
-      const tip = 92 + swing, height = 49 + swing * .34;
-      ctx.fillStyle = "#1c282a";
-      ctx.beginPath();
-      ctx.moveTo(101, 148);
-      ctx.bezierCurveTo(76, 108, 126 + swing * .6, 71, tip - 4, height + 9);
-      ctx.bezierCurveTo(tip - 16, height + 4, tip - 11, height - 12, tip + 3, height - 10);
-      ctx.bezierCurveTo(158 + swing * .6, 59, 90, 108, 129, 147);
-      ctx.fill();
-      const blink = 1 - Math.min(...[1.1, 4.3, 4.68].map(at => Math.abs(t - at))) / .16;
-      if (blink > 0) {
-        ctx.strokeStyle = "#9a8357";
-        ctx.lineWidth = 2;
-        for (const [x, y, angle] of [[203, 89, .35], [251, 88, -.35]]) {
-          ctx.beginPath();
-          ctx.ellipse(x, y - 9 + 9 * blink, 14, 11, angle, 0, 2 * Math.PI);
-          ctx.fill();
-          if (blink > .72) {
-            ctx.beginPath();
-            ctx.moveTo(x - 9, y);
-            ctx.quadraticCurveTo(x, y + 6, x + 8, y);
-            ctx.stroke();
-          }
-        }
-      }
-    } else if (scene === "mountains") {
-      // Sunrise and two swallows above the ridge.
-      ctx.fillRect(290, 7, 48, 48);
-      ctx.drawImage(image, 290, 7, 48, 48, 290, 20 + 13 * Math.cos(phase), 48, 48);
-      ctx.strokeStyle = "#264648";
-      ctx.lineWidth = 3.5;
-      ctx.globalAlpha = Math.min(1, t, 7.2 - t);
-      for (const offset of [0, 31]) {
-        const x = 232 + 24 * t + offset;
-        const y = 74 + offset * .28 - 3.4 * t + 2.7 * Math.sin(phase * 2 + offset);
-        const lift = 4 + 5 * Math.sin(phase * 8 + offset / 9);
-        ctx.beginPath();
-        ctx.moveTo(x - 10, y - lift);
-        ctx.quadraticCurveTo(x - 4, y - 5, x, y);
-        ctx.quadraticCurveTo(x + 4, y - 5, x + 10, y - lift);
-        ctx.stroke();
-      }
-    } else if (scene === "flight") {
-      // The paper plane leaves the paw, banks, glides and flies out of frame.
-      ctx.fillRect(274, 7, 110, 125);
-      ctx.fillRect(279, 132, 26, 67);
-      ctx.fillRect(266, 178, 16, 24);
-      const progress = Math.min(1, t / 2.8);
-      const p = 1 - (1 - progress) ** 2;
-      const exit = Math.max(0, t - 6.2) ** 2;
-      const lift = 5 * Math.sin(phase * 3) * p;
-      const trailX = u => 289 + 39 * u + 25 * Math.sin(u * Math.PI * 2);
-      ctx.globalAlpha = Math.min(1, t * 4, 1 - exit);
-      ctx.strokeStyle = "#25393a";
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([6, 10]);
-      ctx.lineDashOffset = -t * 12;
-      ctx.beginPath();
-      ctx.moveTo(274, 145);
-      for (let u = 0; u < p; u += .02) ctx.lineTo(trailX(u), 140 - u * 96);
-      ctx.stroke();
-      ctx.translate(trailX(p) + exit * 13, 140 - p * 96 + lift - exit * 8);
-      ctx.rotate(.28 * (Math.cos(p * Math.PI * 2) - 1) + .06 * Math.sin(phase * 3));
-      const scale = .24 + .76 * p;
-      ctx.scale(scale, scale);
-      ctx.drawImage(image, 277, 8, 105, 70, -51, -36, 105, 70);
-    }
-    ctx.restore();
-  }
-
   function init() {
     const hero = document.querySelector(".hero");
     const panel = document.getElementById("signal-study");
@@ -108,10 +28,6 @@
       { canvas: heroCanvas, ctx: heroCtx, host: hero, visible: false, width: 0, height: 0 },
       { canvas: studyCanvas, ctx: studyCtx, host: panel, visible: false, width: 0, height: 0 }
     ];
-    const spots = Array.from(document.querySelectorAll("img[data-scene]"), image => ({
-      host: image.parentElement, image, visible: false, start: 0
-    }));
-    const observed = [...surfaces, ...spots];
     panel.hidden = false;
     document.querySelector(".research-explorer").classList.add("is-interactive");
     const heroToggle = document.createElement("button");
@@ -282,27 +198,10 @@
       }
       if (surfaces[0].visible) drawHero(elapsed);
       if (surfaces[1].visible) drawStudy(elapsed);
-      if (paused || reduced.matches || document.documentElement.dataset.theme === "dark") return;
-      for (const spot of spots) {
-        const { image } = spot;
-        if (!spot.visible || !image.naturalWidth) continue;
-        if (!spot.ctx) {
-          const canvas = document.createElement("canvas");
-          canvas.className = image.className;
-          canvas.width = image.naturalWidth;
-          canvas.height = image.naturalHeight;
-          canvas.setAttribute("aria-hidden", "true");
-          spot.ctx = canvas.getContext("2d");
-          image.replaceWith(canvas);
-          spot.start = elapsed;
-        }
-        drawCat(spot.ctx, image, image.dataset.scene, (elapsed - spot.start) % 7.2);
-      }
     }
     function shouldRun() {
       if (paused || reduced.matches || document.hidden || performance.now() - lastInput >= 20000) return false;
-      return surfaces.some(s => s.visible) ||
-        (document.documentElement.dataset.theme === "light" && spots.some(s => s.visible));
+      return surfaces.some(s => s.visible);
     }
     function loop(now) {
       frame = 0;
@@ -418,11 +317,11 @@
     } else window.addEventListener("resize",()=>{surfaces.forEach(size);render();});
     if ("IntersectionObserver" in window) {
       const observer=new IntersectionObserver(entries=>{
-        entries.forEach(entry=>{observed.find(s=>s.host===entry.target).visible=entry.isIntersecting;});
+        entries.forEach(entry=>{surfaces.find(s=>s.host===entry.target).visible=entry.isIntersecting;});
         sync();
       },{threshold:0});
-      observed.forEach(s=>observer.observe(s.host));
-    } else {observed.forEach(s=>s.visible=true);sync();}
+      surfaces.forEach(s=>observer.observe(s.host));
+    } else {surfaces.forEach(s=>s.visible=true);sync();}
     document.addEventListener("visibilitychange",sync);
     reduced.addEventListener("change",sync);
     document.addEventListener("qt-themechange",()=>{colors=null;sync();});
