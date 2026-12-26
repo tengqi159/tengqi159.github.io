@@ -8,7 +8,7 @@
 .hero-grid { grid-template-columns: minmax(0, 1fr) clamp(325px, 22vw, 500px); }
 .hero-name { font-size: clamp(7rem, 7.5vw, 8.65rem); }
 .hero-native { font-size: 1.45rem; }
-.hero-byline :is(.day-sky, .cat-constellation) { max-width: 21rem; top: 48%; }
+.hero-byline .sky-signature { max-width: 21rem; top: 48%; }
 .hero-statement { font-size: clamp(1.8rem, 1.85vw, 2.2rem); max-width: 22em; }
 .hero-highlights {
   display: grid;
@@ -58,7 +58,7 @@
 .metric-value { font-size: 3.15rem; }
 .paper-shelf a span { height: .39rem; }
 .paper-shelf a { min-height: 3.6rem; font-size: .75rem; }
-.history-heading .ink-spot { width: 7.25rem; }
+.history-flight { width: 7.25rem; }
 .history-plot { height: calc(100% - 5.65rem); }
 .study-viewport { height: clamp(280px, 19vw, 21rem); }
 .is-interactive .direction-row { padding: 1rem; }
@@ -226,4 +226,4 @@
   .atlas-places-row { grid-area: 4 / 2; flex-direction: column; align-items: start; padding-block: 1rem; border-top: 1px solid var(--line-soft); }
   .atlas-layout .visitor-map { grid-area: 3 / 1 / 6; }
 }
-.links-finale-copy .ink-spot { width: 10rem; }
+.links-finale-copy .pixel-toggle { width: 10rem; }

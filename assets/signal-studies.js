@@ -23,7 +23,7 @@
       ["Graph learning", "How much agreement is useful?", "MIRAGE learns a separate alignment target for each node. The two views illustrate how local connections can change."]
     ];
     let lastInput = performance.now();
-    let mode = 0, paused = false, frame = 0, last = 0, elapsed = 18, colors;
+    let mode = 0, paused = false, frame = 0, last = 0, elapsed = 18, colors, heroWashes;
     const surfaces = [
       { canvas: heroCanvas, ctx: heroCtx, host: hero, visible: false, width: 0, height: 0 },
       { canvas: studyCanvas, ctx: studyCtx, host: panel, visible: false, width: 0, height: 0 }
@@ -37,6 +37,7 @@
     const motionButtons = [heroToggle, document.getElementById("study-motion")];
 
     function size(surface) {
+      if (surface.canvas === heroCanvas) heroWashes = null;
       const rect = surface.canvas.getBoundingClientRect();
       const dpr = Math.min(devicePixelRatio || 1, 2);
       surface.width = rect.width;
@@ -71,6 +72,15 @@
     function drawHero(t) {
       const { ctx, width:w, height:h } = surfaces[0];
       ctx.clearRect(0,0,w,h);
+      // Every contour uses one of two washes, fixed until a resize or theme change.
+      heroWashes ??= [colors.teal, colors.gold].map(color => {
+        const wash = ctx.createLinearGradient(0,0,w,0);
+        wash.addColorStop(0, "transparent");
+        wash.addColorStop(.24, "transparent");
+        wash.addColorStop(.64, color);
+        wash.addColorStop(1, "transparent");
+        return wash;
+      });
       const count = mobile.matches ? 22 : 44;
       for (let j = 0; j < count; j++) {
         const points = [];
@@ -81,12 +91,8 @@
             Math.sin(u * 9 + j * .05 + t * .2) * 13;
           points.push([u * w, y]);
         }
-        const wash = ctx.createLinearGradient(0,0,w,0);
-        wash.addColorStop(0, "transparent");
-        wash.addColorStop(.24, "transparent");
-        wash.addColorStop(.64, j % 6 === 0 ? colors.gold : colors.teal);
-        wash.addColorStop(1, "transparent");
-        line(ctx, points, wash, j % 6 === 0 ? .55 : .24, .8);
+        const accent = j % 6 === 0;
+        line(ctx, points, accent ? heroWashes[1] : heroWashes[0], accent ? .55 : .24, .8);
         if (j % 7 === 0) {
           const start = Math.floor(((t * .055 + j / count) % 1) * 98);
           line(ctx, points.slice(start, start + 9), colors.gold, .26, 1.2);
@@ -324,7 +330,7 @@
     } else {surfaces.forEach(s=>s.visible=true);sync();}
     document.addEventListener("visibilitychange",sync);
     reduced.addEventListener("change",sync);
-    document.addEventListener("qt-themechange",()=>{colors=null;sync();});
+    document.addEventListener("qt-themechange",()=>{colors=heroWashes=null;sync();});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

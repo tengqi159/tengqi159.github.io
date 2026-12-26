@@ -225,3 +225,20 @@ test('each research direction links to a dated paper with a static entry and a w
     }
   }
 });
+
+test('every paper has a reading question for the cat picker', () => {
+  const data = {window: {}};
+  vm.runInNewContext(readFileSync(new URL('../assets/site-data.js', import.meta.url), 'utf8'), data);
+  const questions = vm.runInContext('readingQuestions', context);
+  for (const paper of data.window.siteData.publications) {
+    assert.match(questions[paper.storyId], /\?$/, paper.title);
+  }
+});
+
+test('the eight stamps have distinct scenes and a local postcard', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const keys = Array.from(html.matchAll(/data-keepsake="(\w+)"/g), m => m[1]);
+  assert.deepEqual(keys.sort(), ['book', 'mail', 'orbit', 'pick', 'pixels', 'sky', 'summit', 'time']);
+  const postcard = html.match(/id="postcard-save" href="([^"]+)" download=/)[1];
+  assert.match(readFileSync(new URL('../' + postcard, import.meta.url), 'utf8'), /<svg\b/);
+});

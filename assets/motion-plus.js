@@ -187,8 +187,10 @@
     }
 
     // Small accents only run while their own content is in view.
-    const ambientTargets = document.querySelectorAll('.hero, .hero-latest, .news-paper');
     if (hasIO) {
+      const ambientTargets = document.querySelectorAll(
+        '.hero, .hero-latest, .news-paper, .news-fresh, .live-badge, .day-sky, .cat-constellation, .ink-spot, .visitor-map'
+      );
       const ambientObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => entry.target.classList.toggle('mp-ambient-visible', entry.isIntersecting));
       });

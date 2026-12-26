@@ -9,6 +9,8 @@
   const TOKEN_KEY = 'qt-atlas-token';
   const HOME = {latitude:34.76,longitude:113.65};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 950px)');
+  const motionOff = () => reduced.matches || document.documentElement.dataset.motionPaused === 'true';
   const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
   const label = p => [...new Set([p.city,p.region,p.country || p.countryCode || p.country_code].filter(Boolean))].join(', ');
   const count = n => Number.isFinite(Number(n)) && Number(n)>=0 ? Math.floor(Number(n)) : 0;
@@ -98,10 +100,16 @@
       if (last) time.dateTime=last.date.toISOString();
       visited.append(heading,time);
       tooltip.replaceChildren(strong,span,visited);tooltip.hidden=false;
-      const pr=plot.getBoundingClientRect(),mr=map.getBoundingClientRect(),xy=project(p.lat,p.lon,pr.width,pr.height);
-      tooltip.style.left=`${clamp(pr.left-mr.left+xy.x+10,8,mr.width-tooltip.offsetWidth-8)}px`;
-      tooltip.style.top=`${clamp(pr.top-mr.top+xy.y-tooltip.offsetHeight-10,8,mr.height-tooltip.offsetHeight-8)}px`;
+      if (!compact.matches) {
+        const pr=plot.getBoundingClientRect(),mr=map.getBoundingClientRect(),xy=project(p.lat,p.lon,pr.width,pr.height);
+        tooltip.style.left=`${clamp(pr.left-mr.left+xy.x+10,8,mr.width-tooltip.offsetWidth-8)}px`;
+        tooltip.style.top=`${clamp(pr.top-mr.top+xy.y-tooltip.offsetHeight-10,8,mr.height-tooltip.offsetHeight-8)}px`;
+      }
       paint();
+    }
+    function choosePlace(index) {
+      showPoint(index,true);
+      if (index>=0) tooltip.scrollIntoView({block:'nearest',behavior:motionOff()?'instant':'smooth'});
     }
     function decode(payload) {
       if (!payload || !Array.isArray(payload.points) || !payload.totals || payload.ok!==true) throw new Error('invalid_map');
@@ -123,7 +131,7 @@
       placeSelect.replaceChildren(prompt);
       entries.forEach(({point:p,index,time})=>{
         const option=document.createElement('option');option.value=String(index);
-        option.textContent=`${time ? time.text : 'Time unavailable'} · ${label(p) || 'Approximate region'} · ${fmt(p.visits)} ${p.visits===1?'visit':'visits'}`;
+        option.textContent=`${label(p) || 'Approximate region'} · ${time ? time.text : 'Time unavailable'} · ${fmt(p.visits)} ${p.visits===1?'visit':'visits'}`;
         placeSelect.append(option);
       });
       placeSelect.value=String(pinned && active>=0 ? active:-1);
@@ -143,18 +151,14 @@
       get('atlas-visits').textContent=fmt(t.visits);
       get('atlas-places').textContent=fmt(t.places ?? t.cities);
       get('atlas-countries').textContent=t.countries==null ? '—' : fmt(t.countries);
-      note.textContent=points.length ? (payload.truncated ? `Showing ${fmt(points.length)} places. Select a point for details.` : 'Hover or tap a point for visits and the latest visit time.') : 'No recorded visits yet.';
+      note.textContent=points.length ? (payload.truncated ? `Showing ${fmt(points.length)} places. Select a point for details.` : 'Select a point to see its latest visit.') : 'No recorded visits yet.';
       const list=get('crowd-top');list.replaceChildren();
       points.slice(0,5).forEach((p,i)=>{
         const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
         b.type='button';b.className='atlas-place-button';b.setAttribute('aria-pressed','false');
         b.textContent=p.city || p.region || p.country || 'Region';n.textContent=fmt(p.visits);b.append(n);
         b.setAttribute('aria-label',`${label(p)}, ${fmt(p.visits)} visits`);
-        b.addEventListener('click',()=>{
-          const next=active===i && pinned ? -1:i;
-          showPoint(next,true);
-          if(next>=0)map.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});
-        });
+        b.addEventListener('click',()=>choosePlace(active===i && pinned ? -1:i));
         li.append(b);list.append(li);
       });
       get('atlas-places-row').hidden=!points.length;paint();
@@ -192,7 +196,7 @@
       const path=`M ${xy.x} ${xy.y} Q ${(home.x+xy.x)/2} ${cy} ${home.x} ${home.y}`;
       [base,flow].forEach(p=>{p.removeAttribute('hidden');p.setAttribute('d',path);p.classList.remove('is-drawn');});
       requestAnimationFrame(()=>base.classList.add('is-drawn'));
-      arcTimer=setTimeout(()=>flow.classList.add('is-drawn'),reduced.matches?0:750);
+      arcTimer=setTimeout(()=>flow.classList.add('is-drawn'),motionOff()?0:750);
       document.dispatchEvent(new CustomEvent('qt-arcdrawn',{detail:flow}));
     }
     async function recordConnection() {
@@ -248,10 +252,10 @@
     }
     map.addEventListener('pointermove',event=>{if(event.pointerType==='touch'||pinned)return;const i=hit(event);if(i!==active)showPoint(i);});
     map.addEventListener('pointerleave',()=>{if(!pinned)showPoint(-1);});
-    map.addEventListener('click',event=>{const i=hit(event);showPoint(pinned && i===active ? -1:i,true);});
+    map.addEventListener('click',event=>{const i=hit(event);choosePlace(pinned && i===active ? -1:i);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape' && active>=0)showPoint(-1);});
     refresh.addEventListener('click',run);retry.addEventListener('click',run);
-    placeSelect?.addEventListener('change',()=>showPoint(Number(placeSelect.value),true));
+    placeSelect?.addEventListener('change',()=>choosePlace(Number(placeSelect.value)));
     orderSelect?.addEventListener('change',renderPlaceOptions);
     const repaint=()=>{paint();if(active>=0)showPoint(active,pinned);};
     if('ResizeObserver' in window)new ResizeObserver(repaint).observe(canvas);

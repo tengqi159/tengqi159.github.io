@@ -34,10 +34,11 @@
   justify-content: flex-end;
   min-width: 0;
 }
-.links-finale-copy .ink-spot {
+.links-finale-copy .pixel-toggle {
   width: 8.4rem;
   margin: .25rem 0 1.2rem;
 }
+.pixel-toggle .ink-spot { width: 100%; }
 .links-finale-eyebrow {
   margin: 0 0 .9rem;
   color: var(--teal);
@@ -91,8 +92,12 @@
 .links-finale a:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
 .links-finale .link-row:focus-visible { outline-offset: -3px; }
 @media (max-width: 760px) {
+  /* In a single column the pixel art sits at the top of a taller canvas. */
+  #closing-field {
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 4px, #000 81%, transparent);
+  }
   .links-finale { grid-template-columns: 1fr; gap: 1.2rem; padding: 0; }
-  .links-finale-copy .ink-spot { width: 6.75rem; margin: 0 0 .8rem; }
+  .links-finale-copy .pixel-toggle { width: 6.75rem; margin: 0 0 .8rem; }
   .links-finale-copy h3 { font-size: clamp(2.15rem, 7vw, 3rem); }
   .links-finale-eyebrow { font-size: .6rem; letter-spacing: .14em; }
   .links-finale .link-row { min-height: 72px; padding-block: .7rem; }

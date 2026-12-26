@@ -112,6 +112,36 @@
   .collaboration-heading { grid-template-columns: 1fr; gap: .7rem; }
   .collaboration-heading .connection-sketch { justify-self: start; }
 }
+/* The route and the globe form one target, even where the route is hidden. */
+button.atlas-globe {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+}
+.atlas-globe .atlas-route { overflow: visible; }
+#atlas .atlas-globe .map-plane { transform-origin: 48px 62px; }
+.atlas-globe .satellite { transform-origin: 50px 58px; }
+.atlas-globe.is-sending .atlas-route circle { fill: var(--gold); stroke: var(--gold); }
+.atlas-globe.is-sending .ink-spot > circle:first-of-type { stroke: var(--gold); }
+.atlas-globe.is-sending .city-lights circle { fill: #fff5ce; }
+
+/* Only pause repeating accents. Leave first appearances and controls alone.
+   The kitten blinks in a shared SVG definition, so any visible instance counts. */
+html.has-motion-plus :is(.day-sky, .cat-constellation, .ink-spot):not(.mp-ambient-visible)
+  :is(.day-flight, .flight-path, .cat-sparks, .flying-cat, .owl-eyes, .flame, .sleepy-head),
+.has-motion-plus[data-theme="dark"] .kitten-eyes,
+.has-motion-plus:not(:has(.mp-ambient-visible use[href="#day-kitten"])) .kitten-eyes,
+.has-motion-plus :is(.news-fresh, .live-badge):not(.mp-ambient-visible)::before,
+.has-motion-plus .visitor-map:not(.mp-ambient-visible) :is(.home-marker i, .arc-flow),
+.has-motion-plus .visitor-map:not(.mp-ambient-visible) .visitor-dot::before,
+.has-motion-plus .visitor-map:not(.mp-ambient-visible) .visitor-dot::after {
+  animation-play-state: paused !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .has-page-rhythm .rhythm-pending { opacity: 1; }
   .mp-armed .mp-wi, .mp-armed:not(.mp-in) .mp-wi { transform: none !important; opacity: 1 !important; animation: none !important; }
@@ -169,42 +199,6 @@ html.mp-suspended .keyword-row > a, html.mp-suspended .publication-preview, html
 @keyframes mp-highlight-in {
   from { background-size: 0 .14em; }
   to { background-size: 100% .14em; }
-}
-
-/* A quiet live-signal layer gives the first screen an ambient focal point. */
-.portrait-live {
-  position: absolute;
-  top: .75rem;
-  left: .75rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 1.7rem;
-  padding: 0 .6rem;
-  border: 1px solid rgba(255, 255, 255, .2);
-  border-radius: 99px;
-  color: #f4f1e9;
-  background: rgba(16, 19, 21, .58);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font: 500 .55rem/1 "IBM Plex Mono", monospace;
-  letter-spacing: .11em;
-  pointer-events: none;
-}
-.portrait-live i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #8fd0cd;
-  box-shadow: 0 0 0 0 rgba(143, 208, 205, .35);
-  animation: mp-portrait-live 3200ms ease-out infinite;
-  animation-play-state: paused;
-}
-.has-motion-plus .hero.mp-ambient-visible .portrait-live i { animation-play-state: running; }
-@keyframes mp-portrait-live {
-  0%, 62%, 100% { box-shadow: 0 0 0 0 rgba(143, 208, 205, .32); }
-  82% { box-shadow: 0 0 0 6px rgba(143, 208, 205, 0); }
 }
 
 /* A compact, living dispatch replaces the plain latest-news rule. */
@@ -426,7 +420,6 @@ html.mp-suspended .keyword-row > a, html.mp-suspended .publication-preview, html
   .news-paper .pe-image-thumbnail .pe-original-image { height: 180px; }
 }
 @media (max-width: 640px) {
-  .portrait .portrait-live { display: none; }
   .hero-latest { margin-top: .6rem; }
   .news-paper { padding: .8rem; }
   .news-paper .paper-link { padding-inline: .5rem; font-size: .75rem; }
@@ -441,7 +434,6 @@ html.mp-suspended .keyword-row > a, html.mp-suspended .publication-preview, html
 }
 @media (prefers-reduced-motion: reduce) {
   .has-motion-plus .hero-statement.is-locked em,
-  .portrait-live i,
   .hero-latest-pulse i,
   .has-motion-plus .news-new-badge .paper-icon,
   .paper-dialog[open], .paper-dialog[open]::backdrop,
@@ -451,7 +443,6 @@ html.mp-suspended .keyword-row > a, html.mp-suspended .publication-preview, html
   .is-interactive .direction-row::before { transition: none; translate: none !important; }
   .news-paper:hover .pe-image-thumbnail .pe-original-image { transform: none; }
 }
-html.mp-suspended .portrait-live i,
 html.mp-suspended .hero-latest-pulse i,
 html.mp-suspended .news-new-badge .paper-icon,
 html.mp-suspended .paper-dialog .pe-region { animation: none !important; }
@@ -460,7 +451,6 @@ html.mp-suspended .hero-latest-arrow,
 html.mp-suspended .news-paper { translate: none !important; transition: none; }
 html[data-motion-paused="true"] .paper-dialog .pe-region { animation: none !important; }
 @media print {
-  .portrait-live { display: none; }
   .hero-latest { display: flex; box-shadow: none; }
   .hero-latest-pulse { display: none !important; }
   .news-papers { grid-template-columns: minmax(0, 1fr); }

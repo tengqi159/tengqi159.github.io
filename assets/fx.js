@@ -398,7 +398,39 @@
      wiring
      ============================================================ */
 
+  function setupSignature() {
+    const button = document.querySelector(".sky-signature");
+    const path = button.querySelector(".sky-letters");
+    const tip = button.querySelector(".sky-tip");
+    const stars = button.querySelector(".sky-ink g.night-art");
+    const length = path.getTotalLength();
+    let frame;
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      cancelAnimationFrame(frame);
+      const show = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", show);
+      if (!show) return;
+      const start = performance.now();
+      // Keep the plane tangent to the ink as the letters turn.
+      function trace(now) {
+        const t = motionEnabled() ? Math.min(1, (now - start) / 1850) : 1;
+        const progress = 1 - (1 - t) ** 1.45;
+        const distance = progress * length;
+        const { x, y } = path.getPointAtLength(distance);
+        const from = path.getPointAtLength(Math.max(0, distance - 4));
+        const angle = Math.atan2(y - from.y, x - from.x) * 180 / Math.PI;
+        path.style.strokeDasharray = progress + " 1";
+        stars.style.opacity = Math.max(0, (t - .77) / .23);
+        tip.setAttribute("transform", `translate(${x} ${y}) rotate(${angle + 30})`);
+        if (t < 1) frame = requestAnimationFrame(trace);
+      }
+      trace(start);
+    });
+  }
+
   function init() {
+    setupSignature();
     if (!reducedMotion.matches) {
       setupSignalLock();
       setupNewsRail();

@@ -20,6 +20,30 @@
       const value = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453;
       return value - Math.floor(value);
     };
+    // A second silhouette lives inside the same point cloud. Each lit cell
+    // borrows a particle's origin so the cat assembles and unwinds in place.
+    const toggle = host.querySelector(".pixel-toggle");
+    const pixels = [];
+    [
+      "......k.........k..........",
+      "......kk.......kk......r.r.",
+      "......krkkkkkkkrk.....rrrrr",
+      "......kkkkkkkkkkk......rrr.",
+      ".....kkkyykkkyykkk......r..",
+      ".....kkkywkkkywkkk.........",
+      ".....kkkkkkrkkkkkk.........",
+      "......kkkwwwwwkkk....kkk...",
+      ".......rrrrrrrrr....kk.kk..",
+      ".....rrrktwwwtkkk...kk.....",
+      "....rr.kkkwwwkkkkk..kk.....",
+      ".......kkkkwkkkkkkk..kk....",
+      ".......kkwkkkwkkkkk..kk....",
+      ".......kkwkkkwkkkkkkkk.....",
+      "......wwwkkkwwwkkkkk......."
+    ].forEach((row, y) => [...row].forEach((ink, x) => {
+      if (ink !== ".") pixels.push({x: x - 14, y: y - 7, ink});
+    }));
+    let amount = 0, target = 0, unit, centerX, centerY, palette;
     let colors = [];
     let width = 1, height = 1, hostWidth = 1, bleed = 0, artWidth = 1, artHeight = 1, compact = false;
     let particles = [], frame = 0, lastPaint = 0, phase = 4.2;
@@ -92,6 +116,11 @@
       particles = candidates.length > limit
         ? candidates.sort((a, b) => a.rank - b.rank).slice(0, limit)
         : candidates;
+      const column = host.querySelector(".links-finale-copy");
+      const gap = column.offsetWidth - toggle.offsetWidth;
+      unit = Math.min(gap / 30, toggle.offsetHeight / 15, 10);
+      centerX = bleed + toggle.offsetWidth + gap * .48;
+      centerY = toggle.offsetTop + toggle.offsetHeight * .52;
       needsLayout = false;
     }
 
@@ -106,6 +135,8 @@
         token('--gold', '#96690f'),
         token('--ink-3', ink)
       ];
+      palette = { k: token("--teal-strong", "#18555b"), r: "#ec765a", y: "#ffbd54", w: "#fff4cb", t: "#539795" };
+      if (root.dataset.theme === "dark") palette.w = "#20394a";
       needsColors = false;
     }
 
@@ -128,6 +159,8 @@
     function draw(time, animate) {
       const delta = lastPaint ? Math.min((time - lastPaint) / 1000, .09) : 0;
       if (animate) phase += delta;
+      amount = animate ? amount + clamp(target - amount, -delta * 1.18, delta * 1.18) : target;
+      const drawn = smooth(0, 1, amount);
       ctx.clearRect(0, 0, width, height);
       // Ease the hover convergence in and out instead of snapping.
       if (animate) {
@@ -153,10 +186,24 @@
           * smooth(0, 22, y) * (1 - smooth(height - 36, height, y));
         const fade = envelope(p.u, p.v) * edgeFade;
         const glow = 1 + wave * .9 + pull * .45;
-        ctx.globalAlpha = Math.min(1, (.22 + p.seed * .42 + p.density * .16) * fade * twinkle * glow);
+        ctx.globalAlpha = (1 - .84 * drawn) * Math.min(1, (.22 + p.seed * .42 + p.density * .16) * fade * twinkle * glow);
         ctx.fillStyle = colors[wave > .55 && p.seed < .5 ? 0 : p.color];
         const size = p.size * (1 + wave * .55);
         ctx.fillRect(Math.round(x), Math.round(y), size, size);
+      }
+      if (amount > 0 && particles.length) {
+        for (let i = 0; i < pixels.length; i++) {
+          const cell = pixels[i];
+          const from = particles[(i * 37) % particles.length];
+          const t = smooth(from.rank * .34, .74 + from.rank * .26, amount);
+          const lift = cell.ink === "r" && cell.x > 6 && animate ? Math.sin(phase * 3) * .45 : 0;
+          const x = from.x + t * (centerX + cell.x * unit - from.x);
+          const y = from.y + t * (centerY + (cell.y + lift) * unit - from.y);
+          const size = from.size + (unit * .93 - from.size) * t;
+          ctx.globalAlpha = t;
+          ctx.fillStyle = palette[cell.ink];
+          ctx.fillRect(x, y, size, size);
+        }
       }
       ctx.globalAlpha = 1;
       host.classList.add('has-closing-field');
@@ -205,6 +252,12 @@
       row.addEventListener('focus', () => aim(row));
       row.addEventListener('blur', () => { focus.target = 0; wake(); });
       row.addEventListener('pointerleave', () => { focus.target = 0; wake(); }, {passive: true});
+    });
+    toggle.disabled = false;
+    toggle.addEventListener("click", () => {
+      target = 1 - target;
+      toggle.setAttribute("aria-pressed", Boolean(target));
+      wake();
     });
     window.addEventListener('resize', layout, {passive: true});
     window.addEventListener('scroll', () => {

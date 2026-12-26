@@ -206,6 +206,10 @@ function renderCitationHistory(records, dates) {
     change.innerHTML = `<strong>${difference}</strong> ${period}`;
   }
   let selected = records.length - 1;
+  document.querySelector(".history-flight").addEventListener("click", () => {
+    selected = (selected + 1) % records.length;
+    show(selected);
+  });
   plot.addEventListener("pointerleave", () => show(selected));
   plot.addEventListener("focusout", () => show(selected));
   plot.parentElement.hidden = false;
@@ -386,10 +390,10 @@ function createPaperLinks(publication, extraClass) {
     );
   }
   links.push(
-    `<a class="paper-link ${extraClass}" href="${scholarSearch.toString()}" target="_blank" rel="noreferrer" aria-label="Scholar search for ${escapeAttr(publication.title)}">Scholar${ARROW_ICON}</a>`
-  );
-  links.push(
-    `<button type="button" class="paper-link cite-btn ${extraClass}" data-copy="${escapeAttr(bibtexFor(publication))}" aria-label="Cite ${escapeAttr(publication.title)} (copy BibTeX)">Cite${CITE_ICON}</button>`
+    `<span class="paper-references">
+      <a class="paper-link ${extraClass}" href="${scholarSearch.toString()}" target="_blank" rel="noreferrer" aria-label="Scholar search for ${escapeAttr(publication.title)}">Scholar${ARROW_ICON}</a>
+      <button type="button" class="paper-link cite-btn ${extraClass}" data-copy="${escapeAttr(bibtexFor(publication))}" aria-label="Cite ${escapeAttr(publication.title)} (copy BibTeX)">Cite${CITE_ICON}</button>
+    </span>`
   );
   return links.join("");
 }
@@ -423,6 +427,20 @@ const selectedQuestions = {
   mirage: "Should every node agree equally strongly across graph views?"
 };
 
+const readingQuestions = {
+  ...selectedQuestions,
+  "lego-cnn": "Can a network reuse small filters to save space on a wearable?",
+  "triple-attention": "What changes when a model looks at time, sensors and features together?",
+  "channel-selectivity": "Does every filter need to listen to every input channel?",
+  "multistep-cldnn": "Can a short sequence of observations reveal how a system moves?",
+  "dual-decoupling-attention": "Can a model learn when and where to look, one layer at a time?",
+  "blockwise-resnet": "How much training memory can we save by learning one block at a time?",
+  "large-receptive-field": "Should a filter look across time the same way it looks across sensors?",
+  csfo: "How can a model give rare activities a fairer chance?",
+  "attention-multistep-dynamics": "Which observations help us recover the equations behind a signal?",
+  dswd: "Can a model recognize rare activities and still run efficiently on a wearable?"
+};
+
 // Short journal names use the same venue filter as a typed full title.
 const venueAliases = new Map([
   ["ieee jbhi", "IEEE Journal of Biomedical and Health Informatics"],
@@ -448,7 +466,7 @@ function publicationSearchText(publication) {
     publication.title, publication.authors, profile.name, profile.nativeName, publication.venue,
     publication.link, publication.bibliography?.doi, publication.doi, ...versions,
     story?.shortName, story?.summary, story?.problem, story?.takeaway,
-    selectedQuestions[publication.storyId], /activity recognition/i.test(publication.title) && "HAR"
+    readingQuestions[publication.storyId], /activity recognition/i.test(publication.title) && "HAR"
   ].filter(Boolean).join(" "));
 }
 
@@ -484,6 +502,7 @@ function setupArchive() {
   const empty = document.getElementById("archive-empty");
   const count = document.getElementById("archive-count");
   const reset = document.getElementById("archive-reset");
+  const canonical = document.querySelector('link[rel="canonical"]').href;
   let view = "selected";
 
   const layouts = controls.querySelectorAll("[data-layout]");
@@ -514,6 +533,49 @@ function setupArchive() {
   }
   document.getElementById("metrics-grid").append(shelf);
 
+  // Draw without replacement from the visible results, without changing filters.
+  const picker = controls.querySelector(".paper-picker");
+  const slip = document.getElementById("reading-pick");
+  const another = slip.querySelector(".pick-next");
+  const question = slip.querySelector(".pick-link");
+  let choices, remaining;
+  function pick() {
+    const previous = question.hash;
+    if (!remaining.length) remaining = [...choices];
+    let index = Math.floor(Math.random() * remaining.length);
+    if (remaining.length > 1 && previous === "#paper-" + remaining[index].storyId) {
+      index = (index + 1) % remaining.length;
+    }
+    const [paper] = remaining.splice(index, 1);
+    const name = window.paperExplainer?.find(paper)?.shortName || publicationVenue(paper);
+    slip.querySelector(".pick-label").textContent = `Cat’s pick · ${name} · ${paper.year}`;
+    question.textContent = readingQuestions[paper.storyId] || paper.title;
+    question.href = "#paper-" + paper.storyId;
+    slip.hidden = false;
+    picker.setAttribute("aria-expanded", "true");
+  }
+  function closePick() {
+    slip.hidden = true;
+    picker.setAttribute("aria-expanded", "false");
+  }
+  picker.addEventListener("click", () => {
+    if (!slip.hidden) return closePick();
+    pick();
+    if (picker.matches(":focus-visible")) question.focus({preventScroll:true});
+    slip.scrollIntoView({block:"nearest"});
+  });
+  another.addEventListener("click", pick);
+  slip.querySelector(".pick-close").addEventListener("click", () => {
+    closePick();
+    picker.focus({preventScroll:true});
+  });
+  controls.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !slip.hidden && (slip.contains(event.target) || event.target === picker)) {
+      closePick();
+      picker.focus();
+    }
+  });
+
   function renderList() {
     const query = search.value.trim();
     const filtered = Boolean(query || year.value);
@@ -533,7 +595,11 @@ function setupArchive() {
           ${publicationPreview(paper)}
           <div class="publication-copy">
             <div class="publication-heading">
-              ${shortName ? `<strong>${escapeAttr(shortName)}</strong>` : ""}
+              ${shortName ? `<button class="paper-permalink" type="button" title="Copy paper link"
+                aria-label="Copy link to ${escapeAttr(shortName)}" data-copy="${new URL("#" + item.id, canonical).href}">
+                <strong>${escapeAttr(shortName)}</strong>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></svg>
+              </button>` : ""}
               ${question ? `<span>${escapeAttr(question)}</span>` : ""}
               ${paper.status !== "accepted" ? `<span class="cited-chip">${citationLabel(paper)}</span>` : ""}
             </div>
@@ -557,6 +623,16 @@ function setupArchive() {
       return item;
     }));
 
+    // A filter can remove the linked paper. Back from a figure must not reset the filter.
+    const anchor = location.hash.slice(1);
+    if (!controls.hidden && anchor.startsWith("paper-") && !document.getElementById(anchor)) {
+      history.replaceState(history.state, "", "#publications");
+    }
+    closePick();
+    choices = papers;
+    remaining = [];
+    picker.hidden = !papers.length;
+    another.hidden = papers.length === 1;
     empty.hidden = papers.length > 0;
     const total = state.publications.length;
     count.textContent = `${papers.length === total ? total : papers.length + " of " + total} papers` +
@@ -623,9 +699,11 @@ function setupArchive() {
     search.focus();
   });
 
-  function revealLinkedPaper() {
+  function revealLinkedPaper(event) {
     const id = window.location.hash.slice(1);
     if (!id.startsWith("paper-") || !state.publications.some(p => p.storyId === id.slice(6))) return;
+    // Native navigation and Back already position mounted entries.
+    if (event && document.getElementById(id)) return;
     if (!document.getElementById(id)) {
       search.value = year.value = "";
       changeView("recent");

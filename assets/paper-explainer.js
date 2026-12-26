@@ -57,7 +57,7 @@
     "model-design-and-training": "Model & training", "conversion-after-training": "After training"
   };
   // A missing step denotes the overview. The numbered steps in shared URLs start at 1.
-  let dialog, viewport, current, previousFocus, timer, step = 0, zoom = 1;
+  let dialog, viewport, current, opener, timer, step = 0, zoom = 1;
   const byId = id => document.getElementById("pe-" + id);
   const paperHash = (story, number) => "#paper/" + story.id + (number ? "/" + number : "");
 
@@ -191,13 +191,19 @@
     byId("close").focus({preventScroll: true});
   }
 
-  function followLink() {
+  function followLink(event) {
     const link = resolveLink(location.hash);
     if (link) {
-      if (!history.state?.paperOverlay) previousFocus = null;
+      if (!history.state?.paperOverlay) opener = null;
       open(link.story, link.number);
     }
-    else if (dialog.open) dialog.close();
+    else {
+      if (dialog.open) dialog.close();
+      // Back can jump to an older paper fragment even after reading further down.
+      if (event?.oldURL.includes("#paper/") && opener?.button.isConnected && location.hash === opener.hash) {
+        window.scrollTo({ top: opener.y, behavior: "instant" });
+      }
+    }
   }
 
   function downloadFigure() {
@@ -227,7 +233,7 @@
       const link = resolveLink(button.hash || "#paper/" + button.dataset.story + (button.dataset.mode === "animation" ? "/1" : ""));
       if (!link) return;
       event.preventDefault();
-      previousFocus = button;
+      opener = { button, hash: location.hash, y: window.scrollY };
       // One history entry per dialog. Changing steps never makes Back retrace a presentation.
       history.pushState({paperOverlay: true}, "", paperHash(link.story, link.number));
       open(link.story, link.number);
@@ -259,13 +265,15 @@
     dialog.addEventListener("close", () => {
       setPlaying(false);
       document.body.classList.remove("pe-modal-open");
-      if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
+      if (opener?.button.isConnected) opener.button.focus({preventScroll: true});
       if (location.hash !== paperHash(current, step)) return; // Back already left the dialog.
       if (history.state?.paperOverlay) history.back();
       else {
         // The archive handles the paper- anchor and reveals non-selected papers on demand.
         window.addEventListener("hashchange", () => {
-          const trigger = document.querySelector('.publication-links [data-story="' + current.id + '"]');
+          const mode = step ? "animation" : "abstract";
+          const triggers = document.querySelectorAll('#paper-' + current.id + ' [data-mode="' + mode + '"]');
+          const trigger = [...triggers].find(button => button.getClientRects().length);
           (trigger || document.getElementById("publication-search"))?.focus({preventScroll: true});
         }, {once: true});
         location.replace("#paper-" + current.id);

@@ -38,7 +38,7 @@ function element(tagName = 'div', id = '') {
     },
     dispatch(name, event = {}) { return Promise.all((listeners.get(name) ?? []).map(callback => callback(event))); },
     getBoundingClientRect() { return { left: 0, top: 0, width: 1000, height: 500 }; },
-    scrollIntoView() {}, getContext() { return null; }
+    scrollIntoView(options) { this.scroll = options; }, getContext() { return null; }
   };
 }
 
@@ -60,7 +60,7 @@ const places = [
   point('Epoch visit', 1, '1970-01-01T00:00:00.000Z')
 ];
 
-async function fixture(initial = places, { cached = false, offline = false, protocol='https:', bundled } = {}) {
+async function fixture(initial = places, { cached = false, offline = false, protocol='https:', bundled, compact=false } = {}) {
   const nodes = new Map();
   const get = id => {
     if (!nodes.has(id)) nodes.set(id, element(id.endsWith('-select') ? 'select' : 'div', id));
@@ -84,7 +84,7 @@ async function fixture(initial = places, { cached = false, offline = false, prot
   const window = { QT_ATLAS_ENDPOINT: 'https://atlas.test', location:{protocol}, QT_ATLAS_SNAPSHOT:bundled, addEventListener() {} };
   const context = {
     window, document, AbortController, setTimeout, clearTimeout,
-    matchMedia: () => ({ matches: true }),
+    matchMedia: query => ({ matches: compact && query.includes('max-width') }),
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     fetch: async url => {
       calls.push(url);
@@ -132,12 +132,33 @@ test('Most visits ranks counts first, recent visits second, and labels determini
 test('dropdown labels show visit dates and a time zone without inventing missing times', async () => {
   const f = await fixture([...places, point('Numeric timestamp', 3, 0)]);
   const options = new Map(f.options().map(option => [option.value, option.textContent]));
-  assert.match(options.get('1'), /20 Oct 2026,? 18:00 \(UTC\+00:00\)/);
+  assert.match(options.get('1'), /^Newest low-count city, Test country · 20 Oct 2026,? 18:00 \(UTC\+00:00\)/);
   assert.match(options.get('1'), /2 visits/);
   assert.match(options.get('6'), /01 Jan 1970,? 00:00 \(UTC\+00:00\)/, 'A genuine epoch timestamp is a valid visit');
   for (const index of ['4', '5', '7']) {
     assert.match(options.get(index), /Time unavailable/);
     assert.doesNotMatch(options.get(index), /2099|1970/, 'Neither map refresh time nor an epoch fallback is a visit time');
+  }
+});
+
+test('compact selections reveal the full caption with a local date and honor paused motion', async () => {
+  const f = await fixture(places, {compact:true});
+  const caption = f.get('atlas-tooltip');
+  f.context.document.documentElement.dataset.motionPaused = 'true';
+  process.env.TZ = 'Asia/Kathmandu';
+  try {
+    await f.select(1);
+    assert.equal(caption.children[0].textContent, 'Newest low-count city, Test country');
+    assert.equal(caption.children[1].textContent, '2 visits · 1 visitor');
+    assert.match(caption.children[2].textContent, /20 Oct 2026,? 23:45 \(UTC\+05:45\)/);
+    assert.equal(caption.children[2].children[1].dateTime, places[1].last_seen);
+    assert.equal(caption.scroll.block, 'nearest');
+    assert.equal(caption.scroll.behavior, 'instant');
+    assert.equal(f.get('visitor-map-canvas').scroll, undefined);
+    await f.select(-1);
+    assert.equal(caption.hidden, true);
+  } finally {
+    process.env.TZ = 'UTC';
   }
 });
 

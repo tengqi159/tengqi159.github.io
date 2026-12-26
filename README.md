@@ -12,6 +12,8 @@ Selected venues is a static list of links in `index.html`. The archive shows the
 
 Each chapter has a pair of inline SVG illustrations in `index.html`. Reuse the shared shapes in the first SVG and keep both scenes at the same aspect ratio. Theme-specific poses and motion live in `assets/day-art.css` and `assets/night-art.css`. The sky and background waves share the animation loop in `assets/page-atmosphere.js`.
 
+Eight illustrations marked with `data-keepsake` lead to the **Stamp book** in the footer. Each stamp links back to its scene. Collecting all eight unlocks the downloadable Zhengzhou postcard. Only stamp names are kept in this tab’s `sessionStorage`. Keep the scene names in `assets/stamps.js` in sync with the markup.
+
 News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education. The bookshelf uses one spine per paper in the public archive. Each year opens the matching papers. The seven keyword links share their destinations with the five research rows.
 
 Profile ends with `#academic-service`. Conferences are always visible. The journal list lives in `index.html`. Each venue has one `data-field` and featured venues also have `data-selected`. The filters derive the total from the list. Without JavaScript every journal is visible. Reviewer roles imply no specific service year, review count or editorial appointment.
@@ -21,6 +23,8 @@ Research connects five questions to papers on activity recognition, efficient ne
 Collaboration follows Publications. The postmark shows Zhengzhou time using the visitor’s clock and the Asia/Shanghai time zone. Topic checkboxes and background choices tailor the email outline while preserving manual edits. Visitors can undo a reset, copy the current draft or open it in their email client. The page keeps edits in memory and never sends mail. The invitation and direct email links work without JavaScript. The invitation makes no commitments about admission, supervision or funding.
 
 ## Finding and sharing papers
+
+The cat above the archive picks papers from the current results without repeating until the set is exhausted. Add a question to `readingQuestions` in `assets/site.js` for each new story. Click a paper’s short name to copy its permanent link. The figure viewer has separate links for individual steps.
 
 The publication list has three views. **Selected** follows the order of `selectedQuestions` in `assets/site.js`. **Most cited** uses saved Scholar counts and **All papers** lists recent work first. Search and year filters cover the whole archive. Reset restores Selected.
 

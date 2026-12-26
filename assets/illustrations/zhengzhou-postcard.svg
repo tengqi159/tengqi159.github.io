@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">Zhengzhou · 郑州</title>
+  <desc id="desc">A cat in a coral scarf flies a paper plane past eight stars above Ruyi Lake.</desc>
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#102f46"/>
+      <stop offset=".38" stop-color="#27767d"/>
+      <stop offset=".62" stop-color="#80b6a1"/>
+      <stop offset=".84" stop-color="#ffc47a"/>
+      <stop offset="1" stop-color="#ed8460"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff6c0"/>
+      <stop offset="1" stop-color="#ffb34b"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#79b4a4"/>
+      <stop offset=".45" stop-color="#226676"/>
+      <stop offset="1" stop-color="#0c3048"/>
+    </linearGradient>
+    <linearGradient id="tower">
+      <stop stop-color="#a55038"/>
+      <stop offset=".12" stop-color="#f39e3a"/>
+      <stop offset=".35" stop-color="#ffde76"/>
+      <stop offset=".7" stop-color="#d68031"/>
+      <stop offset="1" stop-color="#83393a"/>
+    </linearGradient>
+    <clipPath id="scene"><rect x="26" y="26" width="1148" height="748" rx="5"/></clipPath>
+    <clipPath id="cob">
+      <path d="M886 225Q936 208 986 225Q1005 382 986 547H885Q868 372 886 225Z"/>
+    </clipPath>
+    <pattern id="storeys" width="130" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 2H130" stroke="#81383a" stroke-width="3"/>
+      <path d="M0 5H130" stroke="#ffeb98" stroke-width="2"/>
+    </pattern>
+    <pattern id="windows" width="38" height="32" patternUnits="userSpaceOnUse">
+      <path d="M3 4h4m6 0h4m-5 10h4m6 0h4m-4 10h4" stroke="#78a7a1" stroke-width="3"/>
+      <path d="M3 14h4m24-10h4m-4 20h4" stroke="#ffd780" stroke-width="3"/>
+    </pattern>
+    <pattern id="glints" width="186" height="44" patternUnits="userSpaceOnUse">
+      <path d="M5 16h33m21 14h67m11-18h24m-2 28h23M93 3h10" stroke="#a1d7c3" stroke-width="3" opacity=".48"/>
+    </pattern>
+    <path id="blocks" d="M0 552V427H34V455H46V386H91V480H108V441H146V410H181V495H191V390H229V457H256V418H289V552Z"/>
+    <path id="star" d="M0-18Q2-2 14 0Q2 2 0 18Q-2 2-14 0Q-2-2 0-18Z" fill="#ffe297"/>
+    <path id="gull" d="M-15-5Q-6-6 0 0Q5-9 16-8Q6-5 1 6L-2 3Q-6-3-15-5Z" fill="#214451"/>
+    <path id="reeds" d="M0 0Q14-74 90-87Q31-57 22-12Q46-55 116-46Q47-26 28 0ZM8-8Q19-84-37-128Q-1-62 0 0Z"/>
+  </defs>
+
+  <rect width="1200" height="800" fill="#fff3d6"/>
+  <g clip-path="url(#scene)" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#dusk)" d="M25 25H1175V572H25Z"/>
+    <circle cx="832" cy="424" r="161" fill="#feca73" opacity=".19"/>
+    <circle cx="832" cy="424" r="138" fill="url(#sun)"/>
+    <g fill="#ffdf9a">
+      <path d="M649 398H854Q790 388 748 391Q700 389 649 398M781 318H938L990 311Q946 304 903 312Z"/>
+      <path d="M1017 304Q1023 291 1046 293Q1050 265 1076 269Q1102 222 1154 262L1185 249V304Z"/>
+      <path d="M-10 306Q12 268 51 279Q98 252 121 293Q155 283 173 309Q206 305 226 316H-10Z" opacity=".77"/>
+      <path d="M28 283Q76 292 112 316H26ZM1074 317H1176V328Z" fill="#ed9972"/>
+    </g>
+    <path d="M70 324H238M184 304H207M753 337H831M931 356H1084M1102 356H1142M994 292H1060" stroke="#ffedb9" stroke-width="3"/>
+    <path d="M25 508V462Q83 455 181 425Q214 415 266 443Q326 468 400 434Q480 403 546 435Q584 439 639 418Q684 398 739 435Q762 452 817 437Q1013 377 1176 435V517Z" fill="#b77362" opacity=".55"/>
+
+    <!-- Eight lights form a little route through the evening sky. -->
+    <g fill="#e7edd4">
+      <circle cx="68" cy="60" r="2.4"/><circle cx="320" cy="61" r="2.6"/><circle cx="342" cy="197" r="2.5"/>
+      <circle cx="536" cy="115" r="3"/><circle cx="663" cy="56" r="2"/><circle cx="802" cy="102" r="2.6"/>
+      <circle cx="894" cy="68" r="2"/><circle cx="954" cy="160" r="2.6"/><circle cx="1110" cy="86" r="3"/>
+      <circle cx="1139" cy="188" r="2"/><circle cx="802" cy="229" r="2.8"/><circle cx="716" cy="181" r="3"/>
+      <circle cx="270" cy="244" r="2"/><circle cx="221" cy="218" r="2.5"/><circle cx="94" cy="245" r="3"/>
+    </g>
+    <path d="M433 86L551 61L650 157L733 80L838 186L980 89L1051 201L1117 142" fill="none" stroke="#b1e0c7" stroke-width="2.4" stroke-dasharray="2 9" opacity=".65"/>
+    <use href="#star" transform="translate(433 86) scale(.65)"/>
+    <use href="#star" transform="translate(551 61) scale(.88)"/>
+    <use href="#star" transform="translate(650 157) scale(1.2)"/>
+    <use href="#star" transform="translate(733 80) scale(.7)"/>
+    <use href="#star" x="838" y="186"/>
+    <use href="#star" transform="translate(980 89) scale(.83)"/>
+    <use href="#star" transform="translate(1051 201) scale(.74)"/>
+    <use href="#star" transform="translate(1117 142) scale(.55)"/>
+    <g transform="translate(800 370)">
+      <use href="#gull" transform="rotate(-14)"/>
+      <use href="#gull" transform="translate(-33 -14) scale(.6)"/>
+      <use href="#gull" transform="translate(33 23) scale(.76)"/>
+    </g>
+
+    <!-- The city and the illuminated rings of Millennium Plaza. -->
+    <g fill="#646172">
+      <use href="#blocks" transform="translate(26 127) scale(1 .78)"/>
+      <use href="#blocks" transform="translate(310 224) scale(1.4 .6)"/>
+      <use href="#blocks" transform="translate(697 186) scale(1 .67)"/>
+      <use href="#blocks" transform="translate(967 74) scale(1 .88)"/>
+    </g>
+    <g fill="#245367">
+      <path d="M16 568V385H78V522H114V414H159V512H184V470H225V507H259V442H313V539H371V492H420V552H515V512H561V554H625V480H663V535H707V456H752V509H805V566Z"/>
+      <path fill="url(#windows)" d="M26 564V392H78V522H114V418H159V512H184V470H225V507H259V449H313V539H371V492H420V552H515V512H561V554H625V480H663V535H707V456H752V509H805V566Z"/>
+      <use href="#blocks" x="1024" y="10"/>
+      <use href="#blocks" x="1024" y="13" fill="url(#windows)"/>
+    </g>
+    <path d="M880 323Q875 256 886 225Q936 208 986 225Q999 268 994 323Z" fill="#d97340" stroke="#673546" stroke-width="6"/>
+    <g clip-path="url(#cob)">
+      <rect x="870" y="210" width="132" height="348" fill="url(#tower)"/>
+      <rect x="870" y="215" width="132" height="348" fill="url(#storeys)" opacity=".62"/>
+      <path d="M900 217Q884 343 900 548M919 212Q912 383 922 548M944 211V552M966 216Q975 426 966 548" stroke="#fff0a6" stroke-width="3" fill="none" opacity=".7"/>
+      <path d="M875 261Q938 272 999 261M873 338Q932 349 1001 337M878 415Q937 423 996 415M880 486Q928 491 987 486" stroke="#9d452d" stroke-width="7" fill="none"/>
+      <path d="M875 265Q938 276 999 265M873 342Q932 353 1001 341M878 419Q937 427 996 419M880 490Q928 495 987 490" stroke="#ffdf81" stroke-width="3" fill="none"/>
+    </g>
+    <ellipse cx="936" cy="225" rx="50" ry="9" fill="#bf6037" stroke="#ffd98b" stroke-width="4"/>
+    <path d="M17 542Q70 518 115 529T193 533Q252 521 284 535T355 532Q404 512 468 530Q558 507 616 532Q647 500 705 534L1177 533V573H17Z" fill="#133f50"/>
+    <path d="M783 553Q785 481 821 484Q852 489 865 548M735 550Q744 506 762 510Q784 513 785 550" fill="#f9b766" stroke="#814b4e" stroke-width="4"/>
+    <path d="M755 542Q807 523 854 521T970 491Q1041 525 1133 530L1117 555H761Z" fill="#eb9961"/>
+    <path d="M856 519Q915 470 972 488Q1038 489 1122 524Q1039 517 993 509Q944 493 856 519Z" fill="#ffe19b"/>
+    <path d="M881 529Q920 501 1016 519L1078 533H881Z" fill="#553f52"/>
+    <path d="M27 558H1176" stroke="#ffc477" stroke-width="8"/>
+    <path d="M27 565H1176" stroke="#183b4d" stroke-width="11"/>
+    <path d="M27 560H1176" stroke="#fff1b5" stroke-width="4" stroke-dasharray="3 20"/>
+
+    <!-- Ruyi Lake. -->
+    <path fill="url(#water)" d="M26 570H1176V775H26Z"/>
+    <path fill="url(#glints)" d="M26 576H1176V713H26Z"/>
+    <g fill="none" stroke="#ffc25f">
+      <path d="M712 576H1017M765 584H863M904 586H990M882 596H1017M732 598H798M806 609H985M882 621H1017M890 634H943M970 634H995M863 651H976M914 666H964M842 676H898M866 708H966" stroke-width="6" opacity=".8"/>
+      <path d="M873 580H949M862 589H928M920 600H955M905 614H978M831 619H891M883 628H940M909 644H985M770 585H817M931 657H953M899 686H940" stroke-width="4" stroke="#fff2bc"/>
+      <path d="M98 578H183M159 587H210M94 605H125M177 611H230M361 593H447M492 580H620M310 622H388M126 638H187M164 662H209M1038 586H1137M1134 606H1177M1012 608H1066" stroke-width="4" opacity=".65"/>
+    </g>
+    <path d="M22 759Q96 724 143 729T247 734Q427 728 493 780H25Z" fill="#1e5360"/>
+    <path d="M17 711Q88 682 148 721T296 735Q394 744 435 776H10ZM784 785Q871 754 1053 738Q1109 718 1190 714V783Z" fill="#0c293c"/>
+    <use href="#reeds" transform="translate(44 742) scale(1.3)" fill="#0c293c"/>
+    <use href="#reeds" transform="translate(170 754) scale(.61)" fill="#0c293c"/>
+    <use href="#reeds" transform="translate(1156 767) scale(-1.15 1.15)" fill="#0c293c"/>
+    <g transform="translate(651 639)">
+      <path d="M-45 0H41L29 10H-29Z" fill="#12344a"/>
+      <path d="M-6-4L-6-63Q-24-45-36-4Z" fill="#fff1cc"/>
+      <path d="M-1-4V-49L24-4Z" fill="#f6b669"/>
+      <path d="M-35 17H39M-7 26H23" stroke="#badbce" stroke-width="3"/>
+    </g>
+
+    <!-- The trailing pulse resolves into the paper folds. -->
+    <path d="M15 355C77 394 122 395 160 392L178 392L190 369L205 424L219 343L238 408L251 382L276 382L301 378" fill="none" stroke="#ffe7a5" stroke-width="4"/>
+    <path d="M14 367Q100 439 166 421M199 446Q224 446 269 413" fill="none" stroke="#fff1c1" stroke-width="3" stroke-dasharray="3 11"/>
+    <g transform="translate(495 265) rotate(4)">
+      <path d="M-83 113C-151 152-219 133-215 83C-213 40-159 62-186 86" fill="none" stroke="#1a3044" stroke-width="29"/>
+      <path d="M-122 142Q-93 69-33 22L44 27Q106 54 101 121Z" fill="#1b3141"/>
+      <path d="M-53 61C-119 74-176 12-235 41L-215 14L-240-6C-170-37-100 13-38 22Z" fill="#e5764c"/>
+      <path d="M-198-10L-181 26L-166 28L-183-9ZM-175-8L-156 30L-150 31L-169-7Z" fill="#ffbd77"/>
+      <path d="M-79 28Q5 71 75 19L87 48Q10 97-84 57Z" fill="#ed8055"/>
+      <path d="M-67 54Q5 84 68 46" stroke="#f6b26d" stroke-width="6" fill="none"/>
+      <g transform="translate(0 -23) scale(4.45)">
+        <path d="M-25 4Q-26-3-23-9L-24-24Q-24-27-20-25L-10-18Q-1-21 10-18L21-25Q25-27 24-22L23-9Q31 15 9 18Q-21 23-25 4Z" fill="#20313b"/>
+        <path d="M-20-20L-13-15L-20-12ZM20-20L13-15L20-12Z" fill="#f6a17f"/>
+        <g fill="#ffca65"><ellipse cx="-10" cy="-2" rx="6.6" ry="7.2"/><ellipse cx="10" cy="-2" rx="6.6" ry="7.2"/></g>
+        <g fill="#162431"><ellipse cx="-9.4" cy="-2" rx="4" ry="5.7"/><ellipse cx="10.6" cy="-2" rx="4" ry="5.7"/></g>
+        <g fill="#fff"><circle cx="-10.8" cy="-4" r="1.65"/><circle cx="9.2" cy="-4" r="1.65"/></g>
+        <path d="M-12 10Q-11 5-5 6Q0 1 5 6Q12 5 12 11Q11 16 0 18Q-13 16-12 10Z" fill="#fff5dc"/>
+        <path d="M-3 6Q0 4 3 6L0 9Z" fill="#d8765e"/>
+        <path d="M-4 10Q-3 12 0 9Q3 12 4 10" fill="none" stroke="#253e47" stroke-width="1.4"/>
+        <path d="M-17 7L-30 4M-17 10L-29 12M17 7L30 4M17 10L29 12" stroke="#36525a" stroke-width="1.6"/>
+        <path d="M-20 5H-16M16 5H20" stroke="#ed9072" stroke-width="2.6"/>
+      </g>
+    </g>
+    <g transform="translate(492 432) rotate(1) scale(.91)" stroke="#164953" stroke-width="6">
+      <path d="M-220-22L220-132L66 132L-55 66L-121 121L-110 33Z" fill="#fffdf0"/>
+      <path d="M-121 121L-110 33L220-132L-55 66Z" fill="#5bbdb2"/>
+      <path d="M-55 66L220-132L66 132Z" fill="#bae6d9"/>
+      <path d="M-110 33L220-132L-55 66Z" fill="#258680"/>
+      <path d="M-115-59Q-103-88-73-72Q-54-59-68-37Q-81-18-102-24Q-120-28-115-59ZM46-94Q49-131 77-121Q107-113 93-87Q83-67 65-68Q43-68 46-94Z" fill="#20313b" stroke="none"/>
+      <path d="M-101-26l2-8m11 9 2-9M62-69v-9m11 8 1-10" stroke="#566875" stroke-width="3" fill="none"/>
+    </g>
+    <text x="71" y="125" fill="#fff2cd" font-family="Georgia, 'Times New Roman', serif" font-size="67" font-style="italic" letter-spacing="-3">Zhengzhou</text>
+    <path d="M86 173H129M235 173H276" stroke="#fcb772" stroke-width="2.4"/>
+    <text x="147" y="184" fill="#ffe198" font-family="'Songti SC', SimSun, serif" font-size="32" letter-spacing="10">郑州</text>
+    <path d="M434 739H492M708 739H766" stroke="#78b8ae" stroke-width="2"/>
+    <text x="600" y="749" text-anchor="middle" fill="#ffedc3" font-size="30" font-family="Georgia, serif" font-style="italic">Qi Teng · 滕起</text>
+  </g>
+</svg>
