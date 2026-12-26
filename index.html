@@ -68,7 +68,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=sunlit-1" />
+    <link rel="stylesheet" href="assets/styles.css?v=wide-1" />
     <link rel="stylesheet" href="assets/fx.css?v=moonlit-1" />
     <link rel="stylesheet" href="assets/signal-studies.css?v=20261212c" />
     <link rel="stylesheet" href="assets/atlas.css?v=moonlit-1" />
@@ -82,12 +82,13 @@
     <link rel="stylesheet" href="assets/connection-sketch.css?v=20261212" />
     <link rel="stylesheet" href="assets/day-art.css?v=sunlit-1" />
     <link rel="stylesheet" href="assets/night-art.css?v=sunlit-1" />
-    <script defer src="assets/site-data.js?v=profile-2"></script>
-    <script defer src="assets/atlas-snapshot.js?v=atlas-resilience-20261020"></script>
+    <link rel="stylesheet" href="assets/desktop.css?v=wide-1" media="screen and (min-width: 1280px)" />
+    <script defer src="assets/site-data.js?v=wide-1"></script>
+    <script defer src="assets/atlas-snapshot.js?v=20261226"></script>
     <script defer src="assets/atlas-crowd.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/paper-stories.js?v=research-20261003-audit-fixes"></script>
     <script defer src="assets/paper-explainer.js?v=20261212"></script>
-    <script defer src="assets/site.js?v=profile-2"></script>
+    <script defer src="assets/site.js?v=wide-1"></script>
     <script defer src="assets/collaboration.js?v=20261212c"></script>
     <script defer src="assets/fx.js?v=sunlit-1"></script>
     <script defer src="assets/signal-studies.js?v=sunlit-1"></script>
@@ -271,12 +272,15 @@
               </a>
             </div>
             <div class="hero-contacts" id="contact-strip"></div>
-            <a class="hero-latest" href="#news-papers">
-              <span class="hero-latest-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-              <strong><small>Two papers accepted</small>NeurIPS 2026</strong>
-              <span>MIRAGE and PSDNet · Explore the methods</span>
-              <span class="hero-latest-arrow" aria-hidden="true">↗</span>
-            </a>
+            <div class="hero-highlights">
+              <a class="hero-latest" href="#news-papers">
+                <span class="hero-latest-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <strong><small>Two papers accepted</small>NeurIPS 2026</strong>
+                <span>MIRAGE and PSDNet<span class="methods-hint"> · Explore the methods</span></span>
+                <span class="hero-latest-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="hero-citations" href="#profile" hidden></a>
+            </div>
           </div>
 
           <aside class="hero-aside" data-reveal aria-label="Portrait and facts">
@@ -490,8 +494,57 @@
           <h2>Research <em class="chapter-accent">profile.</em></h2>
         </header>
 
-        <div class="metrics-strip" id="metrics-grid"></div>
-        <p class="metric-note" id="metrics-source"></p>
+        <div class="profile-stats">
+          <div>
+            <div class="metrics-strip" id="metrics-grid"></div>
+            <div class="metric-note">
+              <span id="metrics-source"></span>
+              <a href="#publications" id="cited-papers" hidden>Most cited papers ↓</a>
+            </div>
+          </div>
+          <section class="citation-history" aria-labelledby="history-label" hidden>
+            <div class="history-heading">
+              <div>
+                <h3 id="history-label" class="metric-label">Citation snapshots</h3>
+                <p class="history-change" id="history-change" aria-live="polite" aria-atomic="true"></p>
+              </div>
+              <svg class="ink-spot day-art" viewBox="0 0 130 84" aria-hidden="true">
+                <path d="M4 41H43M9 41Q10 33 16 35C18 21 35 24 34 35Q39 34 40 41" fill="#fffdf3" stroke="#74a7a1" stroke-width="1.6"/>
+                <use href="#day-swift" transform="translate(108 24) scale(.54)"/>
+                <use href="#day-swift" transform="translate(120 13) scale(.3)"/>
+                <g class="balloon" stroke="#275359" stroke-width="1.7">
+                  <path d="M57 44L61 69M85 44L81 69" fill="none"/>
+                  <path d="M61 50C21 13 58 1 71 1C84 1 121 13 81 50Z" fill="#fca260"/>
+                  <path d="M65 50C44 15 61 1 71 1C81 1 98 15 77 50Z" fill="#fff3cd"/>
+                  <path d="M69 50Q61 17 71 1Q81 17 73 50Z" fill="#5eafa8" stroke="none"/>
+                  <use href="#day-kitten" transform="translate(71 65) scale(.43)" stroke="none"/>
+                  <path d="M58 69H84L81 81H61Z" fill="#d18a44"/>
+                  <path d="M58 69H84V72H58Z" fill="#ffdf92"/>
+                  <path d="M65 68V70M77 68V70" stroke="#fff2cf" stroke-width="4"/>
+                </g>
+              </svg>
+              <svg class="ink-spot night-art" viewBox="0 0 130 84" aria-hidden="true">
+                <use href="#crescent" x="15" y="15"/>
+                <g class="cat-sparks">
+                  <use href="#north-star" x="46" y="8"/>
+                  <use href="#north-star" x="111" y="28"/>
+                  <path d="M6 47h.1M96 9h.1M36 43h.1M73 14h.1M118 55h.1" stroke="#ace1e5" stroke-width="3"/>
+                </g>
+                <path d="M31 79H111" stroke="#85aeb9" stroke-width="1.5"/>
+                <path d="M53 78L72 46L93 78M72 46V78" fill="none" stroke="#f5c27e" stroke-width="4"/>
+                <g class="telescope">
+                  <g transform="rotate(27 72 44)" stroke="#a9dfdd" stroke-width="1.8">
+                    <path d="M36 35H77V52H36Z" fill="#317784"/>
+                    <path d="M75 38H94V49H75ZM94 41H107V46H94Z" fill="#244458"/>
+                    <path d="M33 32H40V55H33ZM63 35H69V52H63ZM104 39H109V48H104Z" fill="#ffce89" stroke="#ffe4b4"/>
+                  </g>
+                </g>
+                <circle cx="72" cy="46" r="5" fill="#183548" stroke="#91d5ce" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="history-plot" id="history-plot" role="group" aria-label="Compare each saved total with the preceding snapshot"></div>
+          </section>
+        </div>
 
         <div class="profile-columns">
           <div class="profile-block">
@@ -823,6 +876,14 @@
                 <option value="">All years</option>
               </select>
             </label>
+            <div class="archive-layout" role="group" aria-label="Paper layout">
+              <button type="button" data-layout="grid" aria-pressed="true" aria-label="Grid view" title="Grid view" aria-controls="publication-list">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+              </button>
+              <button type="button" data-layout="list" aria-pressed="false" aria-label="List view" title="List view" aria-controls="publication-list">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H4M8 4H18M2 10H4M8 10H18M2 16H4M8 16H18"/></svg>
+              </button>
+            </div>
             <label class="search-box" for="publication-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               <input
@@ -842,7 +903,7 @@
             <button id="archive-reset" type="button" hidden>Reset</button>
           </div>
         </div>
-        <div class="publication-list" id="publication-list">
+        <div class="publication-list" id="publication-list" data-layout="grid">
           <!-- static-papers -->
           <article class="publication-item" id="paper-mirage">
             <div class="publication-main publication-copy">
@@ -1018,24 +1079,26 @@
 
         <div class="collaboration-workbench">
           <div id="collaboration-builder" hidden>
-            <fieldset class="collaboration-topics" aria-describedby="collaboration-topic-note">
-              <legend>What are you curious about?</legend>
-              <p id="collaboration-topic-note">Pick a mix. Or bring something new.</p>
-              <div class="collaboration-chips">
-                <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="wearable" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Wearables &amp; time series</span></label>
-                <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="efficient" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Efficient models</span></label>
-                <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="graphs" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Graph learning</span></label>
-              </div>
-            </fieldset>
-
-            <div class="collaboration-persona">
-              <fieldset class="collaboration-audience">
-                <legend class="collaboration-sr-only">Choose a background for the email outline</legend>
-                <label><input type="radio" name="collaboration-audience" value="student" /><span>Student</span></label>
-                <label><input type="radio" name="collaboration-audience" value="researcher" /><span>Researcher</span></label>
-                <label><input type="radio" name="collaboration-audience" value="curious" checked /><span>Just curious</span></label>
+            <div class="collaboration-choices">
+              <fieldset class="collaboration-topics" aria-describedby="collaboration-topic-note">
+                <legend>What are you curious about?</legend>
+                <p id="collaboration-topic-note">Pick a mix. Or bring something new.</p>
+                <div class="collaboration-chips">
+                  <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="wearable" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Wearables &amp; time series</span></label>
+                  <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="efficient" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Efficient models</span></label>
+                  <label class="collaboration-chip"><input type="checkbox" name="collaboration-topic" value="graphs" /><span><span class="collaboration-chip-mark" aria-hidden="true"></span>Graph learning</span></label>
+                </div>
               </fieldset>
-              <p id="collaboration-guidance">An unfinished idea is a good start, too.</p>
+
+              <div class="collaboration-persona">
+                <fieldset class="collaboration-audience">
+                  <legend class="collaboration-sr-only">Choose a background for the email outline</legend>
+                  <label><input type="radio" name="collaboration-audience" value="student" /><span>Student</span></label>
+                  <label><input type="radio" name="collaboration-audience" value="researcher" /><span>Researcher</span></label>
+                  <label><input type="radio" name="collaboration-audience" value="curious" checked /><span>Just curious</span></label>
+                </fieldset>
+                <p id="collaboration-guidance">An unfinished idea is a good start, too.</p>
+              </div>
             </div>
 
             <details class="collaboration-draft" id="collaboration-editor">

@@ -145,8 +145,16 @@ test('a missing Scholar count is unavailable, while an explicit zero remains zer
   assert.equal(fields('1,025', '2026-10-03').citations, 1025);
 });
 
-test('failed or incomplete Scholar requests warn the maintainer without replacing the owner snapshot', async () => {
-  const data={profile:{updatedAt:'2026-10-03',citationSnapshot:{capture:'owner-provided'},metrics:[{label:'Citations',value:'1025'}]},publications:[]};
+test('failed or incomplete Scholar requests retain the owner snapshot and its history', async () => {
+  const data = {
+    profile: {
+      updatedAt: '2026-10-03',
+      citationSnapshot: { capture: 'owner-provided', source: 'Google Scholar', profileId: 'D5kHbeAAAAAJ', recordedAt: '2026-10-03' },
+      citationHistory: [{ date: '2026-08-09', citations: 991 }],
+      metrics: [{ label: 'Citations', value: '1025' }]
+    },
+    publications: []
+  };
   const table = values => values.map(value => `<td class="gsc_rsb_std">${value}</td>`).join('');
   const row = scholarRow('Example', '2');
   const valid = table(['1025','1009','11','11','11','11']);
@@ -193,9 +201,9 @@ function mergedVersions() {
   ];
 }
 
-async function refreshFixture(publications, rows, works = []) {
+async function refreshFixture(publications, rows, works = [], profile) {
   const data = {
-    profile: { metrics: [{ label: 'Citations', value: '1000' }, { label: 'h-index', value: '10' }] },
+    profile: profile ?? { metrics: [{ label: 'Citations', value: '1000' }, { label: 'h-index', value: '10' }] },
     publications
   };
   const html = '<th>Since 2021</th>' + ['1025', '1009', '11', '11', '11', '11']
@@ -216,6 +224,38 @@ async function refreshFixture(publications, rows, works = []) {
   assert.ok(saved, 'Successful refresh must save a snapshot.');
   return JSON.parse(JSON.stringify(context.parseSiteData(saved)));
 }
+
+test('a changed Scholar total archives its earlier reading, including a decrease, only once per day', async () => {
+  const profile = {
+    citationSnapshot: { source: 'Google Scholar', profileId: 'D5kHbeAAAAAJ', recordedAt: '2025-10-03' },
+    citationHistory: [{ date: '2025-08-09', citations: 991 }],
+    metrics: [{ label: 'Citations', value: '1,035' }]
+  };
+  const rows = [scholarRow('Example', '2')];
+  const refreshed = await refreshFixture([], rows, [], profile);
+  assert.deepEqual(refreshed.profile.citationHistory, [
+    ...profile.citationHistory, { date: '2025-10-03', citations: 1035 }
+  ]);
+  assert.equal(refreshed.profile.metrics[0].value, '1025');
+
+  // The next refresh on the same date replaces the current reading in place.
+  const sameDay = await refreshFixture([], rows, [], { ...profile, citationSnapshot: refreshed.profile.citationSnapshot });
+  assert.deepEqual(sameDay.profile.citationHistory, profile.citationHistory);
+  assert.equal(sameDay.profile.metrics[0].value, '1025');
+});
+
+test('unchanged totals and readings from other profiles or sources never enter Scholar history', async () => {
+  const citationSnapshot = { source: 'Google Scholar', profileId: 'D5kHbeAAAAAJ', recordedAt: '2025-10-03' };
+  for (const [value, previous] of [
+    ['1,025', citationSnapshot],
+    ['999', { ...citationSnapshot, source: 'OpenAlex' }],
+    ['999', { ...citationSnapshot, profileId: 'someone-else' }]
+  ]) {
+    const profile = { citationSnapshot: previous, metrics: [{ label: 'Citations', value }] };
+    const refreshed = await refreshFixture([], [scholarRow('Example', '2')], [], profile);
+    assert.equal(refreshed.profile.citationHistory, undefined);
+  }
+});
 
 test('refresh retains verified issue bibliography, online year and source despite truncated Scholar and conflicting OpenAlex metadata', async () => {
   const originals = [

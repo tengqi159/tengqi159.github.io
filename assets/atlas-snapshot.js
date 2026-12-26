@@ -1,7 +1,7 @@
 /* Actual public Visitor Atlas aggregate. Not sample data.
    A dated fallback for local files and temporary network outages; live API responses replace it. */
 window.QT_ATLAS_SNAPSHOT = {
-  "capturedAt": "2026-10-20T03:23:54.945Z",
+  "capturedAt": "2026-12-26T04:01:53.752Z",
   "data": {
     "ok": true,
     "version": 2,
@@ -14,9 +14,9 @@ window.QT_ATLAS_SNAPSHOT = {
         "country_code": "SG",
         "lat": 1.3,
         "lon": 103.9,
-        "visitors": 110,
-        "visits": 110,
-        "last_seen": "2026-10-14T02:17:50.438Z"
+        "visitors": 130,
+        "visits": 130,
+        "last_seen": "2026-11-28T07:01:47.406Z"
       },
       {
         "place_key": "us|california|los angeles",
@@ -26,9 +26,21 @@ window.QT_ATLAS_SNAPSHOT = {
         "country_code": "US",
         "lat": 34.1,
         "lon": -118.2,
-        "visitors": 4,
-        "visits": 34,
-        "last_seen": "2026-10-20T02:53:32.097Z"
+        "visitors": 14,
+        "visits": 109,
+        "last_seen": "2026-12-20T00:57:46.791Z"
+      },
+      {
+        "place_key": "us|california|san jose",
+        "city": "San Jose",
+        "region": "California",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 37.3,
+        "lon": -121.9,
+        "visitors": 8,
+        "visits": 13,
+        "last_seen": "2026-12-22T00:38:13.286Z"
       },
       {
         "place_key": "us|florida|avon park",
@@ -43,16 +55,28 @@ window.QT_ATLAS_SNAPSHOT = {
         "last_seen": "2026-09-24T01:10:59.574Z"
       },
       {
-        "place_key": "us|california|san jose",
-        "city": "San Jose",
-        "region": "California",
-        "country": "United States",
-        "country_code": "US",
-        "lat": 37.3,
-        "lon": -121.9,
+        "place_key": "jp|tokyo|tokyo",
+        "city": "Tokyo",
+        "region": "Tokyo",
+        "country": "Japan",
+        "country_code": "JP",
+        "lat": 35.7,
+        "lon": 139.7,
         "visitors": 3,
         "visits": 3,
-        "last_seen": "2026-10-19T01:53:21.203Z"
+        "last_seen": "2026-12-19T15:12:57.680Z"
+      },
+      {
+        "place_key": "us|iowa|council bluffs",
+        "city": "Council Bluffs",
+        "region": "Iowa",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 41.3,
+        "lon": -95.9,
+        "visitors": 3,
+        "visits": 3,
+        "last_seen": "2026-11-04T10:51:32.153Z"
       },
       {
         "place_key": "us|new mexico|albuquerque",
@@ -67,6 +91,186 @@ window.QT_ATLAS_SNAPSHOT = {
         "last_seen": "2026-10-13T04:09:48.684Z"
       },
       {
+        "place_key": "tw|taiwan|taichung",
+        "city": "Taichung",
+        "region": "Taiwan",
+        "country": "Taiwan",
+        "country_code": "TW",
+        "lat": 24.1,
+        "lon": 120.7,
+        "visitors": 1,
+        "visits": 2,
+        "last_seen": "2026-11-10T02:25:22.928Z"
+      },
+      {
+        "place_key": "us|texas|dallas",
+        "city": "Dallas",
+        "region": "Texas",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 32.8,
+        "lon": -96.8,
+        "visitors": 2,
+        "visits": 2,
+        "last_seen": "2026-11-04T10:51:10.782Z"
+      },
+      {
+        "place_key": "us|texas|austin",
+        "city": "Austin",
+        "region": "Texas",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 30.4,
+        "lon": -97.8,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-12-24T22:17:35.743Z"
+      },
+      {
+        "place_key": "de|hamburg|hamburg",
+        "city": "Hamburg",
+        "region": "Hamburg",
+        "country": "Germany",
+        "country_code": "DE",
+        "lat": 53.5,
+        "lon": 10.1,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-12-15T07:04:58.649Z"
+      },
+      {
+        "place_key": "fr|normandy|saint-arnoult",
+        "city": "Saint-Arnoult",
+        "region": "Normandy",
+        "country": "France",
+        "country_code": "FR",
+        "lat": 49.3,
+        "lon": 0.1,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-12-06T08:50:19.528Z"
+      },
+      {
+        "place_key": "np|bagmati province|kathmandu",
+        "city": "Kathmandu",
+        "region": "Bagmati Province",
+        "country": "Nepal",
+        "country_code": "NP",
+        "lat": 27.7,
+        "lon": 85.3,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-12-06T08:24:55.207Z"
+      },
+      {
+        "place_key": "co|antioquia|medellín",
+        "city": "Medellín",
+        "region": "Antioquia",
+        "country": "Colombia",
+        "country_code": "CO",
+        "lat": 6.2,
+        "lon": -75.6,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-28T18:36:59.552Z"
+      },
+      {
+        "place_key": "jp|tokyo|asagaya-minami",
+        "city": "Asagaya-minami",
+        "region": "Tokyo",
+        "country": "Japan",
+        "country_code": "JP",
+        "lat": 35.7,
+        "lon": 139.7,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-27T10:33:43.622Z"
+      },
+      {
+        "place_key": "ec|guayas|guayaquil",
+        "city": "Guayaquil",
+        "region": "Guayas",
+        "country": "Ecuador",
+        "country_code": "EC",
+        "lat": -2.2,
+        "lon": -79.9,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-27T02:05:39.663Z"
+      },
+      {
+        "place_key": "my|johor|johor bahru",
+        "city": "Johor Bahru",
+        "region": "Johor",
+        "country": "Malaysia",
+        "country_code": "MY",
+        "lat": 1.5,
+        "lon": 103.8,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-25T18:18:51.777Z"
+      },
+      {
+        "place_key": "us|new york|new york city",
+        "city": "New York City",
+        "region": "New York",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 40.7,
+        "lon": -74,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-20T06:07:16.844Z"
+      },
+      {
+        "place_key": "ru|moscow|moscow",
+        "city": "Moscow",
+        "region": "Moscow",
+        "country": "Russia",
+        "country_code": "RU",
+        "lat": 55.8,
+        "lon": 37.6,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-09T14:05:24.883Z"
+      },
+      {
+        "place_key": "co|antioquia|bello",
+        "city": "Bello",
+        "region": "Antioquia",
+        "country": "Colombia",
+        "country_code": "CO",
+        "lat": 6.3,
+        "lon": -75.6,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-11-06T07:48:07.127Z"
+      },
+      {
+        "place_key": "vn|hưng yên province|thanh nê",
+        "city": "Thanh Nê",
+        "region": "Hưng Yên Province",
+        "country": "Vietnam",
+        "country_code": "VN",
+        "lat": 20.4,
+        "lon": 106.4,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-10-30T01:41:21.675Z"
+      },
+      {
+        "place_key": "us|delaware|new castle",
+        "city": "New Castle",
+        "region": "Delaware",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 39.7,
+        "lon": -75.6,
+        "visitors": 1,
+        "visits": 1,
+        "last_seen": "2026-10-28T03:10:59.954Z"
+      },
+      {
         "place_key": "gb|scotland|cumbernauld",
         "city": "Cumbernauld",
         "region": "Scotland",
@@ -77,30 +281,6 @@ window.QT_ATLAS_SNAPSHOT = {
         "visitors": 1,
         "visits": 1,
         "last_seen": "2026-10-19T03:45:34.184Z"
-      },
-      {
-        "place_key": "us|texas|dallas",
-        "city": "Dallas",
-        "region": "Texas",
-        "country": "United States",
-        "country_code": "US",
-        "lat": 32.8,
-        "lon": -96.8,
-        "visitors": 1,
-        "visits": 1,
-        "last_seen": "2026-10-09T17:00:30.750Z"
-      },
-      {
-        "place_key": "us|iowa|council bluffs",
-        "city": "Council Bluffs",
-        "region": "Iowa",
-        "country": "United States",
-        "country_code": "US",
-        "lat": 41.3,
-        "lon": -95.9,
-        "visitors": 1,
-        "visits": 1,
-        "last_seen": "2026-10-09T16:18:14.355Z"
       },
       {
         "place_key": "ve|distrito federal|caracas",
@@ -200,13 +380,13 @@ window.QT_ATLAS_SNAPSHOT = {
       }
     ],
     "totals": {
-      "visitors": 126,
-      "visits": 167,
-      "places": 16,
-      "countries": 8,
-      "cities": 16
+      "visitors": 178,
+      "visits": 293,
+      "places": 31,
+      "countries": 16,
+      "cities": 31
     },
     "truncated": false,
-    "updatedAt": "2026-10-20T03:23:54.945Z"
+    "updatedAt": "2026-12-26T04:01:53.752Z"
   }
 };

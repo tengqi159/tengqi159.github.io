@@ -6,6 +6,22 @@ const context={window:{},document:{addEventListener(){}}};vm.createContext(conte
 for(const file of ['site-data.js','site.js'])vm.runInContext(readFileSync(new URL('../assets/'+file,import.meta.url),'utf8'),context);
 const data=context.window.siteData;
 
+test('citation history contains only dated, earlier readings for the same Scholar profile', () => {
+  const { citationSnapshot, citationHistory } = data.profile;
+  assert.equal(citationSnapshot.source, 'Google Scholar');
+  assert.equal(citationSnapshot.profileId, 'D5kHbeAAAAAJ');
+  // Archived homepage snapshots in e8ef7d4, 9186aad and 18ebf15, respectively.
+  assert.deepEqual(Array.from(citationHistory.slice(0, 3), point => ({ ...point })), [
+    { date: '2026-08-01', citations: 998 },
+    { date: '2026-08-03', citations: 988 },
+    { date: '2026-08-09', citations: 991 }
+  ]);
+  for (const [i, point] of citationHistory.entries()) {
+    assert.ok(Number.isInteger(point.citations) && point.citations >= 0);
+    assert.ok(point.date < (citationHistory[i + 1]?.date ?? citationSnapshot.recordedAt));
+  }
+});
+
 test('headline metrics retain the owner-provided Scholar total and source date',()=>{
   const metrics=Object.fromEntries(data.profile.metrics.map(m=>[m.label,m.value]));
   assert.equal(metrics.Citations,'1025');assert.equal(metrics['h-index'],'11');assert.equal(metrics['i10-index'],'11');

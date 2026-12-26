@@ -24,6 +24,8 @@ Collaboration follows Publications. The postmark shows Zhengzhou time using the 
 
 The publication list has three views. **Selected** follows the order of `selectedQuestions` in `assets/site.js`. **Most cited** uses saved Scholar counts and **All papers** lists recent work first. Search and year filters cover the whole archive. Reset restores Selected.
 
+`assets/desktop.css` applies from 1280 CSS pixels. The archive uses two columns, then three from 2200 pixels. A wider first row accommodates a partial row of results. Switching between grid and list keeps the active filters and sort order. In compact cards the clickable figure opens the framework. The gold bars in **Most cited** compare each paper with the highest count in the current results.
+
 Search matches method names, titles, authors, venues, DOIs, preprint aliases, research questions and keywords from the paper summaries and findings. An exact method name such as `PSDNet` selects that paper. Press `/` to focus search and Escape to clear the query. Published papers offer BibTeX copying. If clipboard access fails, a dialog provides selectable text.
 
 | Address fragment | Destination |
@@ -43,6 +45,8 @@ The browser skips OpenAlex when every record is accepted or has verified metadat
 The daily workflow reads Scholar metrics and publication rows together. If the request fails, required fields are missing or a positive citation total unexpectedly drops to zero, the job reports a warning and keeps the existing snapshot. A completed job can therefore retain an older date. OpenAlex enrichment is optional. User-confirmed entries marked `verified: true` survive sync.
 
 `profile.citationSnapshot` records the capture source and date. Per-paper `citationsUpdatedAt` identifies older counts. Blank counts are unavailable and an explicit zero stays zero. A successful automatic refresh updates the snapshot provenance and date.
+
+`profile.citationHistory` holds earlier Scholar totals in date order. On a new day, a change in the total archives the previous reading, including when the total falls. Keep the newest reading in `profile.metrics` with its date in `profile.citationSnapshot.recordedAt`. The chart shows the last four snapshots at equal spacing. Each change compares adjacent readings. Hover or focus to preview, then click or tap to pin a date.
 
 Use verified `bibliography` fields for the journal, volume, issue, pages or article number, DOI and issue year. BibTeX preserves leading zeros in article numbers. `onlineYear` records earlier online publication and `scholarYear` retains the indexed year. `metadataVerified` protects checked fields during refresh. Record the source in `metadataSource`.
 

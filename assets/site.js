@@ -128,12 +128,19 @@ function renderContacts() {
   );
 }
 
+const metricNumber = new Intl.NumberFormat("en-US");
+
 function renderMetrics() {
   const container = document.getElementById("metrics-grid");
   if (!container) return;
 
-  const { metrics } = window.siteData.profile;
-  document.getElementById("metrics-source").textContent = metrics[0].note;
+  const { metrics, citationHistory = [], citationSnapshot, scholar } = window.siteData.profile;
+  const dates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const date = citationSnapshot.recordedAt;
+  const source = document.createElement("a");
+  source.href = scholar;
+  source.textContent = "Google Scholar ↗";
+  document.getElementById("metrics-source").replaceChildren(source, " · " + dates.format(new Date(date)));
   container.replaceChildren(
     ...metrics.map((metric) => {
       const article = document.createElement("article");
@@ -147,11 +154,65 @@ function renderMetrics() {
       const value = document.createElement("strong");
       value.className = "metric-value";
       value.dataset.count = metric.value.replaceAll(",", "");
-      value.textContent = metric.value;
+      value.textContent = metricNumber.format(value.dataset.count);
       article.replaceChildren(label, value);
       return article;
     })
   );
+  if (citationHistory.length) {
+    const citations = Number(metrics.find(m => m.label === "Citations").value.replaceAll(",", ""));
+    renderCitationHistory([...citationHistory.slice(-3), { date, citations }], dates);
+  }
+}
+
+// Equal-width columns represent individual captures, including decreases.
+function renderCitationHistory(records, dates) {
+  const plot = document.getElementById("history-plot");
+  const change = document.getElementById("history-change");
+  const totals = records.map(record => record.citations);
+  const max = Math.max(...totals);
+  const range = Math.max(1, max - Math.min(...totals));
+  const points = records.map(({ citations }, i) => ({
+    x: 100 * (i + .5) / records.length,
+    y: 26 + 39 * (max - citations) / range
+  }));
+  const trace = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <polyline vector-effect="non-scaling-stroke" points="${points.map(p => p.x + ',' + p.y).join(' ')}"/>
+  </svg>`;
+  const shortcut = document.querySelector(".hero-citations");
+  const latest = dates.format(new Date(records.at(-1).date));
+  shortcut.innerHTML = `${trace}<span><strong>${metricNumber.format(totals.at(-1))} citations</strong>
+    <small>Scholar · ${latest}</small></span><span aria-hidden="true">↘</span>`;
+  shortcut.hidden = false;
+  plot.innerHTML = trace;
+  const buttons = records.map(({ date, citations }, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.style.setProperty("--point", points[i].y + "%");
+    const label = dates.format(new Date(date));
+    const count = metricNumber.format(citations);
+    button.setAttribute("aria-label", `${label}, ${count} citations`);
+    button.innerHTML = `<strong>${count}</strong><time datetime="${date}">${label.slice(0, -5)}</time>`;
+    button.addEventListener("pointerenter", () => show(i));
+    button.addEventListener("focus", () => show(i));
+    button.addEventListener("click", () => { selected = i; show(i); });
+    plot.append(button);
+    return button;
+  });
+
+  function show(i) {
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+    const end = new Date(records[i].date);
+    const delta = i ? totals[i] - totals[i - 1] : 0;
+    const difference = i ? (delta > 0 ? "+" : "") + metricNumber.format(delta) : "First record";
+    const period = i ? dates.formatRange(new Date(records[i - 1].date), end) : dates.format(end);
+    change.innerHTML = `<strong>${difference}</strong> ${period}`;
+  }
+  let selected = records.length - 1;
+  plot.addEventListener("pointerleave", () => show(selected));
+  plot.addEventListener("focusout", () => show(selected));
+  plot.parentElement.hidden = false;
+  show(selected);
 }
 
 /* ---------- BibTeX citation ---------- */
@@ -321,7 +382,7 @@ function publicationPreview(publication) {
   if (!explainer?.hasFigure(story)) return "";
   return `<figure class="publication-preview-wrap">
     <button class="publication-preview" type="button" data-story="${escapeAttr(story.id)}" data-mode="abstract" aria-label="View paper framework for ${escapeAttr(story.shortName)}">
-      <span class="publication-preview-topline"><span>Original paper figure</span><span class="publication-preview-open">Enlarge${ARROW_ICON}</span></span>
+      <span class="publication-preview-topline"><span>Original paper figure</span><span class="publication-preview-open">View framework${ARROW_ICON}</span></span>
       ${explainer.figureMarkup(story, {thumbnail:true})}
     </button>
   </figure>`;
@@ -407,6 +468,12 @@ function setupArchive() {
   const reset = document.getElementById("archive-reset");
   let view = "selected";
 
+  const layouts = controls.querySelectorAll("[data-layout]");
+  layouts.forEach(button => button.addEventListener("click", () => {
+    list.dataset.layout = button.dataset.layout;
+    layouts.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+  }));
+
   // Each spine represents one entry in this archive, including accepted papers.
   const shelf = document.createElement("nav");
   shelf.className = "paper-shelf";
@@ -434,6 +501,7 @@ function setupArchive() {
     const filtered = Boolean(query || year.value);
     const mode = view === "selected" && filtered ? "recent" : view;
     const papers = archivePapers(state.publications, mode, query, year.value);
+    const highest = mode === "citations" && papers[0]?.citations;
     views.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
 
     list.replaceChildren(...papers.map(paper => {
@@ -451,15 +519,23 @@ function setupArchive() {
               ${question ? `<span>${escapeAttr(question)}</span>` : ""}
               ${paper.status !== "accepted" ? `<span class="cited-chip">${citationLabel(paper)}</span>` : ""}
             </div>
-            <h3>${escapeAttr(paper.title)}</h3>
-            <div class="publication-byline">
-              <p class="publication-authors">${escapeAttr(paper.authors).replace(/\bQ\.? Teng\b/g, "<strong>$&</strong>")}</p>
-              <p class="publication-meta">${venueLineHtml(paper)}</p>
+            <div class="publication-details">
+              <h3>${escapeAttr(paper.title)}</h3>
+              <div class="publication-byline">
+                <p class="publication-authors">${escapeAttr(paper.authors).replace(/\bQ\.? Teng\b/g, "<strong>$&</strong>")}</p>
+                <p class="publication-meta">${venueLineHtml(paper)}</p>
+              </div>
             </div>
             <div class="publication-links">${createPaperLinks(paper, "")}</div>
           </div>
         </div>
       `;
+      if (highest && paper.citations != null && paper.status !== "accepted") {
+        const chip = item.querySelector(".cited-chip");
+        chip.classList.add("has-comparison");
+        chip.style.setProperty("--share", 100 * paper.citations / highest + "%");
+        chip.title = "Relative to the most cited paper in these results (" + highest + " citations)";
+      }
       return item;
     }));
 
@@ -497,6 +573,12 @@ function setupArchive() {
     });
   }
   views.forEach(button => button.addEventListener("click", () => changeView(button.dataset.view)));
+  const cited = document.getElementById("cited-papers");
+  cited.hidden = false;
+  cited.addEventListener("click", () => {
+    search.value = year.value = "";
+    changeView("citations");
+  });
   reset.addEventListener("click", () => {
     changeView("selected");
     search.focus();
@@ -985,7 +1067,7 @@ function setupMetricCountUp() {
     const frame = frames.get(value);
     if (frame) window.cancelAnimationFrame(frame);
     frames.delete(value);
-    value.textContent = value.dataset.count;
+    value.textContent = metricNumber.format(value.dataset.count);
     settled.add(value);
     observer?.unobserve(value);
   }
@@ -1017,7 +1099,7 @@ function setupMetricCountUp() {
           if (disabled() || entry.target.isConnected === false) { settle(entry.target); return; }
           const t = Math.min(1, (now - started) / duration);
           const eased = 1 - Math.pow(1 - t, 3);
-          entry.target.textContent = String(Math.round(target * eased));
+          entry.target.textContent = metricNumber.format(Math.round(target * eased));
           if (t < 1) frames.set(entry.target, window.requestAnimationFrame(step));
           else settled.add(entry.target);
         }

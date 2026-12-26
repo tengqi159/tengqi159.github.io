@@ -215,6 +215,9 @@ function typeLabel(type) {
 async function main() {
   const code = readFileSync(FILE, "utf8");
   const data = parseSiteData(code);
+  const previous = data.profile.citationSnapshot;
+  const total = data.profile.metrics.find(metric => metric.label === "Citations");
+  const { citations } = scholarCitationFields(total?.value, previous?.recordedAt);
 
   // 1) Scholar is authoritative. If Scholar is unreachable we keep the
   //    previous snapshot untouched and exit cleanly (the schedule keeps
@@ -222,9 +225,9 @@ async function main() {
   let snapshot;
   try {
     snapshot = await fetchScholarSnapshot(SCHOLAR_USER);
-    if (Number(snapshot.metrics.citations) === 0 && data.profile.metrics.some(
-      metric => metric.label === "Citations" && Number(metric.value.replaceAll(",", "")) > 0
-    )) throw new Error("Unexpected reset of the Scholar citation total");
+    if (Number(snapshot.metrics.citations) === 0 && citations > 0) {
+      throw new Error("Unexpected reset of the Scholar citation total");
+    }
   } catch (error) {
     console.log(`::warning title=Scholar refresh skipped::${error.message}. Retaining the ${data.profile.updatedAt} snapshot.`);
     return;
@@ -347,6 +350,12 @@ async function main() {
   data.publications = nextPublications;
 
   // 3) Headline metrics straight from the Scholar profile page.
+  // Keep the latest point in the live metrics, archiving only distinct earlier readings.
+  if (previous?.source === "Google Scholar" && previous.profileId === SCHOLAR_USER &&
+      previous.recordedAt < snapshotDate && citations !== null && citations !== Number(metrics.citations)) {
+    data.profile.citationHistory ??= [];
+    data.profile.citationHistory.push({ date: previous.recordedAt, citations });
+  }
   for (const metric of data.profile.metrics) {
     const next = {
       Citations: metrics.citations,

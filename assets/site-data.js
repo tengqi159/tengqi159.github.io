@@ -47,6 +47,20 @@ window.siteData = {
       }
     ],
     "contentUpdatedAt": "2026-12-12",
+    "citationHistory": [
+      {
+        "date": "2026-08-01",
+        "citations": 998
+      },
+      {
+        "date": "2026-08-03",
+        "citations": 988
+      },
+      {
+        "date": "2026-08-09",
+        "citations": 991
+      }
+    ],
     "citationSnapshot": {
       "source": "Google Scholar",
       "capture": "owner-provided",
