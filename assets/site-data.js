@@ -14,7 +14,7 @@ window.siteData = {
     "orcidId": "0000-0003-3573-4146",
     "email": "teqi159@gmail.com",
     "institutionalEmail": "tq@zzu.edu.cn",
-    "updatedAt": "2026-10-03",
+    "updatedAt": "2026-12-26",
     "contacts": [
       {
         "label": "Work Email",
@@ -32,21 +32,21 @@ window.siteData = {
     "metrics": [
       {
         "label": "Citations",
-        "value": "1025",
-        "note": "Google Scholar · snapshot 2026-10-03"
+        "value": "1062",
+        "note": "Google Scholar · snapshot 2026-12-26"
       },
       {
         "label": "h-index",
         "value": "11",
-        "note": "Google Scholar · snapshot 2026-10-03"
+        "note": "Google Scholar · snapshot 2026-12-26"
       },
       {
         "label": "i10-index",
         "value": "11",
-        "note": "Google Scholar · snapshot 2026-10-03"
+        "note": "Google Scholar · snapshot 2026-12-26"
       }
     ],
-    "contentUpdatedAt": "2026-12-12",
+    "contentUpdatedAt": "2026-12-26",
     "citationHistory": [
       {
         "date": "2026-08-01",
@@ -59,15 +59,19 @@ window.siteData = {
       {
         "date": "2026-08-09",
         "citations": 991
+      },
+      {
+        "date": "2026-10-03",
+        "citations": 1025
       }
     ],
     "citationSnapshot": {
       "source": "Google Scholar",
-      "capture": "owner-provided",
-      "recordedAt": "2026-10-03",
+      "capture": "browser",
+      "recordedAt": "2026-12-26",
       "profileId": "D5kHbeAAAAAJ",
       "since2021": {
-        "citations": 1009,
+        "citations": 1046,
         "hIndex": 11,
         "i10Index": 11
       }
@@ -131,7 +135,7 @@ window.siteData = {
       "venue": "NeurIPS 2026",
       "details": "Accepted · Poster · Proceedings forthcoming",
       "year": 2026,
-      "citations": 0,
+      "citations": null,
       "selected": true,
       "type": "Accepted paper",
       "status": "accepted",
@@ -145,7 +149,7 @@ window.siteData = {
       "venue": "NeurIPS 2026",
       "details": "Accepted · Poster · Proceedings forthcoming",
       "year": 2026,
-      "citations": 0,
+      "citations": null,
       "selected": true,
       "type": "Accepted paper",
       "status": "accepted",
@@ -158,14 +162,14 @@ window.siteData = {
       "venue": "Applied Soft Computing 111, 107728, 2021",
       "details": "Applied Soft Computing 111, 107728, 2021",
       "year": 2021,
-      "citations": 254,
+      "citations": 267,
       "link": "https://doi.org/10.1016/j.asoc.2021.107728",
       "linkLabel": "DOI",
       "selected": true,
       "type": "Journal article",
       "verified": true,
       "storyId": "danhar",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "preprints": [
         {
           "title": "DanHAR: Dual Attention Network For Multimodal Human Activity Recognition Using Wearable Sensors",
@@ -192,14 +196,14 @@ window.siteData = {
       "venue": "IEEE Sensors Journal 20 (13), 7265-7274, 2020",
       "details": "IEEE Sensors Journal 20 (13), 7265-7274, 2020",
       "year": 2020,
-      "citations": 225,
+      "citations": 229,
       "link": "https://doi.org/10.1109/JSEN.2020.2978772",
       "linkLabel": "DOI",
       "selected": true,
       "type": "Journal article",
       "verified": true,
       "storyId": "local-loss-cnn",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "20",
@@ -220,14 +224,14 @@ window.siteData = {
       "venue": "IEEE Sensors Journal 21 (1), 581-592, 2021",
       "details": "IEEE Sensors Journal 21 (1), 581-592, 2021",
       "year": 2021,
-      "citations": 166,
+      "citations": 172,
       "link": "https://doi.org/10.1109/JSEN.2020.3015521",
       "linkLabel": "DOI",
       "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "lego-cnn",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "preprints": [
         {
           "title": "Layer-wise training convolutional neural networks with smaller filters for human activity recognition using wearable sensors",
@@ -235,7 +239,7 @@ window.siteData = {
           "doi": "10.48550/arxiv.2005.03948",
           "year": 2020,
           "citations": 16,
-          "citationsUpdatedAt": "2026-10-03",
+          "citationsUpdatedAt": "2026-12-26",
           "scholarTitleAliases": [
             "Efficient convolutional neural networks with smaller filters for human activity recognition using wearable sensors"
           ]
@@ -263,14 +267,14 @@ window.siteData = {
       "venue": "IEEE Transactions on Emerging Topics in Computational Intelligence 6 (5), 1167-1176, 2022",
       "details": "IEEE Transactions on Emerging Topics in Computational Intelligence 6 (5), 1167-1176, 2022",
       "year": 2022,
-      "citations": 149,
+      "citations": 158,
       "link": "https://doi.org/10.1109/TETCI.2021.3136642",
       "linkLabel": "DOI",
       "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "triple-attention",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Transactions on Emerging Topics in Computational Intelligence",
         "volume": "6",
@@ -298,7 +302,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "channel-selectivity",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Journal of Biomedical and Health Informatics",
         "volume": "25",
@@ -316,14 +320,14 @@ window.siteData = {
       "venue": "IEEE Transactions on Instrumentation and Measurement 72, 2505111, 2023",
       "details": "IEEE Transactions on Instrumentation and Measurement 72, 2505111, 2023",
       "year": 2023,
-      "citations": 40,
+      "citations": 42,
       "link": "https://doi.org/10.1109/TIM.2023.3240198",
       "linkLabel": "DOI",
       "selected": true,
       "type": "Journal article",
       "verified": true,
       "storyId": "rephar",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Transactions on Instrumentation and Measurement",
         "volume": "72",
@@ -347,7 +351,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "multistep-cldnn",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "AIP Advances",
         "volume": "9",
@@ -365,7 +369,7 @@ window.siteData = {
       "venue": "IEEE Journal of Biomedical and Health Informatics 29 (2), 1035-1048, 2025",
       "details": "IEEE Journal of Biomedical and Health Informatics 29 (2), 1035-1048, 2025",
       "year": 2025,
-      "citations": 30,
+      "citations": 32,
       "link": "https://doi.org/10.1109/JBHI.2024.3488528",
       "linkLabel": "DOI",
       "selected": false,
@@ -373,7 +377,7 @@ window.siteData = {
       "verified": true,
       "metadataVerified": true,
       "storyId": "dual-decoupling-attention",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Journal of Biomedical and Health Informatics",
         "volume": "29",
@@ -399,7 +403,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "blockwise-resnet",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "21",
@@ -417,14 +421,14 @@ window.siteData = {
       "venue": "IEEE Sensors Journal 24 (8), 13488-13499, 2024",
       "details": "IEEE Sensors Journal 24 (8), 13488-13499, 2024",
       "year": 2024,
-      "citations": 20,
+      "citations": 21,
       "link": "https://doi.org/10.1109/JSEN.2024.3364187",
       "linkLabel": "DOI",
       "selected": false,
       "type": "Journal article",
       "verified": true,
       "storyId": "large-receptive-field",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "24",
@@ -449,7 +453,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "csfo",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "25",
@@ -474,7 +478,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "attention-multistep-dynamics",
-      "citationsUpdatedAt": "2026-10-03",
+      "citationsUpdatedAt": "2026-12-26",
       "bibliography": {
         "journal": "AIP Advances",
         "volume": "10",

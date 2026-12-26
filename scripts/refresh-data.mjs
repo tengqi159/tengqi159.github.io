@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
  * Auto-refresh script for the Qi Teng academic homepage.
- * Runs on a schedule in GitHub Actions (or manually with `node scripts/refresh-data.mjs`).
+ * Use --from-browser with a verified capture on stdin, or fetch a public profile manually.
  *
  * Data authority model:
  *  - Google Scholar is the authoritative source for BOTH the paper list
  *    (only Scholar-indexed works ever appear) and the headline metrics
- *    (Citations / h-index / i10-index). Scholar has no official API, so the
- *    public profile page is parsed; if that fails the previous snapshot stays.
+ *    (Citations / h-index / i10-index). Scholar has no official API, so a browser
+ *    capture or a public profile page supplies a single dated snapshot.
  *  - OpenAlex supplements per-paper metadata (DOI, venue, volume/pages).
  *    Citation counts always come from the saved or fetched Scholar snapshot.
  *  - Entries marked "verified: true" in site-data.js are user-confirmed and
@@ -212,32 +212,11 @@ function typeLabel(type) {
   return "Journal article";
 }
 
-async function main() {
-  const code = readFileSync(FILE, "utf8");
-  const data = parseSiteData(code);
-  const previous = data.profile.citationSnapshot;
-  const total = data.profile.metrics.find(metric => metric.label === "Citations");
-  const { citations } = scholarCitationFields(total?.value, previous?.recordedAt);
-
-  // 1) Scholar is authoritative. If Scholar is unreachable we keep the
-  //    previous snapshot untouched and exit cleanly (the schedule keeps
-  //    retrying; a blocked run must never corrupt the published data).
-  let snapshot;
-  try {
-    snapshot = await fetchScholarSnapshot(SCHOLAR_USER);
-    if (Number(snapshot.metrics.citations) === 0 && citations > 0) {
-      throw new Error("Unexpected reset of the Scholar citation total");
-    }
-  } catch (error) {
-    console.log(`::warning title=Scholar refresh skipped::${error.message}. Retaining the ${data.profile.updatedAt} snapshot.`);
-    return;
-  }
-  const { papers: scholarPapers, metrics } = snapshot;
+async function refreshPublications(data, scholarPapers, snapshotDate) {
   const openAlexWorks = await fetchOpenAlexWorks(ORCID, MAILTO).catch(error => {
     console.log(`metadata/unavailable: ${error.message} — using saved metadata`);
     return [];
   });
-  const snapshotDate = new Date().toISOString().slice(0, 10);
 
   // Refresh known preprints first so the parent retains their new metadata
   // whether its journal row appears before, after, or not at all in Scholar.
@@ -257,7 +236,7 @@ async function main() {
     preprintParents.add(match.publication);
   }
 
-  // 2) Keep list = Scholar papers + previously verified entries, with known
+  // Keep list = Scholar papers + previously verified entries, with known
   // preprint versions represented only inside their canonical journal record.
   const nextPublications = [];
   const seen = new Set(); // normalized title + version already rebuilt
@@ -348,8 +327,80 @@ async function main() {
   }
 
   data.publications = nextPublications;
+}
 
-  // 3) Headline metrics straight from the Scholar profile page.
+// A signed-in reading updates counts in place. Never import account data,
+// guess new publications or merge a separately cited preprint into its DOI.
+function readBrowserSnapshot(input, data) {
+  const { profileId, recordedAt, all, since, recent, papers } = input;
+  const count = value => Number.isSafeInteger(value) && value >= 0;
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  if (profileId !== SCHOLAR_USER || recordedAt !== today || recordedAt < data.profile.updatedAt) {
+    throw new Error("Wrong Scholar profile or capture date");
+  }
+  if (![all, recent].every(row => row.length === 3 && row.every(count)) ||
+      !/^\d{4}$/.test(since) || recent.some((value, i) => value > all[i])) {
+    throw new Error("Incomplete Scholar metrics");
+  }
+  const seen = new Set();
+  const counts = [];
+  for (const [rawTitle, cites] of papers) {
+    const title = rawTitle.replace(/^Articles(?=Dual Stage-Wise)/, "");
+    const key = normalize(title);
+    const preprint = knownPreprintMatch({ title }, data.publications)?.preprint;
+    const matches = preprint ? [preprint] : data.publications.filter(pub =>
+      [pub.title, ...(pub.scholarTitleAliases || [])].some(name => normalize(name) === key));
+    const [record] = matches;
+    if (matches.length !== 1 || seen.has(record) || (cites !== null && !count(cites))) {
+      throw new Error(`Check Scholar row: ${title}`);
+    }
+    seen.add(record);
+    if (cites !== null) counts.push(cites);
+    record.citations = cites;
+    record.citationsUpdatedAt = cites === null ? undefined : recordedAt;
+  }
+  counts.sort((a, b) => b - a);
+  const [citations, hIndex, i10Index] = all;
+  if (data.publications.some(pub => !seen.has(pub)) || !citations ||
+      counts.reduce((sum, n) => sum + n, 0) !== citations ||
+      counts.filter((n, i) => n > i).length !== hIndex ||
+      counts.filter(n => n >= 10).length !== i10Index) {
+    throw new Error("Missing publications or Scholar totals do not match. Review the reading before publishing.");
+  }
+  return { citations, hIndex, i10Index, since,
+    recent: { citations: recent[0], hIndex: recent[1], i10Index: recent[2] } };
+}
+
+async function main() {
+  const code = readFileSync(FILE, "utf8");
+  const data = parseSiteData(code);
+  const previous = data.profile.citationSnapshot;
+  const total = data.profile.metrics.find(metric => metric.label === "Citations");
+  const { citations } = scholarCitationFields(total?.value, previous?.recordedAt);
+
+  const fromBrowser = process.argv?.includes("--from-browser");
+  let metrics, snapshotDate;
+  if (fromBrowser) {
+    const input = JSON.parse(readFileSync(0, "utf8"));
+    metrics = readBrowserSnapshot(input, data);
+    snapshotDate = input.recordedAt;
+  } else {
+    let snapshot;
+    try {
+      snapshot = await fetchScholarSnapshot(SCHOLAR_USER);
+      if (Number(snapshot.metrics.citations) === 0 && citations > 0) {
+        throw new Error("Unexpected reset of the Scholar citation total");
+      }
+    } catch (error) {
+      console.log(`::warning title=Scholar refresh skipped::${error.message}. Retaining the ${data.profile.updatedAt} snapshot.`);
+      process.exitCode = 1;
+      return;
+    }
+    snapshotDate = new Date().toISOString().slice(0, 10);
+    metrics = snapshot.metrics;
+    await refreshPublications(data, snapshot.papers, snapshotDate);
+  }
+
   // Keep the latest point in the live metrics, archiving only distinct earlier readings.
   if (previous?.source === "Google Scholar" && previous.profileId === SCHOLAR_USER &&
       previous.recordedAt < snapshotDate && citations !== null && citations !== Number(metrics.citations)) {
@@ -362,15 +413,13 @@ async function main() {
       "h-index": metrics.hIndex,
       "i10-index": metrics.i10Index
     }[metric.label];
-    if (next) { metric.value = next; metric.note = `Google Scholar · snapshot ${snapshotDate}`; }
+    if (next !== undefined) { metric.value = String(next); metric.note = `Google Scholar · snapshot ${snapshotDate}`; }
   }
 
-  // 4) Freshness stamp.
   data.profile.updatedAt = snapshotDate;
-  data.profile.citationSnapshot = { source: "Google Scholar", capture: "automatic", recordedAt: snapshotDate, profileId: SCHOLAR_USER };
+  data.profile.citationSnapshot = { source: "Google Scholar", capture: fromBrowser ? "browser" : "automatic", recordedAt: snapshotDate, profileId: SCHOLAR_USER };
   if (metrics.since) data.profile.citationSnapshot[`since${metrics.since}`] = metrics.recent;
 
-  // 5) Write only when something changed.
   const next = `window.siteData = ${JSON.stringify(data, null, 2)};\n`;
   if (next === code) {
     console.log("no-change");
@@ -378,7 +427,7 @@ async function main() {
   }
   writeFileSync(FILE, next);
   console.log(
-    `changed: ${scholarPapers.length} Scholar works, ${nextPublications.length} total, ` +
+    `changed: ${data.publications.length} publications, ` +
       `metrics ${metrics.citations}/${metrics.hIndex}/${metrics.i10Index}`
   );
 }

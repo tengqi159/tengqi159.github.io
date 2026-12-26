@@ -14,7 +14,7 @@ Each chapter has a pair of inline SVG illustrations in `index.html`. Reuse the s
 
 News leads with accepted papers and a short method description. The research note and earlier updates expand independently. Profile groups the Google Scholar metrics under one snapshot date and lists the current appointment with education. The bookshelf uses one spine per paper in the public archive. Each year opens the matching papers. The seven keyword links share their destinations with the five research rows.
 
-Profile ends with `#academic-service`. Conferences are always visible. The journal list expands without JavaScript. Keep its count, names and owner-supplied order together in `index.html`. Reviewer roles imply no specific service year, review count or editorial appointment.
+Profile ends with `#academic-service`. Conferences are always visible. The journal list lives in `index.html`. Each venue has one `data-field` and featured venues also have `data-selected`. The filters derive the total from the list. Without JavaScript every journal is visible. Reviewer roles imply no specific service year, review count or editorial appointment.
 
 Research connects five questions to papers on activity recognition, efficient neural networks, attention for time series, nonlinear dynamics and graph representation learning. Keep the rows in `index.html` in the same order as the studies in `assets/signal-studies.js`. Use archive links such as `#paper-psdnet` in the HTML. JavaScript upgrades them to walkthrough links. The Canvas views illustrate ideas. Experimental findings appear in the paper viewer.
 
@@ -42,7 +42,17 @@ Edit publications, contacts and earlier news in `assets/site-data.js`. Keep `pro
 
 The browser skips OpenAlex when every record is accepted or has verified metadata. Otherwise it updates the list and shows a notice only when a venue, bibliographic detail or paper link changes. OpenAlex never supplies the displayed citation counts.
 
-The daily workflow reads Scholar metrics and publication rows together. If the request fails, required fields are missing or a positive citation total unexpectedly drops to zero, the job reports a warning and keeps the existing snapshot. A completed job can therefore retain an older date. OpenAlex enrichment is optional. User-confirmed entries marked `verified: true` survive sync.
+The weekly sync uses a signed-in browser on the owner’s computer. Pass only the profile ID, Shanghai capture date, metrics and complete list of title/count pairs to `node scripts/refresh-data.mjs --from-browser` through standard input. Never save account credentials, cookies or page HTML. Both metric arrays use the order citations, h-index, i10-index. Use the year shown in the “Since” column. The following abbreviated example illustrates the format.
+
+```json
+{
+  "profileId": "D5kHbeAAAAAJ", "recordedAt": "2026-12-26",
+  "all": [1062, 11, 11], "since": 2021, "recent": [1046, 11, 11],
+  "papers": [["Exact title", 267], ["Another title", null]]
+}
+```
+
+The browser import only updates known records. It checks the account, date, full list, total and both indices before writing. An unmatched title or inconsistent reading needs review. Run `node scripts/build-publications.mjs` and `node --test scripts/*.test.mjs` before publishing the data and matching HTML. The build stamps the data URL with the capture date.
 
 `profile.citationSnapshot` records the capture source and date. Per-paper `citationsUpdatedAt` identifies older counts. Blank counts are unavailable and an explicit zero stays zero. A successful automatic refresh updates the snapshot provenance and date.
 
@@ -50,9 +60,9 @@ The daily workflow reads Scholar metrics and publication rows together. If the r
 
 Use verified `bibliography` fields for the journal, volume, issue, pages or article number, DOI and issue year. BibTeX preserves leading zeros in article numbers. `onlineYear` records earlier online publication and `scholarYear` retains the indexed year. `metadataVerified` protects checked fields during refresh. Record the source in `metadataSource`.
 
-Verified journal and arXiv versions share one record. Store the preprint title, link, DOI, historical citations and `scholarTitleAliases` in `preprints`. Refresh matches known versions to that array. Readers can open both links and search by either title or identifier. Only journal citations count toward the displayed total. Unrelated preprints remain independent.
+Verified journal and arXiv versions share one record. Store the preprint title, link, DOI, historical citations and `scholarTitleAliases` in `preprints`. Refresh matches known versions to that array. Readers can open both links and search by either title or identifier. The paper badge shows the journal count. A separately indexed preprint has its own current count on the arXiv link. The headline comes directly from Scholar. Unrelated preprints remain independent.
 
-To request a fresh snapshot manually, run `node scripts/refresh-data.mjs`, then rebuild the static list as described below. The refresh preserves `siteData.news`.
+For a publicly readable profile, the manual GitHub workflow runs `node scripts/refresh-data.mjs` with optional OpenAlex metadata enrichment. A failed fetch reports a failed job and leaves the snapshot intact. Both modes preserve `siteData.news`.
 
 Only expose a `code` link after matching the repository to that published paper. Record the check in `codeVerified` and `codeSource`.
 
@@ -117,6 +127,6 @@ The Worker tests use Node 24's built-in SQLite and do not contact production. Fo
 
 ## Deployment
 
-GitHub Actions rebuilds the static list before packaging `index.html` and `assets/` for Pages on pushes to `main` or `master`. The daily refresh workflow commits changed data and generated HTML together, then requests deployment. Worker code, tests and development files stay outside the Pages artifact.
+GitHub Actions rebuilds the static list before packaging `index.html` and `assets/` for Pages on pushes to `main` or `master`. The manual public-profile refresh workflow commits changed data and generated HTML together, then requests deployment. Worker code, tests and development files stay outside the Pages artifact.
 
 Deploy the Worker separately from `workers/`. Apply schema migrations before publishing frontend changes that depend on them. Preserve the newest published snapshot when copying UI changes into the release checkout.

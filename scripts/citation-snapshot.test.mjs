@@ -10,11 +10,12 @@ test('citation history contains only dated, earlier readings for the same Schola
   const { citationSnapshot, citationHistory } = data.profile;
   assert.equal(citationSnapshot.source, 'Google Scholar');
   assert.equal(citationSnapshot.profileId, 'D5kHbeAAAAAJ');
-  // Archived homepage snapshots in e8ef7d4, 9186aad and 18ebf15, respectively.
-  assert.deepEqual(Array.from(citationHistory.slice(0, 3), point => ({ ...point })), [
+  // Archived homepage snapshots in e8ef7d4, 9186aad, 18ebf15 and 69bba8a, respectively.
+  assert.deepEqual(Array.from(citationHistory.slice(0, 4), point => ({ ...point })), [
     { date: '2026-08-01', citations: 998 },
     { date: '2026-08-03', citations: 988 },
-    { date: '2026-08-09', citations: 991 }
+    { date: '2026-08-09', citations: 991 },
+    { date: '2026-10-03', citations: 1025 }
   ]);
   for (const [i, point] of citationHistory.entries()) {
     assert.ok(Number.isInteger(point.citations) && point.citations >= 0);
@@ -22,39 +23,25 @@ test('citation history contains only dated, earlier readings for the same Schola
   }
 });
 
-test('headline metrics retain the owner-provided Scholar total and source date',()=>{
-  const metrics=Object.fromEntries(data.profile.metrics.map(m=>[m.label,m.value]));
-  assert.equal(metrics.Citations,'1025');assert.equal(metrics['h-index'],'11');assert.equal(metrics['i10-index'],'11');
-  assert.equal(data.profile.updatedAt,'2026-10-03');assert.equal(data.profile.citationSnapshot.capture,'owner-provided');
-  assert.equal(data.profile.citationSnapshot.since2021.citations,1009);
-  assert.ok(data.profile.metrics.slice(0,3).every(m=>!m.note.includes('auto-synced')));
+test('the displayed metrics agree with the current Scholar reading, including distinct versions', () => {
+  const { citationSnapshot, updatedAt, metrics } = data.profile;
+  assert.equal(updatedAt, citationSnapshot.recordedAt);
+  assert.ok(metrics.every(m => m.note.endsWith(updatedAt)));
+  const versions = data.publications.flatMap(p => [p, ...(p.preprints || [])]);
+  const counts = versions.filter(p => p.citationsUpdatedAt === updatedAt)
+    .map(p => p.citations).sort((a, b) => b - a);
+  assert.ok(counts.length && counts.every(Number.isInteger));
+  assert.deepEqual(Object.fromEntries(metrics.map(m => [m.label, Number(m.value)])), {
+    Citations: counts.reduce((a, b) => a + b, 0),
+    'h-index': counts.filter((n, i) => n >= i + 1).length,
+    'i10-index': counts.filter(n => n >= 10).length
+  });
+  assert.equal(data.publications.find(p => p.storyId === 'dual-decoupling-attention').year, 2025);
 });
 
-test('publication versions receive only the citation count provided for their DOI or arXiv record',()=>{
-  const expected={
-    '10.1016/j.asoc.2021.107728':254,'10.1109/JSEN.2020.2978772':225,'10.1109/JSEN.2020.3015521':166,
-    '10.1109/TETCI.2021.3136642':149,'10.1109/JBHI.2021.3092396':59,'10.1109/TIM.2023.3240198':40,
-    '10.1063/1.5100558':38,'10.1109/JBHI.2024.3488528':30,'10.1109/JSEN.2021.3085360':23,
-    '10.1109/JSEN.2024.3364187':20,'10.1109/JSEN.2025.3534413':3,'10.1063/5.0015600':2
-  };
-  for(const [key,count] of Object.entries(expected)){
-    const matches=data.publications.filter(p=>(p.link||'').replace('https://doi.org/','')===key);
-    assert.equal(matches.length,1,key);assert.equal(matches[0].citations,count,key);assert.equal(matches[0].citationsUpdatedAt,'2026-10-03');
-  }
-  assert.equal(data.publications.find(p=>p.storyId==='dual-decoupling-attention').year,2025);
-  const lego=data.publications.find(p=>p.storyId==='lego-cnn');
-  assert.equal(lego.preprints[0].link,'https://arxiv.org/abs/2005.03948');
-  assert.equal(lego.preprints[0].citations,16);
-  assert.equal(lego.preprints[0].citationsUpdatedAt,'2026-10-03');
-  assert.equal(lego.citations,166);
-});
-
-test('unlisted or blank counts cannot masquerade as current confirmed zeros',()=>{
-  for(const id of ['dswd']){
-    const p=data.publications.find(p=>p.storyId===id);assert.equal(p.citations,null);assert.equal(context.citationLabel(p),'Citations unavailable');
-  }
-  const old=data.publications.find(p=>p.storyId==='danhar').preprints[0];
-  assert.equal(context.citationLabel(old),'Cited by 11 · 2026-08-09');
-  assert.equal(context.citationLabel({citations:0}),'Cited by 0');
-  assert.equal(context.citationLabel({status:'accepted',citations:0}),'Accepted · Forthcoming');
+test('an unavailable count and a dated reading are distinct from a current zero', () => {
+  assert.equal(context.citationLabel({ citations: null }), 'Citations unavailable');
+  assert.equal(context.citationLabel({ citations: 11, citationsUpdatedAt: '2026-08-09' }), 'Cited by 11 · 2026-08-09');
+  assert.equal(context.citationLabel({ citations: 0 }), 'Cited by 0');
+  assert.equal(context.citationLabel({ status: 'accepted', citations: null }), 'Accepted · Forthcoming');
 });

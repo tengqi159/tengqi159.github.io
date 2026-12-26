@@ -28,7 +28,8 @@ const entries = papers.sort((a, b) => b.year - a.year).map(paper => {
             </div>
           </article>`;
 });
-const output = html.replace(slot, () =>
+const snapshot = site.window.siteData.profile.citationSnapshot.recordedAt;
+const output = html.replace(/assets\/site-data\.js\?v=[\w-]+/, `assets/site-data.js?v=${snapshot}`).replace(slot, () =>
   `<!-- static-papers -->\n${entries.join("\n")}\n          <!-- /static-papers -->`
 );
 if (output !== html) writeFileSync(index, output);

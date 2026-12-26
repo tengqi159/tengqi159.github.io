@@ -167,6 +167,7 @@ test('failed or incomplete Scholar requests retain the owner snapshot and its hi
       async fetch(){return html===null ? {ok:false,status:403} : {ok:true,text:async()=>html};}
     });
     await context.main();
+    assert.equal(context.process.exitCode, 1);
     assert.match(messages.join(' '),/::warning title=Scholar refresh skipped::.*2026-10-03/);
   }
 });
@@ -476,3 +477,50 @@ for (const preprintFirst of [true, false]) {
     assert.equal(refreshed.publications.find(p => p.type === 'Journal article').citations, 9);
   });
 }
+
+test('a browser reading updates matched versions once and rejects partial or inconsistent captures', async () => {
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+  const input = {
+    profileId: 'D5kHbeAAAAAJ', recordedAt: today, since: 2021,
+    all: [21, 2, 1], recent: [19, 2, 1],
+    papers: [['Journal A', 16], ['Early A', 5], ['Journal B', null]]
+  };
+  const data = {
+    profile: {
+      updatedAt: '2026-10-03', metrics: [{ label: 'Citations', value: '18' }],
+      citationSnapshot: { source: 'Google Scholar', profileId: input.profileId, recordedAt: '2026-10-03' }
+    },
+    publications: [
+      { title: 'Journal A', preprints: [{ title: 'Journal A', scholarTitleAliases: ['Early A'] }] },
+      { title: 'Journal B', citations: 0, preprints: [{ title: 'Earlier B', citations: 9, citationsUpdatedAt: '2026-08-09' }] }
+    ]
+  };
+  let code = `window.siteData = ${JSON.stringify(data)};\n`;
+  let writes = 0;
+  let capture = input;
+  const context = loadScript({
+    process: { argv: ['--from-browser'] },
+    readFileSync(file) { return file === 0 ? JSON.stringify(capture) : code; },
+    writeFileSync(file, updated) { code = updated; writes++; }
+  });
+  await context.main();
+  await context.main();
+  const saved = context.parseSiteData(code);
+  assert.equal(saved.profile.citationHistory.length, 1);
+  assert.equal(saved.profile.citationHistory[0].citations, 18);
+  assert.equal(saved.profile.metrics[0].value, '21');
+  assert.equal(saved.profile.citationSnapshot.since2021.citations, 19);
+  assert.equal(saved.publications[0].citations, 16);
+  assert.equal(saved.publications[0].preprints[0].citations, 5);
+  assert.equal(saved.publications[1].citations, null);
+  assert.equal(saved.publications[1].preprints[0].citationsUpdatedAt, '2026-08-09');
+  for (const invalid of [
+    { profileId: 'other' }, { recordedAt: '2026-08-09' }, { all: [21, 3, 1] }, { recent: [19, 2] },
+    { all: [24, 2, 1] }, { papers: input.papers.slice(0, 2) },
+    { papers: [...input.papers, ['New paper', null]] }, { papers: [...input.papers, ['Journal A', 16]] }
+  ]) {
+    capture = { ...input, ...invalid };
+    await assert.rejects(context.main(), /Scholar|capture/);
+  }
+  assert.equal(writes, 1);
+});

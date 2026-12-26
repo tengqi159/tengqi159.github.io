@@ -134,13 +134,10 @@ function renderMetrics() {
   const container = document.getElementById("metrics-grid");
   if (!container) return;
 
-  const { metrics, citationHistory = [], citationSnapshot, scholar } = window.siteData.profile;
+  const { metrics, citationHistory = [], citationSnapshot } = window.siteData.profile;
   const dates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const date = citationSnapshot.recordedAt;
-  const source = document.createElement("a");
-  source.href = scholar;
-  source.textContent = "Google Scholar ↗";
-  document.getElementById("metrics-source").replaceChildren(source, " · " + dates.format(new Date(date)));
+  document.getElementById("metrics-source").textContent = "Google Scholar · " + dates.format(new Date(date));
   container.replaceChildren(
     ...metrics.map((metric) => {
       const article = document.createElement("article");
@@ -204,7 +201,7 @@ function renderCitationHistory(records, dates) {
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
     const end = new Date(records[i].date);
     const delta = i ? totals[i] - totals[i - 1] : 0;
-    const difference = i ? (delta > 0 ? "+" : "") + metricNumber.format(delta) : "First record";
+    const difference = i ? (delta > 0 ? "+" : "") + metricNumber.format(delta) : "Baseline";
     const period = i ? dates.formatRange(new Date(records[i - 1].date), end) : dates.format(end);
     change.innerHTML = `<strong>${difference}</strong> ${period}`;
   }
@@ -213,6 +210,25 @@ function renderCitationHistory(records, dates) {
   plot.addEventListener("focusout", () => show(selected));
   plot.parentElement.hidden = false;
   show(selected);
+}
+
+function setupJournalFilters() {
+  const filters = document.querySelector(".service-filters");
+  if (!filters) return;
+  const journals = document.querySelectorAll(".service-journal-list li");
+  const buttons = filters.querySelectorAll("button");
+  filters.querySelector('[data-group="all"]').append(` ${journals.length}`);
+
+  function show(group) {
+    for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.group === group);
+    for (const journal of journals) {
+      journal.hidden = group === "selected" ? !journal.hasAttribute("data-selected") :
+        group !== "all" && journal.dataset.field !== group;
+    }
+  }
+  for (const button of buttons) button.addEventListener("click", () => show(button.dataset.group));
+  show("selected");
+  filters.hidden = false;
 }
 
 /* ---------- BibTeX citation ---------- */
@@ -358,8 +374,10 @@ function createPaperLinks(publication, extraClass) {
   }
   for (const version of publication.preprints || []) {
     if (!/^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}(?:v\d+)?$/.test(version.link || "")) continue;
+    const current = version.citationsUpdatedAt === window.siteData.profile.updatedAt && Number.isFinite(version.citations);
+    const count = current ? ` · ${citationLabel(version)}` : "";
     links.push(
-      `<a class="paper-link ${extraClass}" href="${escapeAttr(version.link)}" target="_blank" rel="noreferrer" aria-label="arXiv preprint for ${escapeAttr(publication.title)}">arXiv${ARROW_ICON}</a>`
+      `<a class="paper-link ${extraClass}" href="${escapeAttr(version.link)}" target="_blank" rel="noreferrer" aria-label="arXiv preprint for ${escapeAttr(publication.title)}${count}">arXiv${count}${ARROW_ICON}</a>`
     );
   }
   if (publication.codeVerified && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(publication.code || "")) {
@@ -1121,6 +1139,7 @@ function setupMetricCountUp() {
 function bootstrap() {
   renderContacts();
   renderMetrics();
+  setupJournalFilters();
   renderNews();
   archiveApi = setupArchive();
   setupCopyButtons();

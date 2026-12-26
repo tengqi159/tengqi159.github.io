@@ -68,7 +68,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=wide-1" />
+    <link rel="stylesheet" href="assets/styles.css?v=service-1" />
     <link rel="stylesheet" href="assets/fx.css?v=moonlit-1" />
     <link rel="stylesheet" href="assets/signal-studies.css?v=20261212c" />
     <link rel="stylesheet" href="assets/atlas.css?v=moonlit-1" />
@@ -82,13 +82,13 @@
     <link rel="stylesheet" href="assets/connection-sketch.css?v=20261212" />
     <link rel="stylesheet" href="assets/day-art.css?v=sunlit-1" />
     <link rel="stylesheet" href="assets/night-art.css?v=sunlit-1" />
-    <link rel="stylesheet" href="assets/desktop.css?v=wide-1" media="screen and (min-width: 1280px)" />
-    <script defer src="assets/site-data.js?v=wide-1"></script>
+    <link rel="stylesheet" href="assets/desktop.css?v=service-1" media="screen and (min-width: 1280px)" />
+    <script defer src="assets/site-data.js?v=2026-12-26"></script>
     <script defer src="assets/atlas-snapshot.js?v=20261226"></script>
     <script defer src="assets/atlas-crowd.js?v=atlas-resilience-20261020"></script>
     <script defer src="assets/paper-stories.js?v=research-20261003-audit-fixes"></script>
     <script defer src="assets/paper-explainer.js?v=20261212"></script>
-    <script defer src="assets/site.js?v=wide-1"></script>
+    <script defer src="assets/site.js?v=service-1"></script>
     <script defer src="assets/collaboration.js?v=20261212c"></script>
     <script defer src="assets/fx.js?v=sunlit-1"></script>
     <script defer src="assets/signal-studies.js?v=sunlit-1"></script>
@@ -251,12 +251,10 @@
             <div class="hero-cta">
               <a
                 class="button button-primary"
-                href="https://scholar.google.com/citations?user=D5kHbeAAAAAJ&hl=en"
-                target="_blank"
-                rel="noreferrer"
+                href="#publications"
               >
-                Google Scholar
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                Publications
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
               </a>
               <a
                 class="button button-ghost"
@@ -629,53 +627,89 @@
             Academic service
           </h3>
           <div class="service-conferences">
-            <p class="service-category">Conference reviewer</p>
-            <ul class="service-conference-list" aria-label="Conferences reviewed for">
+            <h4>Conference reviewer</h4>
+            <ul class="service-conference-list">
               <li>NeurIPS</li>
               <li>ICML</li>
               <li>AAAI</li>
+              <li>CVPR</li>
+            </ul>
+            <svg class="ink-spot service-reader" viewBox="0 0 130 86" aria-hidden="true">
+              <g class="day-art">
+                <use href="#day-sun" transform="translate(17 26) scale(.57)"/>
+                <path d="M108 69Q120 48 115 34M112 55Q100 54 101 44Q109 44 112 55M115 47Q117 38 125 39Q125 47 115 47" fill="#92bc95" stroke="#3a8274" stroke-width="1.6"/>
+                <use href="#day-bloom" transform="translate(115 30) scale(.79)"/>
+                <use class="service-reader-head" href="#day-kitten" x="64" y="33"/>
+              </g>
+              <g class="night-art">
+                <use href="#crescent" transform="translate(18 28) rotate(-20)"/>
+                <use href="#north-star" transform="translate(35 9) scale(.64)"/>
+                <use href="#north-star" transform="translate(110 27)"/>
+                <use href="#north-star" transform="translate(119 46) scale(.7)"/>
+                <g class="service-reader-head" stroke="#9bd5d2" stroke-width="1.5">
+                  <path d="M39 13Q51 14 55 18Q65 15 74 18Q82 14 90 13L86 26Q95 39 85 63H42Q32 37 42 26Z" fill="#28516d"/>
+                  <g fill="#fff0c9" stroke="none">
+                    <circle cx="53" cy="33" r="12"/><circle cx="76" cy="33" r="12"/>
+                  </g>
+                  <g fill="#172739" stroke="#f9b760" stroke-width="2">
+                    <circle cx="55" cy="34" r="7"/><circle cx="74" cy="34" r="7"/>
+                  </g>
+                  <path d="M53 31h.5M72 31h.5" stroke="#fff" stroke-width="3"/>
+                  <path d="M60 40l4.5 7 4.5-7-4.5-2Z" fill="#ffbc56" stroke="none"/>
+                </g>
+              </g>
+              <g stroke="#276462" stroke-width="1.6">
+                <path d="M21 50Q46 45 65 57Q85 45 109 50L104 79Q83 76 65 83Q46 76 26 79Z" fill="#539892"/>
+                <path d="M24 45Q45 40 65 54Q83 40 106 45L101 74Q82 72 65 80Q50 71 29 74Z" fill="#fff2d3"/>
+                <path d="M65 54V80M32 52Q46 51 57 57M34 59Q48 58 57 63M73 57Q83 51 99 52M73 63Q82 58 97 59" fill="none" opacity=".58"/>
+                <path d="M80 71V82L84 79L88 82V70Z" fill="#ec8a56" stroke="none"/>
+              </g>
+            </svg>
+          </div>
+          <div class="service-journals">
+            <h4>Journal reviewer</h4>
+            <div class="service-filters" role="group" aria-label="Filter journals by field" hidden>
+              <button type="button" data-group="selected">Selected</button>
+              <button type="button" data-group="ai">AI &amp; vision</button>
+              <button type="button" data-group="sensing">Sensing &amp; IoT</button>
+              <button type="button" data-group="computing">Computing</button>
+              <button type="button" data-group="science">Health &amp; science</button>
+              <button type="button" data-group="all">All</button>
+            </div>
+            <ul class="service-journal-list" aria-label="Journal reviewer roles">
+              <li data-field="science" data-selected>IEEE Journal of Biomedical and Health Informatics</li>
+              <li data-field="ai" data-selected>Pattern Recognition</li>
+              <li data-field="sensing" data-selected>IEEE Internet of Things Journal</li>
+              <li data-field="ai" data-selected>Knowledge-Based Systems</li>
+              <li data-field="sensing" data-selected>IEEE Sensors Journal</li>
+              <li data-field="ai" data-selected>Expert Systems with Applications</li>
+              <li data-field="computing">Array</li>
+              <li data-field="science">Biomedical Materials &amp; Devices</li>
+              <li data-field="computing">Cluster Computing</li>
+              <li data-field="science">Computational Intelligence and Neuroscience</li>
+              <li data-field="computing">Computers &amp; Electrical Engineering</li>
+              <li data-field="computing">Computing</li>
+              <li data-field="ai">Discover Artificial Intelligence</li>
+              <li data-field="computing">Discover Computing</li>
+              <li data-field="sensing">Discover Internet of Things</li>
+              <li data-field="ai">Engineering Applications of Artificial Intelligence</li>
+              <li data-field="computing">Human-centric Computing and Information Sciences</li>
+              <li data-field="ai">Intelligent Systems with Applications</li>
+              <li data-field="ai">International Journal of Machine Learning and Cybernetics</li>
+              <li data-field="computing">Knowledge and Information Systems</li>
+              <li data-field="sensing">Measurement</li>
+              <li data-field="ai">Neural Processing Letters</li>
+              <li data-field="ai">Neurocomputing</li>
+              <li data-field="sensing">Pervasive and Mobile Computing</li>
+              <li data-field="science">Scientific Reports</li>
+              <li data-field="ai">Signal, Image and Video Processing</li>
+              <li data-field="sensing">Smart Grids and Sustainable Energy</li>
+              <li data-field="computing">The Journal of Supercomputing</li>
+              <li data-field="science">The Open Public Health Journal</li>
+              <li data-field="ai">The Visual Computer</li>
+              <li data-field="sensing">Wireless Networks</li>
             </ul>
           </div>
-          <details class="service-journals">
-            <summary>
-              <span class="service-journal-heading">
-                <span class="service-category">Journal reviewer</span>
-                <span class="service-preview">JBHI · IoT-J · PR · KBS · ESWA · and more</span>
-              </span>
-              <span class="service-count">28 journals</span>
-              <svg class="service-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-            </summary>
-            <ol class="service-journal-list" aria-label="Journals reviewed for">
-              <li>IEEE Journal of Biomedical and Health Informatics <span>(JBHI)</span></li>
-              <li>IEEE Internet of Things Journal <span>(IoT-J)</span></li>
-              <li>IEEE Sensors Journal</li>
-              <li>Pattern Recognition <span>(PR)</span></li>
-              <li>Knowledge-Based Systems <span>(KBS)</span></li>
-              <li>Engineering Applications of Artificial Intelligence <span>(EAAI)</span></li>
-              <li>Human-centric Computing and Information Sciences <span>(HCIS)</span></li>
-              <li>Intelligent Systems with Applications <span>(ISWA)</span></li>
-              <li>Scientific Reports</li>
-              <li>The Journal of Supercomputing</li>
-              <li>Wireless Networks</li>
-              <li>Discover Artificial Intelligence</li>
-              <li>Discover Computing</li>
-              <li>Expert Systems with Applications <span>(ESWA)</span></li>
-              <li>Array</li>
-              <li>Computational Intelligence and Neuroscience</li>
-              <li>Neural Processing Letters</li>
-              <li>Measurement</li>
-              <li>Computing</li>
-              <li>Discover Internet of Things</li>
-              <li>Pervasive and Mobile Computing</li>
-              <li>Biomedical Materials &amp; Devices</li>
-              <li>Cluster Computing</li>
-              <li>International Journal of Machine Learning and Cybernetics</li>
-              <li>The Visual Computer</li>
-              <li>Signal, Image and Video Processing</li>
-              <li>Smart Grids and Sustainable Energy</li>
-              <li>The Open Public Health Journal</li>
-            </ol>
-          </details>
         </aside>
       </section>
 
@@ -1365,13 +1399,13 @@
             </a>
           </div>
         <div class="link-list">
-          <a class="link-row" href="https://scholar.google.com/citations?user=D5kHbeAAAAAJ&hl=en" target="_blank" rel="noreferrer">
+          <a class="link-row" href="#profile">
             <span class="link-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 4 2.8 8.5 12 13l9.2-4.5L12 4Z" /><path d="M6.8 10.8V15c0 1.5 2.3 2.8 5.2 2.8s5.2-1.3 5.2-2.8v-4.2" /><path d="M21 9v4.6" /></svg>
             </span>
             <span class="link-label">Google Scholar</span>
-            <span class="link-desc">Profile and citation record</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            <span class="link-desc">Citation history on this page</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
           </a>
           <a class="link-row" href="https://github.com/tengqi159" target="_blank" rel="noreferrer">
             <span class="link-icon" aria-hidden="true">
@@ -1448,7 +1482,7 @@
     <footer class="site-footer">
       <p>Qi Teng · 滕起 — Academic Homepage</p>
       <p class="colophon">
-        Content updated <time datetime="2026-12-12">12 December 2026</time> · Qi Teng · Zhengzhou University
+        Content updated <time datetime="2026-12-26">26 December 2026</time> · Qi Teng · Zhengzhou University
       </p>
       <a class="to-top" href="#top">
         <svg class="paw-trail" viewBox="0 0 62 28" width="62" height="28" aria-hidden="true" focusable="false">

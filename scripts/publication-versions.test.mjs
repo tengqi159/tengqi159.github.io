@@ -10,16 +10,22 @@ test('verified journal and arXiv pairs occupy one archive entry each',()=>{
   assert.equal(data.publications.length,15);
   assert.equal(new Set(data.publications.map(p=>p.storyId)).size,15);
   assert.equal(data.publications.filter(p=>p.type==='Preprint').length,0);
-  for(const [id,arxiv,count] of [['danhar','2006.14435',254],['lego-cnn','2005.03948',166]]){
+  for(const [id,arxiv] of [['danhar','2006.14435'],['lego-cnn','2005.03948']]){
     const [pub]=data.publications.filter(p=>p.storyId===id);
     assert.equal(pub.type,'Journal article');
-    assert.equal(pub.citations,count);
+    assert.ok(Number.isInteger(pub.citations));
     assert.equal(pub.preprints.length,1);
     assert.equal(pub.preprints[0].link,'https://arxiv.org/abs/'+arxiv);
     const links=c.createPaperLinks(pub,'');
     assert.match(links,/doi\.org/);
     assert.match(links,new RegExp('arxiv\\.org/abs/'+arxiv.replace('.','\\.')));
     assert.match(links,/arXiv preprint for/);
+    const [version] = pub.preprints;
+    if (version.citationsUpdatedAt === data.profile.updatedAt) {
+      assert.ok(links.includes(`>arXiv · Cited by ${version.citations}<`));
+    } else {
+      assert.doesNotMatch(links, />arXiv · Cited by/);
+    }
     assert.match(c.bibtexFor(pub),/^@article/);
     assert.doesNotMatch(c.bibtexFor(pub),/10\.48550/);
   }
@@ -35,9 +41,9 @@ test('preprint title aliases and IDs find the canonical journal record',()=>{
 test('metadata enrichment preserves preprint links and version-specific counts',()=>{
   const pub=data.publications.find(p=>p.storyId==='danhar');
   const [merged]=c.mergePublicationMetadata([pub],[{title:pub.title,doi:pub.link,venue:'Applied Soft Computing',details:'Vol. 111',citations:999}]);
-  assert.equal(merged.citations,254);
+  assert.equal(merged.citations,pub.citations);
   assert.deepEqual(merged.preprints,pub.preprints);
-  assert.equal(merged.preprints[0].citations,11);
+  assert.equal(merged.preprints[0].citations,pub.preprints[0].citations);
 });
 
 test('accepted unpublished entries suppress even accidental nested preprint links',()=>{
@@ -53,8 +59,7 @@ test('archive views share one catalog with an editorial default and independent 
   assert.ok(recent.every((p, i) => !i || p.year <= recent[i - 1].year));
   const cited = c.archivePapers(data.publications, 'citations', '', '');
   assert.equal(cited.length, 15);
-  assert.equal(cited[0].storyId, 'danhar');
-  assert.equal(cited.at(-1).citations, null);
+  assert.ok(cited.every((p, i) => !i || (cited[i - 1].citations ?? -1) >= (p.citations ?? -1)));
 });
 
 test('full-catalog search covers method names, author variants, keywords and journal DOIs', () => {
