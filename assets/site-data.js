@@ -14,7 +14,7 @@ window.siteData = {
     "orcidId": "0000-0003-3573-4146",
     "email": "teqi159@gmail.com",
     "institutionalEmail": "tq@zzu.edu.cn",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "contacts": [
       {
         "label": "Work Email",
@@ -33,17 +33,17 @@ window.siteData = {
       {
         "label": "Citations",
         "value": "1062",
-        "note": "Google Scholar · snapshot 2026-12-26"
+        "note": "Google Scholar · snapshot 2026-12-28"
       },
       {
         "label": "h-index",
         "value": "11",
-        "note": "Google Scholar · snapshot 2026-12-26"
+        "note": "Google Scholar · snapshot 2026-12-28"
       },
       {
         "label": "i10-index",
         "value": "11",
-        "note": "Google Scholar · snapshot 2026-12-26"
+        "note": "Google Scholar · snapshot 2026-12-28"
       }
     ],
     "contentUpdatedAt": "2026-12-26",
@@ -68,7 +68,7 @@ window.siteData = {
     "citationSnapshot": {
       "source": "Google Scholar",
       "capture": "browser",
-      "recordedAt": "2026-12-26",
+      "recordedAt": "2026-12-28",
       "profileId": "D5kHbeAAAAAJ",
       "since2021": {
         "citations": 1046,
@@ -169,7 +169,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "danhar",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "preprints": [
         {
           "title": "DanHAR: Dual Attention Network For Multimodal Human Activity Recognition Using Wearable Sensors",
@@ -203,7 +203,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "local-loss-cnn",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "20",
@@ -231,7 +231,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "lego-cnn",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "preprints": [
         {
           "title": "Layer-wise training convolutional neural networks with smaller filters for human activity recognition using wearable sensors",
@@ -239,7 +239,7 @@ window.siteData = {
           "doi": "10.48550/arxiv.2005.03948",
           "year": 2020,
           "citations": 16,
-          "citationsUpdatedAt": "2026-12-26",
+          "citationsUpdatedAt": "2026-12-28",
           "scholarTitleAliases": [
             "Efficient convolutional neural networks with smaller filters for human activity recognition using wearable sensors"
           ]
@@ -274,7 +274,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "triple-attention",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Transactions on Emerging Topics in Computational Intelligence",
         "volume": "6",
@@ -302,7 +302,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "channel-selectivity",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Journal of Biomedical and Health Informatics",
         "volume": "25",
@@ -327,7 +327,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "rephar",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Transactions on Instrumentation and Measurement",
         "volume": "72",
@@ -351,7 +351,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "multistep-cldnn",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "AIP Advances",
         "volume": "9",
@@ -377,7 +377,7 @@ window.siteData = {
       "verified": true,
       "metadataVerified": true,
       "storyId": "dual-decoupling-attention",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Journal of Biomedical and Health Informatics",
         "volume": "29",
@@ -403,7 +403,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "blockwise-resnet",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "21",
@@ -428,7 +428,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "large-receptive-field",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "24",
@@ -453,7 +453,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "csfo",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "IEEE Sensors Journal",
         "volume": "25",
@@ -478,7 +478,7 @@ window.siteData = {
       "type": "Journal article",
       "verified": true,
       "storyId": "attention-multistep-dynamics",
-      "citationsUpdatedAt": "2026-12-26",
+      "citationsUpdatedAt": "2026-12-28",
       "bibliography": {
         "journal": "AIP Advances",
         "volume": "10",
